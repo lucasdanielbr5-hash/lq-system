@@ -5408,14 +5408,320 @@ document.addEventListener('click', (event) => {
 @media(max-width:640px){.platform-announcement{align-items:flex-start;padding:11px 13px}.platform-announcement-brand{display:none}.app-version{font-size:8px}.master-announcement-actions{align-items:stretch;flex-direction:column}.master-announcement-actions .button{width:100%}.master-announcement-item{align-items:flex-start}.master-announcement-item-copy small{display:block;line-height:1.5}}
 </style>
 
+
+<style id="legado-v2-1-1-login-fix">
+/* Correct visibility: the workspace layout's display:flex!important must never
+   override the hidden state toggled by the authentication lifecycle. */
+#auth-view.is-hidden,
+#workspace.is-hidden {
+  display: none !important;
+}
+
+/* Split login: brand/content stays to the side, credentials stay in a focused column. */
+#auth-view.auth-shell-clean {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(430px, .92fr) !important;
+  align-items: stretch !important;
+  justify-content: initial !important;
+  min-height: 100vh !important;
+  padding: 0 !important;
+  background: #fff !important;
+}
+.auth-side-panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  min-height: 100vh;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: clamp(30px, 5vw, 72px);
+  background: linear-gradient(145deg, #0c2e56 0%, #123d70 58%, #1d5487 100%);
+  color: #fff;
+}
+.auth-side-panel::before,
+.auth-side-panel::after {
+  position: absolute;
+  z-index: -1;
+  right: -190px;
+  bottom: -250px;
+  width: 570px;
+  height: 570px;
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+.auth-side-panel::after {
+  right: -125px;
+  bottom: -185px;
+  width: 440px;
+  height: 440px;
+  border-color: rgb(246 173 39 / 22%);
+}
+.auth-side-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+.auth-side-brand img {
+  display: block;
+  width: 56px;
+  height: 52px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  border-radius: 9px;
+  background: #fff;
+}
+.auth-side-brand > span {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.auth-side-brand strong {
+  color: #fff;
+  font-family: "Poppins", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+.auth-side-brand small {
+  color: #c5d6e7;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+.auth-side-main {
+  width: min(100%, 610px);
+  margin: auto 0;
+  padding: 66px 0;
+}
+.auth-side-kicker {
+  display: inline-block;
+  margin-bottom: 17px;
+  color: #f6c66a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+.auth-side-main h2 {
+  max-width: 590px;
+  margin: 0 0 19px;
+  color: #fff;
+  font-family: "Poppins", sans-serif;
+  font-size: clamp(30px, 3.3vw, 47px);
+  font-weight: 600;
+  letter-spacing: -.055em;
+  line-height: 1.2;
+}
+.auth-side-main > p {
+  max-width: 490px;
+  margin: 0;
+  color: #d2dfeb;
+  font-size: 13px;
+  line-height: 1.85;
+}
+.auth-side-highlights {
+  display: grid;
+  max-width: 480px;
+  gap: 17px;
+  margin-top: 38px;
+}
+.auth-side-highlights > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.auth-side-highlights > div > span {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: #f6ad27;
+}
+.auth-side-highlights p {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+}
+.auth-side-highlights strong {
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+.auth-side-highlights small {
+  color: #c2d2e1;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.auth-side-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 18px;
+  color: #b8cadd;
+  font-size: 9px;
+  letter-spacing: .04em;
+}
+.auth-form-side-clean {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0;
+  min-height: 100vh !important;
+  flex-direction: column !important;
+  align-items: center;
+  justify-content: center !important;
+  gap: 0 !important;
+  padding: clamp(28px, 5vw, 76px) !important;
+  background: #fff !important;
+}
+.auth-clean-card,
+#password-recovery-form.auth-card {
+  width: min(100%, 410px) !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.auth-clean-card h1 {
+  margin-bottom: 8px !important;
+  color: #153b62 !important;
+  font-size: 29px !important;
+  line-height: 1.25 !important;
+}
+.auth-clean-intro {
+  margin-bottom: 30px !important;
+  color: #748397 !important;
+  font-size: 12px !important;
+}
+.auth-clean-card .field {
+  margin-bottom: 18px !important;
+}
+.auth-clean-card .field input {
+  min-height: 47px !important;
+  border-radius: 8px !important;
+}
+.auth-clean-submit {
+  min-height: 47px !important;
+  border-radius: 8px !important;
+  background: #123d70 !important;
+  border-color: #123d70 !important;
+}
+.auth-clean-submit:hover:not(:disabled) {
+  background: #0c2e56 !important;
+  border-color: #0c2e56 !important;
+}
+.auth-clean-footer {
+  width: min(100%, 410px) !important;
+  margin: 27px auto 0 !important;
+  padding-top: 15px;
+  border-top: 1px solid #edf1f5;
+  color: #95a1af !important;
+  font-size: 9px !important;
+}
+#password-recovery-form h2 {
+  color: #153b62 !important;
+}
+@media (max-width: 900px) {
+  #auth-view.auth-shell-clean {
+    grid-template-columns: minmax(0, .9fr) minmax(390px, 1.1fr) !important;
+  }
+  .auth-side-panel {
+    padding: 28px;
+  }
+  .auth-side-main h2 {
+    font-size: clamp(27px, 3.5vw, 36px);
+  }
+  .auth-form-side-clean {
+    padding: 34px 28px !important;
+  }
+}
+@media (max-width: 720px) {
+  #auth-view.auth-shell-clean {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .auth-side-panel {
+    min-height: auto;
+    padding: 22px 22px 24px;
+  }
+  .auth-side-main {
+    width: 100%;
+    margin: 30px 0 24px;
+    padding: 0;
+  }
+  .auth-side-kicker {
+    margin-bottom: 9px;
+    font-size: 8px;
+  }
+  .auth-side-main h2 {
+    max-width: 620px;
+    margin-bottom: 9px;
+    font-size: clamp(23px, 6vw, 31px);
+  }
+  .auth-side-main > p {
+    font-size: 11px;
+    line-height: 1.65;
+  }
+  .auth-side-highlights {
+    display: none;
+  }
+  .auth-side-footer {
+    display: none;
+  }
+  .auth-form-side-clean {
+    min-height: auto !important;
+    padding: 34px 22px 38px !important;
+  }
+}
+@media (max-width: 420px) {
+  .auth-side-brand img {
+    width: 45px;
+    height: 43px;
+  }
+  .auth-side-brand strong {
+    font-size: 14px;
+  }
+  .auth-side-brand small {
+    font-size: 7px;
+  }
+  .auth-clean-card h1 {
+    font-size: 25px !important;
+  }
+  .auth-clean-card .auth-options {
+    align-items: flex-start !important;
+  }
+}
+</style>
+
 </head>
 <body>
   <div id="app-root">
     <section id="auth-view" class="auth-shell auth-shell-clean" aria-label="Acesso profissional">
+      <aside class="auth-side-panel" aria-label="Legado que Ensina">
+        <div class="auth-side-brand">
+          <img src="https://i.imgur.com/5wYEiPo.png" alt="Logomarca Legado que Ensina">
+          <span><strong>Legado que Ensina</strong><small>GESTÃO PSICOPEDAGÓGICA</small></span>
+        </div>
+        <div class="auth-side-main">
+          <span class="auth-side-kicker">ESPAÇO PROFISSIONAL</span>
+          <h2>Uma rotina organizada. Um olhar mais atento para cada aprendizagem.</h2>
+          <p>Organize seus atendimentos, acompanhe cada trajetória e mantenha as informações da sua prática profissional em um só lugar.</p>
+          <div class="auth-side-highlights" aria-label="Recursos da plataforma">
+            <div><span></span><p><strong>Prontuários organizados</strong><small>Histórico e informações reunidos por aluno.</small></p></div>
+            <div><span></span><p><strong>Rotina profissional</strong><small>Agenda e registros conectados ao atendimento.</small></p></div>
+            <div><span></span><p><strong>Acompanhamento contínuo</strong><small>Mais clareza sobre cada etapa do processo.</small></p></div>
+          </div>
+        </div>
+        <div class="auth-side-footer"><span>LEGADO QUE ENSINA</span><span>Educação, cuidado e desenvolvimento.</span></div>
+      </aside>
       <div class="auth-form-side auth-form-side-clean">
-        <div class="auth-clean-brand"><img src="https://i.imgur.com/5wYEiPo.png" alt="Legado que Ensina"><div><strong>Legado que Ensina</strong><small>GESTÃO PSICOPEDAGÓGICA</small></div></div>
         <form id="login-form" class="auth-card auth-clean-card">
-          <span class="auth-clean-kicker">ESPAÇO PROFISSIONAL</span>
+          <span class="auth-clean-kicker">ACESSO À PLATAFORMA</span>
           <h1>Bem-vindo(a) de volta.</h1>
           <p class="auth-clean-intro">Entre na sua conta para acessar seu ambiente de trabalho.</p>
           <label class="field"><span>E-mail profissional</span><input id="login-email" name="email" type="email" autocomplete="username" placeholder="voce@exemplo.com" required></label>
@@ -5424,7 +5730,7 @@ document.addEventListener('click', (event) => {
           <button class="button button-primary button-wide auth-clean-submit" id="login-submit" type="submit">Entrar na plataforma</button>
           <div class="secure-note"><i data-lucide="shield-check"></i><span>Seus registros são carregados após a autenticação e filtrados pela sua conta.</span></div>
         </form>
-        <div class="auth-clean-footer"><span>LEGADO QUE ENSINA</span><span>Versão 2.1.0</span></div>
+        <div class="auth-clean-footer"><span>AMBIENTE PROFISSIONAL</span><span>Versão 2.1.1</span></div>
       </div>
     </section>
 
@@ -5493,10 +5799,10 @@ document.addEventListener('click', (event) => {
       <main class="main-area">
         <header class="topbar">
           <div class="topbar-left"><button class="icon-button mobile-menu-button" id="mobile-menu" aria-label="Abrir menu"><i data-lucide="menu"></i></button><div><div class="topbar-context">ESPAÇO DE TRABALHO</div><h2 id="page-title">Visão clínica</h2></div></div>
-          <div class="topbar-actions"><span id="topbar-date" class="topbar-date"></span><span class="app-version">Versão 2.1.0</span><span class="topbar-divider"></span><button class="icon-button topbar-profile" id="topbar-profile" aria-label="Meu perfil"><i data-lucide="user-round"></i></button></div>
+          <div class="topbar-actions"><span id="topbar-date" class="topbar-date"></span><span class="app-version">Versão 2.1.1</span><span class="topbar-divider"></span><button class="icon-button topbar-profile" id="topbar-profile" aria-label="Meu perfil"><i data-lucide="user-round"></i></button></div>
         </header>
         <div id="page-content" class="page-content" tabindex="-1"></div>
-        <footer class="app-footer"><span>LEGADO QUE ENSINA · Gestão psicopedagógica</span><span>Seus dados profissionais, organizados com cuidado. · Versão 2.1.0</span></footer>
+        <footer class="app-footer"><span>LEGADO QUE ENSINA · Gestão psicopedagógica</span><span>Seus dados profissionais, organizados com cuidado. · Versão 2.1.1</span></footer>
       </main>
     </div>
     <div id="modal-root"></div>
