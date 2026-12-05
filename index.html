@@ -6512,8 +6512,8 @@ document.addEventListener('click', (event) => {
 .workspace.admin-mode .topbar,
 .workspace.admin-mode .app-footer,
 .workspace.admin-mode #platform-announcement-host{display:none!important}
-.workspace.admin-mode .main-area{display:block!important;width:100%!important;max-width:none!important;min-height:100vh!important;margin:0!important;padding:0!important}
-.workspace.admin-mode #page-content{display:block!important;width:100%!important;max-width:none!important;min-height:100vh!important;margin:0!important;padding:0!important;overflow:visible!important}
+.workspace.admin-mode .main-area{display:none!important}
+.workspace.admin-mode #lqe-admin-shell{display:block!important;position:relative!important;width:100%!important;min-height:100vh!important;min-height:100dvh!important;margin:0!important;padding:0!important;overflow:visible!important}
 .finance-experience.admin-experience{width:100%!important;min-height:100vh!important;min-height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#edf2f7!important;color:#173a5d!important}
 .finance-experience.admin-experience .finance-experience-inner{display:flex!important;width:100%!important;max-width:none!important;min-height:100vh!important;min-height:100dvh!important;flex-direction:column!important;gap:0!important;margin:0!important}
 .finance-experience.admin-experience .finance-workspace-content{display:grid!important;width:100%!important;max-width:1740px!important;gap:16px!important;margin:0 auto!important;padding:23px clamp(14px,2.8vw,44px) 28px!important}
@@ -7605,11 +7605,14 @@ try {
 
   function mountBaseAdmin() {
     const content = $('#page-content');
-    if (!content || mounting || $('#lqe-admin-shell',content)) return;
+    const workspace = $('#workspace');
+    if (!content || !workspace || mounting || $('#lqe-admin-shell',workspace)) return;
     const kpis = $('#master-admin-kpis',content);
     const teachers = $('.master-admin-panel',content);
     const announcements = $('.master-announcements-panel',content);
-    if (!kpis || !teachers || !announcements) return;
+    // Os blocos administrativos podem chegar em momentos diferentes. Não deixe
+    // a rota cair de volta na interface dos professores enquanto aguardamos.
+    if (!kpis && !teachers && !announcements) return;
 
     mounting = true;
     const holder = document.createElement('div');
@@ -7620,18 +7623,21 @@ try {
     const kpiSlot = $('[data-admin-slot="kpis"]',shell);
     const teacherSlot = $('[data-admin-slot="teachers"]',shell);
     const announcementSlot = $('[data-admin-slot="announcements"]',shell);
-    if (kpiSlot) kpiSlot.replaceWith(kpis);
-    teacherSlot?.append(teachers);
-    announcementSlot?.append(announcements);
+    if (kpis && kpiSlot) kpiSlot.replaceWith(kpis);
+    if (teachers && teacherSlot) teacherSlot.append(teachers);
+    if (announcements && announcementSlot) announcementSlot.append(announcements);
 
-    content.replaceChildren(shell);
+    // Administração é irmã do main-area, não uma página dentro do sistema.
+    content.replaceChildren();
+    workspace.append(shell);
     mounting = false;
     setView(activeView);
   }
 
   function mountAdminSubpage(nested) {
     const content = $('#page-content');
-    if (!content || !nested || mounting || $('#lqe-admin-shell',content)) return;
+    const workspace = $('#workspace');
+    if (!content || !workspace || !nested || mounting || $('#lqe-admin-shell',workspace)) return;
     const targetView = viewNames.includes(activeView) ? activeView : 'overview';
     mounting = true;
     const holder = document.createElement('div');
@@ -7661,7 +7667,8 @@ try {
       else host.append(nested);
     }
 
-    content.replaceChildren(shell);
+    content.replaceChildren();
+    workspace.append(shell);
     mounting = false;
     setView(targetView);
   }
@@ -7672,8 +7679,12 @@ try {
     if (!workspace) return;
     const active = adminRoute();
     workspace.classList.toggle('admin-mode',active);
-    if (!active) return;
-    if (!content || $('#lqe-admin-shell',content)) return;
+    if (!active) {
+      // Ao sair, remova a camada administrativa independente.
+      $('#lqe-admin-shell',workspace)?.remove();
+      return;
+    }
+    if (!content || $('#lqe-admin-shell',workspace)) return;
     const nested = $('.nested-page',content);
     if (nested) mountAdminSubpage(nested);
     else mountBaseAdmin();
@@ -7756,7 +7767,7 @@ try {
     if (contentObserver) contentObserver.disconnect();
     contentObserver = new MutationObserver((records) => {
       if (!adminRoute()) { syncAdminMode(); return; }
-      if (!$('#lqe-admin-shell',content)) {
+      if (!$('#lqe-admin-shell',workspace)) {
         const nested = $('.nested-page',content);
         if (nested) mountAdminSubpage(nested);
         else mountBaseAdmin();
