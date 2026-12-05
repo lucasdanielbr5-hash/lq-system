@@ -6630,10 +6630,11 @@ async function buildModule(path) {
   if (pending.has(path)) return pending.get(path);
   const task = (async () => {
     let code = SOURCES[path];
-    // Os módulos são carregados por URLs blob:. Use URL absoluta para o SDK
-    // para não depender da resolução de import maps nesse contexto.
-    code = code.replace(/(['"])@supabase\\/supabase-js\\1/g, (_match, quote) => `${quote}https://esm.sh/@supabase/supabase-js@2.57.0${quote}`);
     if (code === undefined) throw new Error('Módulo ausente no arquivo único: ' + path);
+    // Os módulos são carregados por URLs blob:. Substitui a importação bare
+    // do SDK por URL absoluta para não depender do import map nesse contexto.
+    code = code.replaceAll("'@supabase/supabase-js'", "'https://esm.sh/@supabase/supabase-js@2.57.0'")
+               .replaceAll('"@supabase/supabase-js"', '"https://esm.sh/@supabase/supabase-js@2.57.0"');
     const specs = [];
     const re = /\bimport\s*(?:\(\s*)?(?:[^'";]*?\s+from\s*)?['"]([^'"]+)['"]/g;
     let match;
