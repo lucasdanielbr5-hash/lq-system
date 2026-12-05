@@ -6631,6 +6631,21 @@ async function buildModule(path) {
   const task = (async () => {
     let code = SOURCES[path];
     if (code === undefined) throw new Error('Módulo ausente no arquivo único: ' + path);
+    // Evita SyntaxError quando uma atualização injeta uma segunda declaração
+    // do mesmo formulário no módulo principal. Mantém a última implementação.
+    if (path === 'main.js') {
+      const referralDeclaration = /(^|\\n)([ \\t]*)(?:(?:async\\s+)?function\\s+|(?:const|let|var)\\s+|class\\s+)showStudentReferralForm\\b/g;
+      const referralMatches = [...code.matchAll(referralDeclaration)];
+      for (let i = referralMatches.length - 2; i >= 0; i--) {
+        const match = referralMatches[i];
+        const nameOffset = match.index + match[0].lastIndexOf('showStudentReferralForm');
+        const legacyName = 'showStudentReferralForm__legacy_duplicate_' + (i + 1);
+        code = code.slice(0, nameOffset) + legacyName + code.slice(nameOffset + 'showStudentReferralForm'.length);
+      }
+      if (referralMatches.length > 1) {
+        console.warn('[Prisma] Declarações duplicadas de showStudentReferralForm encontradas:', referralMatches.length, '— mantendo a última.');
+      }
+    }
     // Os módulos são carregados por URLs blob:. Substitui a importação bare
     // do SDK por URL absoluta para não depender do import map nesse contexto.
     code = code.replaceAll("'@supabase/supabase-js'", "'https://esm.sh/@supabase/supabase-js@2.57.0'")
