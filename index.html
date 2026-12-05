@@ -6630,6 +6630,9 @@ async function buildModule(path) {
   if (pending.has(path)) return pending.get(path);
   const task = (async () => {
     let code = SOURCES[path];
+    // Os módulos são carregados por URLs blob:. Use URL absoluta para o SDK
+    // para não depender da resolução de import maps nesse contexto.
+    code = code.replace(/(['"])@supabase\\/supabase-js\\1/g, (_match, quote) => `${quote}https://esm.sh/@supabase/supabase-js@2.57.0${quote}`);
     if (code === undefined) throw new Error('Módulo ausente no arquivo único: ' + path);
     const specs = [];
     const re = /\bimport\s*(?:\(\s*)?(?:[^'";]*?\s+from\s*)?['"]([^'"]+)['"]/g;
@@ -6660,7 +6663,17 @@ try {
 } catch (error) {
   console.error('[Prisma arquivo único]', error);
   const root = document.getElementById('app-root');
-  if (root) root.insertAdjacentHTML('beforeend', '<div style="position:fixed;bottom:16px;left:16px;right:16px;padding:16px;background:#fff1f0;color:#7f1d1d;border:1px solid #fecaca;border-radius:12px;z-index:99999">Não foi possível iniciar a aplicação. Verifique a conexão e a configuração do Supabase. Detalhe técnico no console do navegador.</div>');
+  if (root) {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;bottom:16px;left:16px;right:16px;padding:16px;background:#fff1f0;color:#7f1d1d;border:1px solid #fecaca;border-radius:12px;z-index:99999;white-space:pre-wrap';
+    const title = document.createElement('strong');
+    title.textContent = 'Não foi possível iniciar a aplicação.';
+    const detail = document.createElement('p');
+    detail.style.cssText = 'margin:8px 0 0;font-size:12px';
+    detail.textContent = String(error?.message || error || 'Erro desconhecido').slice(0, 700);
+    box.append(title, detail);
+    root.append(box);
+  }
 }
 </script>
 <style id="lqe-v235-finance-cleanup">
