@@ -6504,6 +6504,36 @@ document.addEventListener('click', (event) => {
 
 
 
+<style id="lqe-admin-isolation-style">
+/* Administração como ambiente independente, no mesmo padrão de tela inteira do Financeiro. */
+.workspace.admin-mode{background:#edf2f7!important;overflow-x:hidden!important}
+.workspace.admin-mode .sidebar,
+.workspace.admin-mode .sidebar-backdrop,
+.workspace.admin-mode .topbar,
+.workspace.admin-mode .app-footer,
+.workspace.admin-mode #platform-announcement-host{display:none!important}
+.workspace.admin-mode .main-area{display:block!important;width:100%!important;max-width:none!important;min-height:100vh!important;margin:0!important;padding:0!important}
+.workspace.admin-mode #page-content{display:block!important;width:100%!important;max-width:none!important;min-height:100vh!important;margin:0!important;padding:24px clamp(16px,3.2vw,48px) 40px!important;overflow:visible!important}
+.workspace.admin-mode #page-content>*:not(.admin-isolation-toolbar){max-width:1560px;margin-left:auto;margin-right:auto}
+.workspace.admin-mode .nested-page{max-width:1220px;margin:0 auto;padding:24px clamp(16px,3.2vw,48px)}
+.workspace.admin-mode .nested-page>.page-breadcrumb{margin-bottom:18px}
+.admin-isolation-toolbar{width:100%;max-width:1560px;margin:0 auto 22px;padding:0 0 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #d8e1eb}
+.admin-isolation-back{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 16px;border:1px solid #cbd8e5;border-radius:10px;background:#fff;color:#1c4265;font:600 13px/1.2 inherit;cursor:pointer;box-shadow:0 2px 7px rgba(22,52,82,.05);transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.admin-isolation-back:hover{background:#f5f9fd;border-color:#91abc4;transform:translateY(-1px)}
+.admin-isolation-back:focus-visible{outline:3px solid rgba(54,123,178,.25);outline-offset:2px}
+.admin-isolation-back-arrow{font-size:20px;line-height:1}
+.admin-isolation-context{color:#73879b;font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.workspace.admin-mode .page-heading{margin-bottom:20px}
+@media(max-width:700px){
+  .workspace.admin-mode #page-content{padding:15px 12px 28px!important}
+  .admin-isolation-toolbar{align-items:flex-start;margin-bottom:17px;padding-bottom:13px}
+  .admin-isolation-back{min-height:40px;padding:0 12px;font-size:12px}
+  .admin-isolation-context{padding-top:12px;font-size:9px;text-align:right}
+  .workspace.admin-mode .nested-page{padding:16px 12px}
+  .workspace.admin-mode .page-heading{align-items:flex-start;gap:12px}
+  .workspace.admin-mode .page-heading-actions{width:100%;display:flex;flex-wrap:wrap;gap:8px}
+}
+</style>
 </head>
 <body>
   <div id="app-root">
@@ -7321,5 +7351,78 @@ try {
 @media(max-width:760px){.student-achievement-list{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.student-inline-editor{padding:14px;border-radius:14px}.student-inline-group{padding:13px}.student-inline-grid{grid-template-columns:minmax(0,1fr)}.student-inline-editor-actions{display:grid;grid-template-columns:1fr 1fr}.student-inline-editor-actions .button{width:100%;justify-content:center}.student-achievement-item{padding:14px}.student-achievement-title-row{grid-template-columns:minmax(0,1fr)}.student-achievement-copy time{grid-column:1;grid-row:2}.student-achievement-category{grid-column:1;grid-row:3}.student-achievement-actions{right:8px;bottom:8px}}
 </style>
+<script id="lqe-admin-isolation-runtime">
+(() => {
+  const adminRoute = () => /^#admin(?:\/|$)/i.test(window.location.hash || '');
+  let returnHash = '';
+
+  function ensureAdminToolbar() {
+    const content = document.getElementById('page-content');
+    if (!content || !adminRoute() || content.querySelector('[data-admin-isolation-back]')) return;
+    const toolbar = document.createElement('div');
+    toolbar.className = 'admin-isolation-toolbar';
+    toolbar.innerHTML = '<button type="button" class="admin-isolation-back" data-admin-isolation-back><span class="admin-isolation-back-arrow" aria-hidden="true">←</span><span>Voltar ao sistema</span></button><span class="admin-isolation-context">Área administrativa · Acesso restrito</span>';
+    content.insertBefore(toolbar, content.firstChild);
+  }
+
+  function syncAdminMode() {
+    const workspace = document.getElementById('workspace');
+    if (!workspace) return;
+    const active = adminRoute();
+    workspace.classList.toggle('admin-mode', active);
+    if (active) ensureAdminToolbar();
+    else {
+      document.querySelectorAll('.admin-isolation-toolbar').forEach((node) => node.remove());
+      returnHash = '';
+    }
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    if (!target) return;
+
+    const adminLink = target.closest('[data-page="admin"]');
+    if (adminLink && !adminRoute()) {
+      const current = window.location.hash || '#dashboard';
+      returnHash = /^#admin(?:\/|$)/i.test(current) ? '#dashboard' : current;
+    }
+
+    const backButton = target.closest('[data-admin-isolation-back]');
+    if (!backButton) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    const fallback = returnHash && !/^#admin(?:\/|$)/i.test(returnHash) ? returnHash : '#dashboard';
+    if (adminRoute() && window.history.length > 1) {
+      window.history.back();
+      window.setTimeout(() => {
+        if (adminRoute()) window.location.assign(window.location.pathname + window.location.search + fallback);
+      }, 700);
+    } else {
+      window.location.assign(window.location.pathname + window.location.search + fallback);
+    }
+  }, true);
+
+  window.addEventListener('popstate', syncAdminMode);
+  window.addEventListener('hashchange', syncAdminMode);
+
+  function start() {
+    const content = document.getElementById('page-content');
+    const workspace = document.getElementById('workspace');
+    if (!content || !workspace) {
+      window.setTimeout(start, 100);
+      return;
+    }
+    const observer = new MutationObserver(syncAdminMode);
+    observer.observe(content, { childList: true, subtree: true });
+    observer.observe(workspace, { attributes: true, attributeFilter: ['class'] });
+    syncAdminMode();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+})();
+</script>
 </body>
 </html>
