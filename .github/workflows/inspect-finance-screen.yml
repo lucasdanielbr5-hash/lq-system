@@ -1,4 +1,4 @@
-name: Inspect finance screen structure
+name: Inspect finance renderer tail
 on:
   push:
     paths:
@@ -10,38 +10,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract finance module and navigation contract
+      - name: Extract finance renderer tail and styles
         run: |
           python - <<'PY'
           import json,gzip,base64
           h=open('index.html',encoding='utf-8').read()
           n='const __SOURCES_PAYLOAD = "'
-          a=h.find(n)
-          if a<0: raise SystemExit('payload ausente')
-          a+=len(n); b=h.find('";',a)
+          a=h.find(n)+len(n); b=h.find('";',a)
           src=json.loads(gzip.decompress(base64.b64decode(h[a:b])))
-          print('MODULES:',list(src.keys()))
-          for module in ['pages/finance.js','main.js']:
-            m=src.get(module,'')
-            print('\\n===== MODULE '+module+' len='+str(len(m))+' =====')
-            if module=='pages/finance.js':
-              print(m[:26000])
-            else:
-              for needle in ["finance-mode","setFinanceView('overview')","finance-exit","data-finance-view","data-action","function navigate(page"]:
-                i=m.find(needle)
-                if i>=0:
-                  print('\\n--- '+needle+' ---')
-                  print(m[max(0,i-1000):i+2200])
-          print('\\n===== FINANCE CSS CONTEXTS =====')
-          for needle in ['.finance-mode','.finance-page','.finance-shell','.finance-sidebar','.finance-layout','.finance-content']:
-            positions=[]; p=0
-            while True:
-              p=h.find(needle,p)
-              if p<0: break
-              positions.append(p); p+=len(needle)
-            print('SELECTOR',needle,'COUNT',len(positions))
-            for p in positions[:4]:
-              left=h.rfind('}',0,p)+1
-              right=h.find('}',p)
-              print(h[left:min(len(h),right+1 if right>=0 else p+1200)][:1400])
+          finance=src['pages/finance.js']; main=src['main.js']
+          print('### FINANCE MODULE TAIL')
+          print(finance[25000:])
+          print('\\n### MAIN IMPORT / FINANCE ROUTING')
+          for needle in ["from './pages/finance.js'","finance: renderFinance","function renderFinance","renderFinance()","case 'finance-open-view'","case 'finance-exit'"]:
+            i=main.find(needle)
+            print('\\n--- '+needle+' @ '+str(i)+' ---')
+            if i>=0: print(main[max(0,i-1400):i+3800])
+          print('\\n### FINANCE HTML STYLE RULES')
+          for needle in ['.finance-app-header{','.finance-header-top{','.finance-header-bottom{','.finance-main-nav{','.finance-nav-item{','.finance-header-context{','.finance-mode #page-content','.finance-mode{']:
+            i=h.find(needle)
+            print('\\n--- '+needle+' @ '+str(i)+' ---')
+            if i>=0: print(h[max(0,i-200):i+1800])
           PY
