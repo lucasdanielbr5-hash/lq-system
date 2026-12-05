@@ -1,0 +1,55 @@
+name: Inspect admin console modules
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-admin-console.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dump admin and finance implementation
+        run: |
+          python - <<'PY'
+          import re, json, gzip, base64
+          html=open('index.html',encoding='utf-8').read()
+          m=re.search(r'const __SOURCES_PAYLOAD = "([^"]+)";',html)
+          sources=json.loads(gzip.decompress(base64.b64decode(m.group(1))))
+          main=sources['main.js']
+          def fn(name):
+            patterns=[
+              rf'function {re.escape(name)}\\([^\\n]*\\) \\{{',
+              rf'async function {re.escape(name)}\\([^\\n]*\\) \\{{',
+              rf'const {re.escape(name)} = \\([^\\n]*?=> \\{{'
+            ]
+            match=None
+            for p in patterns:
+              match=re.search(p,main)
+              if match: break
+            if not match:
+              print('\\n### '+name+' NOT FOUND'); return
+            start=match.start()
+            # Bracket-count extraction while ignoring braces in strings/comments is not robust,
+            # so print through the next top-level function boundary after a reasonable window.
+            nexts=list(re.finditer(r'\\n(?:async )?function [A-Za-z_$][\\w$]*\\(',main[match.end():]))
+            end=match.end()+nexts[0].start() if nexts else min(len(main),start+18000)
+            print('\\n### '+name+' ['+str(end-start)+' chars]')
+            print(main[start:end])
+          names=[
+            'renderMasterAdminPage','platformAnnouncementFormHtml','loadMasterAdmin',
+            'renderMasterTeacherRows','loadMasterAnnouncements','bindMasterAnnouncementForm',
+            'renderMasterActivitiesPage','loadMasterActivities','renderMasterActivityRows',
+            'showMasterTeacherForm','saveMasterTeacher','loadMasterAdmin','renderMasterAdminPage',
+            'renderFinance','setFinanceView','bindMasterAdminActions'
+          ]
+          for n in names: fn(n)
+          print('\\n### ADMIN ACTION TOKENS')
+          for x in sorted(set(re.findall(r"(?:data-action|data-page)=['\\\"]([^'\\\"]*master[^'\\\"]*)",main))):
+            print(x)
+          print('\\n### HTML SHELL MARKUP')
+          for token in ['id="workspace"','id="sidebar"','id="main-area"','id="page-content"','id="app-root"']:
+            i=html.find(token)
+            print('TOKEN',token,'POS',i,html[max(0,i-600):i+1800] if i>=0 else '')
+          PY
