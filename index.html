@@ -6550,7 +6550,7 @@ document.addEventListener('click', (event) => {
 .finance-experience.admin-experience .master-announcements-panel{padding:19px 20px!important}
 .finance-experience.admin-experience .master-announcements-panel>.panel-header{padding:0 0 15px!important;border-bottom:1px solid #edf1f5!important}
 .finance-experience.admin-experience .admin-finance-toolbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;margin:0 0 14px!important}
-.finance-experience.admin-experience .admin-finance-search{width:min(100%,290px)!important;min-height:37px!important;padding:0 12px!important;border:1px solid #dce4ec!important;border-radius:7px!important;background:#fff!important;color:#29465f!important;font:12px inherit!important}
+.finance-experience.admin-experience .admin-finance-search{width:min(100%,290px)!important;min-height:37px!important;padding:0 12px!important;border:1px solid #dce4ec!important;border-radius:7px!important;background:#fff!important;color:#29465f!important;font-family:inherit!important;font-size:12px!important}
 .finance-experience.admin-experience .admin-finance-table-wrap{width:100%!important;overflow-x:auto!important;border:1px solid #e1e7ee!important;border-radius:9px!important;background:#fff!important}
 .finance-experience.admin-experience .admin-finance-table{width:100%!important;min-width:790px!important;border-collapse:collapse!important;text-align:left!important}
 .finance-experience.admin-experience .admin-finance-table th{padding:12px 14px!important;border-bottom:1px solid #e3e9ef!important;background:#f7f9fb!important;color:#77899b!important;font-size:9px!important;font-weight:800!important;letter-spacing:.09em!important;text-transform:uppercase!important;white-space:nowrap!important}
@@ -7417,7 +7417,7 @@ try {
 @media(max-width:760px){.student-achievement-list{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.student-inline-editor{padding:14px;border-radius:14px}.student-inline-group{padding:13px}.student-inline-grid{grid-template-columns:minmax(0,1fr)}.student-inline-editor-actions{display:grid;grid-template-columns:1fr 1fr}.student-inline-editor-actions .button{width:100%;justify-content:center}.student-achievement-item{padding:14px}.student-achievement-title-row{grid-template-columns:minmax(0,1fr)}.student-achievement-copy time{grid-column:1;grid-row:2}.student-achievement-category{grid-column:1;grid-row:3}.student-achievement-actions{right:8px;bottom:8px}}
 </style>
-<script id="lqe-admin-isolation-runtime">
+<script id="lq
 (() => {
   'use strict';
   const adminRoute = () => /^#admin(?:\/|$)/i.test(window.location.hash || '');
@@ -7428,7 +7428,12 @@ try {
   let contentObserver = null;
 
   const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const $ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  function escapeHTML(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    })[char]);
+  }
   const viewNames = ['overview','teachers','finance','announcements','library'];
   const viewLabels = {
     overview:'Visão geral',
@@ -7629,21 +7634,38 @@ try {
   function mountAdminSubpage(nested) {
     const content = $('#page-content');
     if (!content || !nested || mounting || $('#lqe-admin-shell',content)) return;
+    const targetView = viewNames.includes(activeView) ? activeView : 'overview';
     mounting = true;
     const holder = document.createElement('div');
     holder.innerHTML = shellMarkup();
     const shell = holder.firstElementChild;
     shell.id = 'lqe-admin-shell';
-    const library = $('[data-admin-view="library"]',shell);
-    const placeholder = $('.admin-library-card',library);
-    placeholder?.remove();
-    const intro = $('.finance-page-heading',library);
+    const host = $('[data-admin-view="' + targetView + '"]',shell);
+    if (!host) { mounting = false; return; }
+
     nested.classList.add('admin-nested-page');
-    if (intro) intro.after(nested);
-    else library.append(nested);
+    if (targetView === 'teachers') {
+      const slot = $('[data-admin-slot="teachers"]',host);
+      if (slot) slot.replaceWith(nested);
+      else host.append(nested);
+    } else if (targetView === 'announcements') {
+      const slot = $('[data-admin-slot="announcements"]',host);
+      if (slot) slot.replaceWith(nested);
+      else host.append(nested);
+    } else if (targetView === 'library') {
+      $('.admin-library-card',host)?.remove();
+      const intro = $('.finance-page-heading',host);
+      if (intro) intro.after(nested);
+      else host.append(nested);
+    } else {
+      const intro = $('.finance-page-heading, .finance-greeting-row',host);
+      if (intro) intro.after(nested);
+      else host.append(nested);
+    }
+
     content.replaceChildren(shell);
     mounting = false;
-    setView('library');
+    setView(targetView);
   }
 
   function syncAdminMode() {
@@ -7685,6 +7707,9 @@ try {
       activeView = 'overview';
     }
 
+    const newTeacherAction = target.closest('[data-action="master-new-teacher"]');
+    if (newTeacherAction && adminRoute() && !nestedAdminRoute()) activeView = 'teachers';
+
     const back = target.closest('[data-admin-isolation-back]');
     if (back) return returnToSystem(event);
 
@@ -7695,12 +7720,14 @@ try {
       event.stopImmediatePropagation();
       const view = nav.dataset.adminView;
       if (nestedAdminRoute()) {
-        if (view === 'library') return;
+        if (view === activeView) return;
         const subpageBack = $('[data-subpage-back]');
         if (subpageBack) subpageBack.click();
         window.setTimeout(() => {
-          if (adminRoute()) setView(view);
-        },180);
+          if (!adminRoute()) return;
+          setView(view);
+          if (view === 'library') $('#admin-open-library')?.click();
+        },220);
         return;
       }
       if (view === 'library') {
@@ -7747,6 +7774,9 @@ try {
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+})();
+e});
   else start();
 })();
 </script>
