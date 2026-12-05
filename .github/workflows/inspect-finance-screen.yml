@@ -10,33 +10,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract finance navigation, renderer and styles
+      - name: Extract finance module and navigation contract
         run: |
           python - <<'PY'
-          import json,gzip,base64,re
+          import json,gzip,base64
           h=open('index.html',encoding='utf-8').read()
           n='const __SOURCES_PAYLOAD = "'
           a=h.find(n)
+          if a<0: raise SystemExit('payload ausente')
           a+=len(n); b=h.find('";',a)
           src=json.loads(gzip.decompress(base64.b64decode(h[a:b])))
-          m=src['main.js']
-          print('### FINANCE FUNCTIONS')
-          for line in m.splitlines():
-            if re.match(r'^(async )?function ',line) and 'finance' in line.lower():
-              print(line[:350])
-          for needle in ['function renderFinancePage','function renderFinance','function financePage','function setFinanceView','function renderFinanceOverview','function renderFinanceContent','function renderFinanceEntries','function showFinanceForm','function bindFinance']:
-            i=m.find(needle)
-            if i>=0:
-              print('\\n===== '+needle+' =====')
-              print(m[i:i+9000])
-          print('\\n### MAIN FINANCE ROUTING CONTEXT')
-          for needle in ["finance-mode","setFinanceView('overview')","finance-exit","data-finance-view","finance-sidebar"]:
-            i=m.find(needle)
-            if i>=0:
-              print('\\n--- '+needle+' ---')
-              print(m[max(0,i-1800):i+3600])
-          print('\\n### CSS FINANCE SELECTORS')
-          for match in re.finditer(r'[^}]*finance[^}]*\\{[^}]*\\}',h,re.I):
-            block=match.group(0)
-            print(block[:1200])
+          print('MODULES:',list(src.keys()))
+          for module in ['pages/finance.js','main.js']:
+            m=src.get(module,'')
+            print('\\n===== MODULE '+module+' len='+str(len(m))+' =====')
+            if module=='pages/finance.js':
+              print(m[:26000])
+            else:
+              for needle in ["finance-mode","setFinanceView('overview')","finance-exit","data-finance-view","data-action","function navigate(page"]:
+                i=m.find(needle)
+                if i>=0:
+                  print('\\n--- '+needle+' ---')
+                  print(m[max(0,i-1000):i+2200])
+          print('\\n===== FINANCE CSS CONTEXTS =====')
+          for needle in ['.finance-mode','.finance-page','.finance-shell','.finance-sidebar','.finance-layout','.finance-content']:
+            positions=[]; p=0
+            while True:
+              p=h.find(needle,p)
+              if p<0: break
+              positions.append(p); p+=len(needle)
+            print('SELECTOR',needle,'COUNT',len(positions))
+            for p in positions[:4]:
+              left=h.rfind('}',0,p)+1
+              right=h.find('}',p)
+              print(h[left:min(len(h),right+1 if right>=0 else p+1200)][:1400])
           PY
