@@ -7417,8 +7417,7 @@ try {
 @media(max-width:760px){.student-achievement-list{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.student-inline-editor{padding:14px;border-radius:14px}.student-inline-group{padding:13px}.student-inline-grid{grid-template-columns:minmax(0,1fr)}.student-inline-editor-actions{display:grid;grid-template-columns:1fr 1fr}.student-inline-editor-actions .button{width:100%;justify-content:center}.student-achievement-item{padding:14px}.student-achievement-title-row{grid-template-columns:minmax(0,1fr)}.student-achievement-copy time{grid-column:1;grid-row:2}.student-achievement-category{grid-column:1;grid-row:3}.student-achievement-actions{right:8px;bottom:8px}}
 </style>
-<script id="lq
-(() => {
+<script id="lqe-admin-isolation-runtime">(() => {
   'use strict';
   const adminRoute = () => /^#admin(?:\/|$)/i.test(window.location.hash || '');
   const nestedAdminRoute = () => /^#admin\/subpagina\//i.test(window.location.hash || '');
@@ -7428,7 +7427,7 @@ try {
   let contentObserver = null;
 
   const $ = (selector, root = document) => root.querySelector(selector);
-  const $ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   function escapeHTML(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
       '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -7775,10 +7774,6 @@ try {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',start,{once:true});
   else start();
-})();
-e});
-  else start();
-})();
-</script>
+})();</script>
 </body>
 </html>
