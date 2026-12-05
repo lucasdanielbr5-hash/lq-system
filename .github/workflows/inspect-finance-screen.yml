@@ -1,0 +1,42 @@
+name: Inspect finance screen structure
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-finance-screen.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract finance navigation, renderer and styles
+        run: |
+          python - <<'PY'
+          import json,gzip,base64,re
+          h=open('index.html',encoding='utf-8').read()
+          n='const __SOURCES_PAYLOAD = "'
+          a=h.find(n)
+          a+=len(n); b=h.find('";',a)
+          src=json.loads(gzip.decompress(base64.b64decode(h[a:b])))
+          m=src['main.js']
+          print('### FINANCE FUNCTIONS')
+          for line in m.splitlines():
+            if re.match(r'^(async )?function ',line) and 'finance' in line.lower():
+              print(line[:350])
+          for needle in ['function renderFinancePage','function renderFinance','function financePage','function setFinanceView','function renderFinanceOverview','function renderFinanceContent','function renderFinanceEntries','function showFinanceForm','function bindFinance']:
+            i=m.find(needle)
+            if i>=0:
+              print('\\n===== '+needle+' =====')
+              print(m[i:i+9000])
+          print('\\n### MAIN FINANCE ROUTING CONTEXT')
+          for needle in ["finance-mode","setFinanceView('overview')","finance-exit","data-finance-view","finance-sidebar"]:
+            i=m.find(needle)
+            if i>=0:
+              print('\\n--- '+needle+' ---')
+              print(m[max(0,i-1800):i+3600])
+          print('\\n### CSS FINANCE SELECTORS')
+          for match in re.finditer(r'[^}]*finance[^}]*\\{[^}]*\\}',h,re.I):
+            block=match.group(0)
+            print(block[:1200])
+          PY
