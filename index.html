@@ -7425,6 +7425,21 @@ try {
   let activeView = 'overview';
   let mounting = false;
   let contentObserver = null;
+  const movedAdminNodes = [];
+
+  function moveIntoAdmin(node,target) {
+    if (!node || !target || !node.parentNode) return;
+    const marker = document.createComment('admin-original-position');
+    node.parentNode.insertBefore(marker,node);
+    movedAdminNodes.push({node,marker});
+    target.append(node);
+  }
+
+  function restoreAdminNodes() {
+    movedAdminNodes.splice(0).forEach(({node,marker}) => {
+      if (marker?.parentNode) marker.parentNode.replaceChild(node,marker);
+    });
+  }
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -7623,12 +7638,11 @@ try {
     const kpiSlot = $('[data-admin-slot="kpis"]',shell);
     const teacherSlot = $('[data-admin-slot="teachers"]',shell);
     const announcementSlot = $('[data-admin-slot="announcements"]',shell);
-    if (kpis && kpiSlot) kpiSlot.replaceWith(kpis);
-    if (teachers && teacherSlot) teacherSlot.append(teachers);
-    if (announcements && announcementSlot) announcementSlot.append(announcements);
+    if (kpis && kpiSlot) moveIntoAdmin(kpis,kpiSlot.parentNode);
+    if (teachers && teacherSlot) moveIntoAdmin(teachers,teacherSlot);
+    if (announcements && announcementSlot) moveIntoAdmin(announcements,announcementSlot);
 
     // Administração é irmã do main-area, não uma página dentro do sistema.
-    content.replaceChildren();
     workspace.append(shell);
     mounting = false;
     setView(activeView);
@@ -7650,24 +7664,23 @@ try {
     nested.classList.add('admin-nested-page');
     if (targetView === 'teachers') {
       const slot = $('[data-admin-slot="teachers"]',host);
-      if (slot) slot.replaceWith(nested);
-      else host.append(nested);
+      if (slot) moveIntoAdmin(nested,slot);
+      else moveIntoAdmin(nested,host);
     } else if (targetView === 'announcements') {
       const slot = $('[data-admin-slot="announcements"]',host);
-      if (slot) slot.replaceWith(nested);
-      else host.append(nested);
+      if (slot) moveIntoAdmin(nested,slot);
+      else moveIntoAdmin(nested,host);
     } else if (targetView === 'library') {
       $('.admin-library-card',host)?.remove();
       const intro = $('.finance-page-heading',host);
-      if (intro) intro.after(nested);
-      else host.append(nested);
+      if (intro) { const marker=document.createComment('admin-original-position'); intro.parentNode.insertBefore(marker,nested); movedAdminNodes.push({node:nested,marker}); intro.after(nested); }
+      else moveIntoAdmin(nested,host);
     } else {
       const intro = $('.finance-page-heading, .finance-greeting-row',host);
-      if (intro) intro.after(nested);
-      else host.append(nested);
+      if (intro) { const marker=document.createComment('admin-original-position'); intro.parentNode.insertBefore(marker,nested); movedAdminNodes.push({node:nested,marker}); intro.after(nested); }
+      else moveIntoAdmin(nested,host);
     }
 
-    content.replaceChildren();
     workspace.append(shell);
     mounting = false;
     setView(targetView);
@@ -7680,7 +7693,8 @@ try {
     const active = adminRoute();
     workspace.classList.toggle('admin-mode',active);
     if (!active) {
-      // Ao sair, remova a camada administrativa independente.
+      // Ao sair, devolva cada painel ao local original antes de remover a camada.
+      restoreAdminNodes();
       $('#lqe-admin-shell',workspace)?.remove();
       return;
     }
