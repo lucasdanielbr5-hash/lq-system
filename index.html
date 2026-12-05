@@ -7496,7 +7496,7 @@ try {
         '<div class="finance-workspace-content">' +
           '<section data-admin-view="overview">' +
             '<section class="finance-greeting-row"><div><span class="finance-eyebrow">CENTRAL ADMINISTRATIVA</span><h1>Visão geral</h1><p>Gerencie os profissionais, pagamentos e recursos da plataforma em áreas independentes.</p></div></section>' +
-            '<div id="master-admin-kpis" class="admin-kpi-slot"></div>' +
+            '<div class="admin-kpi-slot" data-admin-slot="kpis"></div>' +
             '<section class="finance-report-grid admin-quick-grid">' +
               quickCard('users','Professores','Cadastros, permissões, bloqueios e vencimentos.','teachers') +
               quickCard('wallet','Financeiro','Planos contratados, valores e situação dos pagamentos.','finance') +
@@ -7617,8 +7617,7 @@ try {
     const shell = holder.firstElementChild;
     shell.id = 'lqe-admin-shell';
 
-    $('[data-admin-view="overview"]',shell).querySelector('#master-admin-kpis')?.remove();
-    const kpiSlot = $('[data-admin-view="overview"] .admin-kpi-slot',shell);
+    const kpiSlot = $('[data-admin-slot="kpis"]',shell);
     const teacherSlot = $('[data-admin-slot="teachers"]',shell);
     const announcementSlot = $('[data-admin-slot="announcements"]',shell);
     if (kpiSlot) kpiSlot.replaceWith(kpis);
