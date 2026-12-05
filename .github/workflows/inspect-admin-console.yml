@@ -1,4 +1,4 @@
-name: Inspect admin console modules
+name: Inspect admin console functions
 on:
   push:
     paths:
@@ -10,37 +10,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Dump admin and finance implementation
+      - name: Extract targeted source ranges
         run: |
           python - <<'PY'
-          import json, gzip, base64
-          html=open('index.html',encoding='utf-8').read()
-          needle='const __SOURCES_PAYLOAD = "'
-          a=html.find(needle)
-          if a<0: raise SystemExit('payload ausente')
-          a+=len(needle); b=html.find('";',a)
-          sources=json.loads(gzip.decompress(base64.b64decode(html[a:b])))
-          main=sources['main.js']
-          def fn(name):
-            positions=[main.find('function '+name+'('),main.find('async function '+name+'('),main.find('const '+name+' =')]
-            positions=[p for p in positions if p>=0]
-            if not positions:
-              print('\\n### '+name+' NOT FOUND'); return
-            start=min(positions)
-            candidates=[p for p in [main.find('\\nfunction ',start+1),main.find('\\nasync function ',start+1)] if p>=0]
-            end=min(candidates) if candidates else min(len(main),start+22000)
-            print('\\n### '+name+' ['+str(end-start)+' chars]')
-            print(main[start:end])
-          names=['renderMasterAdminPage','platformAnnouncementFormHtml','loadMasterAdmin',
-            'renderMasterTeacherRows','loadMasterAnnouncements','bindMasterAnnouncementForm',
-            'renderMasterActivitiesPage','loadMasterActivities','renderMasterActivityRows',
-            'showMasterTeacherForm','renderFinance','setFinanceView']
-          for n in names: fn(n)
-          print('\\n### ADMIN TOKENS')
-          for token in ['master-','master_','platformAnnouncement','data-action']:
-            print('TOKEN',token,'COUNT',main.count(token))
-          print('\\n### APP HTML SHELL')
-          for token in ['id="workspace"','id="sidebar"','id="page-content"']:
-            i=html.find(token)
-            print('TOKEN',token,'POS',i,html[max(0,i-300):i+1000] if i>=0 else '')
+          import json,gzip,base64
+          h=open('index.html',encoding='utf-8').read()
+          n='const __SOURCES_PAYLOAD = "'
+          a=h.find(n)+len(n); b=h.find('";',a)
+          src=json.loads(gzip.decompress(base64.b64decode(h[a:b])))
+          m=src['main.js']
+          def show(needle, size=6500):
+            i=m.find(needle)
+            print('\\n===== '+needle+' @ '+str(i)+' =====')
+            if i>=0: print(m[i:i+size])
+          for n in ['async function loadMasterAdmin(','function renderMasterTeacherRows(','function renderMasterAdminPage(','function platformAnnouncementFormHtml(','function renderMasterActivities','async function loadMasterActivities(','function loadMasterActivities(','master-open-activities','case \'master-open-activities\'','data-action="master-open-activities"']:
+            show(n,6500 if 'loadMaster' in n or 'renderMasterTeacher' in n else 3000)
+          print('\\n===== ADMIN FUNCTIONS CANDIDATES =====')
+          for line in m.splitlines():
+            if ('master' in line.lower() or 'announcement' in line.lower()) and (line.lstrip().startswith('function ') or line.lstrip().startswith('async function ')):
+              print(line[:260])
+          print('\\n===== HTML STYLE MARKERS =====')
+          for n in ['.finance-mode','.finance-layout','.finance-sidebar','.finance-shell','.master-kpi-grid','.master-admin-panel']:
+            i=h.find(n); print(n,i,h[i:i+750] if i>=0 else '')
           PY
