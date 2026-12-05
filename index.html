@@ -6505,155 +6505,33 @@ document.addEventListener('click', (event) => {
 
 
 <style id="lqe-admin-isolation-style">
-/* Central administrativa independente: estrutura de aplicação, páginas internas e navegação própria. */
-.workspace.admin-mode{background:#f4f6f9!important;overflow-x:hidden!important}
+/* Administração como ambiente independente, no mesmo padrão de tela inteira do Financeiro. */
+.workspace.admin-mode{background:#edf2f7!important;overflow-x:hidden!important}
 .workspace.admin-mode .sidebar,
 .workspace.admin-mode .sidebar-backdrop,
 .workspace.admin-mode .topbar,
 .workspace.admin-mode .app-footer,
 .workspace.admin-mode #platform-announcement-host{display:none!important}
 .workspace.admin-mode .main-area{display:block!important;width:100%!important;max-width:none!important;min-height:100vh!important;margin:0!important;padding:0!important}
-.workspace.admin-mode #page-content{display:block!important;width:100%!important;max-width:none!important;min-height:100vh!important;margin:0!important;padding:0!important;overflow:visible!important}
-.workspace.admin-mode #page-content>*:not(#lqe-admin-shell):not(.nested-page){max-width:none!important;margin:0!important}
-.lqe-admin-shell{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh;width:100%;background:#f4f6f9;color:#23364a;font-family:inherit}
-.lqe-admin-sidebar{position:sticky;top:0;display:flex;flex-direction:column;min-height:100vh;height:100vh;padding:24px 16px 18px;background:#102f4f;color:#eaf2f9;overflow-y:auto}
-.lqe-admin-brand{display:flex;align-items:center;gap:11px;padding:2px 10px 26px;border-bottom:1px solid rgba(225,238,249,.12)}
-.lqe-admin-brand-mark{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(255,255,255,.25);border-radius:11px;background:rgba(255,255,255,.08);color:#fff;font-size:19px;font-weight:800;letter-spacing:-.06em}
-.lqe-admin-brand-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
-.lqe-admin-brand-copy strong{font-size:12px;line-height:1.2;letter-spacing:.075em;color:#fff}
-.lqe-admin-brand-copy small{font-size:9px;line-height:1.3;font-weight:800;letter-spacing:.15em;color:#93b3cf}
-.lqe-admin-nav-label{margin:25px 10px 10px;color:#819db7;font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
-.lqe-admin-nav{display:flex;flex-direction:column;gap:5px}
-.lqe-admin-nav button{appearance:none;display:flex;align-items:center;gap:12px;width:100%;min-height:43px;padding:0 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:#c7d7e5;text-align:left;font-family:inherit;font-size:13px;font-weight:500;line-height:1.2;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
-.lqe-admin-nav button:hover{background:rgba(255,255,255,.07);color:#fff}
-.lqe-admin-nav button.is-active{background:#214669;border-color:rgba(190,216,237,.13);color:#fff;font-weight:700}
-.lqe-admin-nav-icon{display:grid;place-items:center;width:21px;height:21px;flex:0 0 21px;color:#9dbbd4}
-.lqe-admin-nav button.is-active .lqe-admin-nav-icon{color:#fff}
-.lqe-admin-nav-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.lqe-admin-sidebar-spacer{flex:1;min-height:24px}
-.lqe-admin-account{display:flex;align-items:center;gap:10px;margin:16px 4px 14px;padding:13px 9px;border-top:1px solid rgba(225,238,249,.12);border-bottom:1px solid rgba(225,238,249,.12)}
-.lqe-admin-account-avatar{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:#315a7d;color:#fff;font-size:11px;font-weight:800}
-.lqe-admin-account-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
-.lqe-admin-account-copy strong{font-size:11px;color:#fff}
-.lqe-admin-account-copy small{font-size:10px;color:#9db4c9}
-.lqe-admin-return{appearance:none;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:42px;padding:0 12px;border:1px solid rgba(202,222,239,.25);border-radius:8px;background:rgba(255,255,255,.055);color:#fff;font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;cursor:pointer}
-.lqe-admin-return:hover{background:rgba(255,255,255,.12);border-color:rgba(202,222,239,.45)}
-.lqe-admin-return-arrow{font-size:18px;line-height:1}
-.lqe-admin-main{min-width:0;min-height:100vh}
-.lqe-admin-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px;padding:15px clamp(20px,3vw,44px);border-bottom:1px solid #e1e7ee;background:#fff}
-.lqe-admin-breadcrumb{display:flex;align-items:center;gap:8px;color:#8797a8;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.lqe-admin-breadcrumb strong{color:#49647e;font-weight:800}
-.lqe-admin-topbar-right{display:flex;align-items:center;gap:12px}
-.lqe-admin-master-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #dce6ee;border-radius:999px;background:#f8fafc;color:#42617d;font-size:9px;font-weight:800;letter-spacing:.1em}
-.lqe-admin-master-dot{width:6px;height:6px;border-radius:50%;background:#299b73}
-.lqe-admin-refresh{appearance:none;display:inline-flex;align-items:center;gap:7px;min-height:35px;padding:0 11px;border:1px solid #dbe3eb;border-radius:7px;background:#fff;color:#395873;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;cursor:pointer}
-.lqe-admin-refresh:hover{background:#f5f8fb}
-.lqe-admin-content{width:min(100%,1540px);margin:0 auto;padding:30px clamp(18px,3vw,44px) 48px}
-.lqe-admin-view{display:block;min-width:0}
-.lqe-admin-view[hidden]{display:none!important}
-.lqe-admin-page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:0 0 25px}
-.lqe-admin-page-heading-copy{min-width:0}
-.lqe-admin-eyebrow{display:block;margin-bottom:8px;color:#7d91a5;font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
-.lqe-admin-page-heading h1{margin:0;color:#183b5c;font-size:25px;font-weight:750;line-height:1.2;letter-spacing:-.035em}
-.lqe-admin-page-heading p{margin:7px 0 0;color:#73869a;font-size:12px;line-height:1.6}
-.lqe-admin-page-heading-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.lqe-admin-primary{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 14px;border:1px solid #1f527b;border-radius:7px;background:#1f527b;color:#fff;font-family:inherit;font-size:11px;font-weight:650;line-height:1.2;cursor:pointer}
-.lqe-admin-primary:hover{background:#173f61}
-.lqe-admin-primary svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
-.lqe-admin-stats-slot{margin:0 0 24px}
-.lqe-admin-shell .master-kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0}
-.lqe-admin-shell .master-kpi{min-width:0;padding:18px 19px;border:1px solid #e1e7ee;border-radius:9px;background:#fff;box-shadow:0 2px 8px rgba(25,52,78,.025)}
-.lqe-admin-shell .master-kpi span{display:block;margin-bottom:9px;color:#71859a;font-size:10px;font-weight:700;letter-spacing:.035em}
-.lqe-admin-shell .master-kpi strong{display:block;color:#1b405f;font-size:25px;font-weight:750;line-height:1.05}
-.lqe-admin-overview-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:16px;align-items:start}
-.lqe-admin-overview-panel{min-width:0;padding:20px 21px;border:1px solid #e1e7ee;border-radius:9px;background:#fff}
-.lqe-admin-overview-panel h2{margin:0;color:#25445f;font-size:14px;font-weight:750}
-.lqe-admin-overview-panel>p{margin:6px 0 14px;color:#7b8da0;font-size:11px;line-height:1.6}
-.lqe-admin-module-list{display:flex;flex-direction:column}
-.lqe-admin-module-link{display:flex;align-items:center;gap:13px;width:100%;padding:13px 0;border:0;border-top:1px solid #edf1f5;background:transparent;text-align:left;cursor:pointer}
-.lqe-admin-module-link:first-child{border-top:0}
-.lqe-admin-module-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:8px;background:#eff4f8;color:#345d7e}
-.lqe-admin-module-icon svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.lqe-admin-module-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
-.lqe-admin-module-copy strong{color:#294a66;font-size:11px;font-weight:750}
-.lqe-admin-module-copy small{color:#8696a6;font-size:10px;line-height:1.45}
-.lqe-admin-module-arrow{color:#8ea2b5;font-size:18px}
-.lqe-admin-module-link:hover .lqe-admin-module-copy strong{color:#1d5c8d}
-.lqe-admin-overview-note{padding:17px 18px;border:1px solid #e1e7ee;border-radius:9px;background:#fbfcfd}
-.lqe-admin-overview-note strong{display:block;color:#35536e;font-size:12px}
-.lqe-admin-overview-note p{margin:7px 0 0;color:#7b8da0;font-size:11px;line-height:1.65}
-.lqe-admin-view .master-admin-panel,.lqe-admin-view .master-announcements-panel{margin:0;border:1px solid #e1e7ee;border-radius:9px;background:#fff;box-shadow:0 2px 8px rgba(25,52,78,.025)}
-.lqe-admin-view .master-admin-panel>.panel-header{padding:19px 20px 14px;border-bottom:1px solid #edf1f5}
-.lqe-admin-view .master-admin-panel>.panel-header h2{color:#25445f;font-size:14px}
-.lqe-admin-view .master-admin-panel>.panel-header p{color:#7b8da0;font-size:11px}
-.lqe-admin-view .master-admin-filters{padding:15px 20px;border-bottom:1px solid #edf1f5}
-.lqe-admin-view .master-teacher-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px 20px 20px}
-.lqe-admin-view .master-teacher-card{border:1px solid #e5eaf0;border-radius:8px;box-shadow:none}
-.lqe-admin-view .master-announcements-panel{padding:19px 20px}
-.lqe-admin-view .master-announcements-panel>.panel-header{padding:0 0 15px;border-bottom:1px solid #edf1f5}
-.lqe-admin-view .master-announcements-panel>.panel-header h2{color:#25445f;font-size:14px}
-.lqe-admin-view .master-announcements-panel>.panel-header p{color:#7b8da0;font-size:11px}
-.lqe-admin-finance-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 14px}
-.lqe-admin-finance-toolbar p{margin:0;color:#778b9f;font-size:11px}
-.lqe-admin-finance-search{width:min(100%,290px);min-height:37px;padding:0 12px;border:1px solid #dce4ec;border-radius:7px;background:#fff;color:#29465f;font-family:inherit;font-size:12px;outline:none}
-.lqe-admin-finance-search:focus{border-color:#6e9cbe;box-shadow:0 0 0 3px rgba(50,112,157,.10)}
-.lqe-admin-table-wrap{width:100%;overflow-x:auto;border:1px solid #e1e7ee;border-radius:9px;background:#fff}
-.lqe-admin-finance-table{width:100%;min-width:790px;border-collapse:collapse;text-align:left}
-.lqe-admin-finance-table th{padding:12px 14px;border-bottom:1px solid #e3e9ef;background:#f7f9fb;color:#77899b;font-size:9px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
-.lqe-admin-finance-table td{padding:13px 14px;border-bottom:1px solid #edf1f5;color:#435b70;font-size:11px;vertical-align:middle}
-.lqe-admin-finance-table tr:last-child td{border-bottom:0}
-.lqe-admin-finance-table td strong{display:block;color:#284761;font-size:11px;font-weight:750}
-.lqe-admin-finance-table td small{display:block;margin-top:4px;color:#8a9aaa;font-size:10px}
-.lqe-admin-payment-status{display:inline-flex;align-items:center;padding:5px 8px;border-radius:999px;background:#eff3f6;color:#65798c;font-size:9px;font-weight:800;white-space:nowrap}
-.lqe-admin-payment-status.is-paid{background:#eaf5ef;color:#27744e}
-.lqe-admin-payment-status.is-pending{background:#fff6e8;color:#986a23}
-.lqe-admin-payment-status.is-overdue{background:#fbebeb;color:#a33f42}
-.lqe-admin-payment-status.is-courtesy{background:#edf1fa;color:#526b9a}
-.lqe-admin-finance-empty{padding:25px;text-align:center;color:#8192a2;font-size:11px}
-.lqe-admin-library-panel{padding:21px;border:1px solid #e1e7ee;border-radius:9px;background:#fff}
-.lqe-admin-library-panel h2{margin:0;color:#264760;font-size:14px}
-.lqe-admin-library-panel p{max-width:720px;margin:7px 0 18px;color:#7b8da0;font-size:11px;line-height:1.65}
-.lqe-admin-library-panel .lqe-admin-primary{margin-top:2px}
-.workspace.admin-mode .nested-page{width:min(100%,1100px);min-height:100vh;margin:0 auto;padding:28px clamp(18px,3vw,44px);background:#f4f6f9}
-.workspace.admin-mode .nested-page>.page-breadcrumb{margin-bottom:20px}
-.lqe-admin-subpage-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding:0 0 14px;border-bottom:1px solid #dce4ec}
-.lqe-admin-subpage-bar span{color:#74899d;font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
-@media(max-width:1100px){.lqe-admin-shell{grid-template-columns:224px minmax(0,1fr)}.lqe-admin-overview-grid{grid-template-columns:1fr}.lqe-admin-view .master-teacher-grid{grid-template-columns:1fr}}
-@media(max-width:760px){
- .lqe-admin-shell{grid-template-columns:1fr;min-height:100vh}
- .lqe-admin-sidebar{position:relative;top:auto;height:auto;min-height:0;padding:13px 14px 12px;overflow:visible}
- .lqe-admin-brand{padding:0 4px 12px;border:0}
- .lqe-admin-brand-mark{width:32px;height:32px;flex-basis:32px}
- .lqe-admin-brand-copy strong{font-size:10px}
- .lqe-admin-brand-copy small{font-size:8px}
- .lqe-admin-nav-label{display:none}
- .lqe-admin-nav{flex-direction:row;gap:4px;overflow-x:auto;padding:7px 0 1px;scrollbar-width:thin}
- .lqe-admin-nav button{width:auto;min-width:max-content;min-height:37px;padding:0 10px;font-size:10px}
- .lqe-admin-nav-icon{width:17px;height:17px;flex-basis:17px}
- .lqe-admin-nav-icon svg{width:16px;height:16px}
- .lqe-admin-sidebar-spacer,.lqe-admin-account{display:none}
- .lqe-admin-return{position:absolute;right:14px;top:12px;width:auto;min-height:32px;padding:0 10px;font-size:10px}
- .lqe-admin-return-arrow{font-size:15px}
- .lqe-admin-topbar{min-height:57px;padding:11px 16px}
- .lqe-admin-master-pill{font-size:8px;padding:6px 8px}
- .lqe-admin-refresh{min-height:31px;padding:0 8px;font-size:10px}
- .lqe-admin-content{padding:22px 14px 34px}
- .lqe-admin-page-heading{align-items:flex-start;flex-direction:column;margin-bottom:18px}
- .lqe-admin-page-heading h1{font-size:22px}
- .lqe-admin-page-heading-actions{width:100%}
- .lqe-admin-shell .master-kpi-grid{grid-template-columns:1fr 1fr}
- .lqe-admin-shell .master-kpi:last-child{grid-column:1/-1}
- .lqe-admin-overview-grid{grid-template-columns:1fr}
- .lqe-admin-finance-toolbar{align-items:stretch;flex-direction:column}
- .lqe-admin-finance-search{width:100%}
- .workspace.admin-mode .nested-page{padding:17px 13px}
-}
-@media(max-width:420px){
- .lqe-admin-shell .master-kpi-grid{grid-template-columns:1fr}
- .lqe-admin-shell .master-kpi:last-child{grid-column:auto}
- .lqe-admin-topbar-right{gap:6px}
- .lqe-admin-master-pill{display:none}
- .lqe-admin-return{font-size:9px}
+.workspace.admin-mode #page-content{display:block!important;width:100%!important;max-width:none!important;min-height:100vh!important;margin:0!important;padding:24px clamp(16px,3.2vw,48px) 40px!important;overflow:visible!important}
+.workspace.admin-mode #page-content>*:not(.admin-isolation-toolbar){max-width:1560px;margin-left:auto;margin-right:auto}
+.workspace.admin-mode .nested-page{max-width:1220px;margin:0 auto;padding:24px clamp(16px,3.2vw,48px)}
+.workspace.admin-mode .nested-page>.page-breadcrumb{margin-bottom:18px}
+.admin-isolation-toolbar{width:100%;max-width:1560px;margin:0 auto 22px;padding:0 0 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #d8e1eb}
+.admin-isolation-back{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 16px;border:1px solid #cbd8e5;border-radius:10px;background:#fff;color:#1c4265;font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;box-shadow:0 2px 7px rgba(22,52,82,.05);transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.admin-isolation-back:hover{background:#f5f9fd;border-color:#91abc4;transform:translateY(-1px)}
+.admin-isolation-back:focus-visible{outline:3px solid rgba(54,123,178,.25);outline-offset:2px}
+.admin-isolation-back-arrow{font-size:20px;line-height:1}
+.admin-isolation-context{color:#73879b;font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.workspace.admin-mode .page-heading{margin-bottom:20px}
+@media(max-width:700px){
+  .workspace.admin-mode #page-content{padding:15px 12px 28px!important}
+  .admin-isolation-toolbar{align-items:flex-start;margin-bottom:17px;padding-bottom:13px}
+  .admin-isolation-back{min-height:40px;padding:0 12px;font-size:12px}
+  .admin-isolation-context{padding-top:12px;font-size:9px;text-align:right}
+  .workspace.admin-mode .nested-page{padding:16px 12px}
+  .workspace.admin-mode .page-heading{align-items:flex-start;gap:12px}
+  .workspace.admin-mode .page-heading-actions{width:100%;display:flex;flex-wrap:wrap;gap:8px}
 }
 </style>
 </head>
@@ -7475,227 +7353,28 @@ try {
 </style>
 <script id="lqe-admin-isolation-runtime">
 (() => {
-  'use strict';
-  const isAdminRoute = () => /^#admin(?:\/|$)/i.test(window.location.hash || '');
+  const adminRoute = () => /^#admin(?:\/|$)/i.test(window.location.hash || '');
   let returnHash = '';
-  let activeView = 'overview';
-  let lastRouteWasAdmin = false;
-  let contentObserver = null;
-  let mounting = false;
 
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-
-  const icons = {
-    overview: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>',
-    teachers: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-    finance: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>',
-    announcements: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 13z"/><path d="M11.6 15.4 13 21H9l-2-6.8M21 10v4"/></svg>',
-    library: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h8"/></svg>'
-  };
-
-  const viewMeta = {
-    overview: { title:'Visão geral', crumb:'Resumo da plataforma' },
-    teachers: { title:'Professores', crumb:'Contas, acessos e permissões' },
-    finance: { title:'Financeiro', crumb:'Planos e pagamentos dos profissionais' },
-    announcements: { title:'Comunicados', crumb:'Avisos publicados no sistema' },
-    library: { title:'Biblioteca', crumb:'Materiais e atividades compartilhadas' }
-  };
-
-  function escapeHtml(value) {
-    return String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
-      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-    })[char]);
-  }
-
-  function navButton(view, label) {
-    return '<button type="button" data-admin-nav="' + view + '" aria-current="' + (activeView === view ? 'page' : 'false') + '">' +
-      '<span class="lqe-admin-nav-icon">' + icons[view] + '</span><span>' + label + '</span></button>';
-  }
-
-  function pageHeading(title, description, action = '') {
-    return '<div class="lqe-admin-page-heading"><div class="lqe-admin-page-heading-copy">' +
-      '<span class="lqe-admin-eyebrow">CENTRAL ADMINISTRATIVA</span><h1>' + title + '</h1><p>' + description + '</p></div>' +
-      (action ? '<div class="lqe-admin-page-heading-actions">' + action + '</div>' : '') + '</div>';
-  }
-
-  function shellMarkup() {
-    return '<div class="lqe-admin-shell" id="lqe-admin-shell">' +
-      '<aside class="lqe-admin-sidebar">' +
-        '<div class="lqe-admin-brand"><span class="lqe-admin-brand-mark">L</span><span class="lqe-admin-brand-copy"><strong>LEGADO QUE ENSINA</strong><small>ADMINISTRAÇÃO</small></span></div>' +
-        '<div class="lqe-admin-nav-label">GESTÃO DA PLATAFORMA</div>' +
-        '<nav class="lqe-admin-nav" aria-label="Navegação administrativa">' +
-          navButton('overview','Visão geral') +
-          navButton('teachers','Professores') +
-          navButton('finance','Financeiro') +
-          navButton('announcements','Comunicados') +
-          navButton('library','Biblioteca') +
-        '</nav>' +
-        '<div class="lqe-admin-sidebar-spacer"></div>' +
-        '<div class="lqe-admin-account"><span class="lqe-admin-account-avatar">M</span><span class="lqe-admin-account-copy"><strong>Conta master</strong><small>Controle da plataforma</small></span></div>' +
-        '<button type="button" class="lqe-admin-return" data-admin-isolation-back><span class="lqe-admin-return-arrow" aria-hidden="true">←</span>Voltar ao sistema</button>' +
-      '</aside>' +
-      '<main class="lqe-admin-main">' +
-        '<header class="lqe-admin-topbar"><div class="lqe-admin-breadcrumb"><span>Plataforma</span><span>/</span><strong id="lqe-admin-breadcrumb-title">Visão geral</strong></div>' +
-        '<div class="lqe-admin-topbar-right"><span class="lqe-admin-master-pill"><span class="lqe-admin-master-dot"></span>CONTA MASTER</span><button type="button" class="lqe-admin-refresh" data-action="master-refresh">Atualizar dados</button></div></header>' +
-        '<div class="lqe-admin-content">' +
-          '<section class="lqe-admin-view" data-admin-view="overview">' +
-            pageHeading('Visão geral','Acompanhe os principais indicadores e acesse cada área de gestão.') +
-            '<div class="lqe-admin-stats-slot" data-admin-slot="kpis"></div>' +
-            '<div class="lqe-admin-overview-grid">' +
-              '<section class="lqe-admin-overview-panel"><h2>Áreas administrativas</h2><p>Os recursos da plataforma estão organizados por área.</p><div class="lqe-admin-module-list">' +
-                '<button class="lqe-admin-module-link" type="button" data-admin-nav="teachers"><span class="lqe-admin-module-icon">' + icons.teachers + '</span><span class="lqe-admin-module-copy"><strong>Professores e acessos</strong><small>Cadastros, permissões, bloqueios e vencimentos</small></span><span class="lqe-admin-module-arrow">›</span></button>' +
-                '<button class="lqe-admin-module-link" type="button" data-admin-nav="finance"><span class="lqe-admin-module-icon">' + icons.finance + '</span><span class="lqe-admin-module-copy"><strong>Financeiro</strong><small>Planos contratados e situação dos pagamentos</small></span><span class="lqe-admin-module-arrow">›</span></button>' +
-                '<button class="lqe-admin-module-link" type="button" data-admin-nav="announcements"><span class="lqe-admin-module-icon">' + icons.announcements + '</span><span class="lqe-admin-module-copy"><strong>Comunicados</strong><small>Publicação e controle dos avisos exibidos no sistema</small></span><span class="lqe-admin-module-arrow">›</span></button>' +
-                '<button class="lqe-admin-module-link" type="button" data-admin-nav="library"><span class="lqe-admin-module-icon">' + icons.library + '</span><span class="lqe-admin-module-copy"><strong>Biblioteca</strong><small>Materiais e atividades compartilhadas</small></span><span class="lqe-admin-module-arrow">›</span></button>' +
-              '</div></section>' +
-              '<aside class="lqe-admin-overview-note"><strong>Central de administração</strong><p>Esta área é exclusiva da conta master. As informações de professores, planos e comunicados são gerenciadas separadamente das rotinas dos profissionais.</p></aside>' +
-            '</div>' +
-          '</section>' +
-          '<section class="lqe-admin-view" data-admin-view="teachers" hidden>' +
-            pageHeading('Professores','Gerencie cadastros, permissões, bloqueios e prazos de acesso.',
-              '<button type="button" class="lqe-admin-primary" data-action="master-new-teacher">' +
-              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Cadastrar professor</button>') +
-            '<div data-admin-slot="teachers"></div>' +
-          '</section>' +
-          '<section class="lqe-admin-view" data-admin-view="finance" hidden>' +
-            pageHeading('Financeiro','Acompanhamento dos planos e pagamentos cadastrados nos perfis dos professores.') +
-            '<div class="lqe-admin-finance-toolbar"><p>Valores e situações informados no cadastro de cada profissional.</p><input class="lqe-admin-finance-search" id="lqe-admin-finance-search" type="search" placeholder="Buscar professor ou plano..." aria-label="Buscar professor ou plano"></div>' +
-            '<div id="lqe-admin-finance-root"><div class="lqe-admin-finance-empty">Carregando informações financeiras…</div></div>' +
-          '</section>' +
-          '<section class="lqe-admin-view" data-admin-view="announcements" hidden>' +
-            pageHeading('Comunicados','Publique avisos para os profissionais e controle o período de exibição.') +
-            '<div data-admin-slot="announcements"></div>' +
-          '</section>' +
-          '<section class="lqe-admin-view" data-admin-view="library" hidden>' +
-            pageHeading('Biblioteca de atividades','Organize os materiais e links compartilhados com os profissionais.') +
-            '<section class="lqe-admin-library-panel"><h2>Materiais compartilhados</h2><p>Gerencie os links de atividades e materiais externos disponibilizados na plataforma. Os arquivos continuam hospedados nos respectivos sites de origem.</p><button type="button" class="lqe-admin-primary" data-action="master-open-activities">' +
-              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Abrir biblioteca de atividades</button></section>' +
-          '</section>' +
-        '</div>' +
-      '</main>' +
-    '</div>';
-  }
-
-  function setView(view) {
-    if (!viewMeta[view]) view = 'overview';
-    activeView = view;
-    const shell = $('#lqe-admin-shell');
-    if (!shell) return;
-    $$('.lqe-admin-view', shell).forEach((section) => { section.hidden = section.dataset.adminView !== view; });
-    $$('[data-admin-nav]', shell).forEach((button) => {
-      const active = button.dataset.adminNav === view;
-      button.classList.toggle('is-active', active);
-      button.setAttribute('aria-current', active ? 'page' : 'false');
-    });
-    const meta = viewMeta[view];
-    const crumb = $('#lqe-admin-breadcrumb-title', shell);
-    if (crumb) crumb.textContent = meta.title;
-    if (view === 'finance') renderAdminFinance();
-  }
-
-  function mountAdminShell() {
-    const content = $('#page-content');
-    if (!content || !isAdminRoute() || mounting || $('#lqe-admin-shell', content)) return;
-    const nested = $('.nested-page', content);
-    if (nested) {
-      ensureSubpageExit(nested);
-      return;
-    }
-    const kpis = $('#master-admin-kpis', content);
-    const teachers = $('.master-admin-panel', content);
-    const announcements = $('.master-announcements-panel', content);
-    if (!kpis || !teachers || !announcements) return;
-
-    mounting = true;
-    const holder = document.createElement('div');
-    holder.innerHTML = shellMarkup();
-    const shell = holder.firstElementChild;
-    const slots = {
-      kpis: $('[data-admin-slot="kpis"]', shell),
-      teachers: $('[data-admin-slot="teachers"]', shell),
-      announcements: $('[data-admin-slot="announcements"]', shell)
-    };
-    slots.kpis.append(kpis);
-    slots.teachers.append(teachers);
-    slots.announcements.append(announcements);
-    content.replaceChildren(shell);
-    setView(activeView);
-    mounting = false;
-  }
-
-  function ensureSubpageExit(nested) {
-    if (!nested || $('.lqe-admin-subpage-bar', nested)) return;
-    const bar = document.createElement('div');
-    bar.className = 'lqe-admin-subpage-bar';
-    bar.innerHTML = '<span>Central administrativa / Área de gestão</span><button type="button" class="lqe-admin-return" data-admin-isolation-back style="width:auto;min-height:36px;padding:0 12px;background:#173e60;color:#fff;border-color:#173e60"><span class="lqe-admin-return-arrow" aria-hidden="true">←</span>Voltar ao sistema</button>';
-    nested.insertBefore(bar, nested.firstChild);
-  }
-
-  function renderAdminFinance() {
-    const output = $('#lqe-admin-finance-root');
-    const source = $('#master-teachers-root');
-    if (!output || !source) return;
-    const cards = $$('.master-teacher-card', source);
-    if (!cards.length) {
-      const sourceText = String(source.textContent || '').trim();
-      output.innerHTML = '<div class="lqe-admin-finance-empty">' +
-        (source.querySelector('.master-error') ? escapeHtml(sourceText || 'Não foi possível carregar os dados.') :
-          (sourceText.includes('Carregando') ? 'Carregando informações financeiras…' : 'Nenhum professor cadastrado para exibir.')) +
-        '</div>';
-      return;
-    }
-    const rows = cards.map((card) => {
-      const name = $('.master-teacher-ident strong', card)?.textContent || 'Professor sem nome';
-      const email = $('.master-teacher-ident small', card)?.textContent || '';
-      const access = $('.master-teacher-ident .status-badge', card)?.textContent || 'Não informado';
-      const metrics = $$('.master-teacher-metrics > div', card);
-      const plan = $('strong', metrics[0])?.textContent || 'Não definido';
-      const payment = $('strong', metrics[1])?.textContent || 'Não informado';
-      const value = $('strong', metrics[2])?.textContent || '—';
-      const expires = $('strong', metrics[3])?.textContent || 'Sem vencimento';
-      const edit = $('[data-action="master-edit-teacher"]', card);
-      const id = edit?.dataset.id || '';
-      const normalized = payment.toLocaleLowerCase('pt-BR');
-      const statusClass = normalized.includes('pago') ? 'is-paid' :
-        normalized.includes('atras') ? 'is-overdue' :
-        normalized.includes('cortesia') ? 'is-courtesy' :
-        normalized.includes('pendent') ? 'is-pending' : '';
-      return '<tr data-admin-finance-row data-search="' + escapeHtml([name,email,plan,payment,value,expires].join(' ').toLocaleLowerCase('pt-BR')) + '">' +
-        '<td><strong>' + escapeHtml(name) + '</strong><small>' + escapeHtml(email) + '</small></td>' +
-        '<td>' + escapeHtml(plan) + '</td>' +
-        '<td><span class="lqe-admin-payment-status ' + statusClass + '">' + escapeHtml(payment) + '</span><small>Acesso: ' + escapeHtml(access) + '</small></td>' +
-        '<td><strong>' + escapeHtml(value) + '</strong></td>' +
-        '<td>' + escapeHtml(expires) + '</td>' +
-        '<td><button type="button" class="lqe-admin-primary" style="min-height:31px;padding:0 10px;font-size:10px" data-action="master-edit-teacher" data-id="' + escapeHtml(id) + '">Gerenciar</button></td>' +
-      '</tr>';
-    }).join('');
-    output.innerHTML = '<div class="lqe-admin-table-wrap"><table class="lqe-admin-finance-table"><thead><tr><th>Professor</th><th>Plano</th><th>Pagamento / acesso</th><th>Valor do plano</th><th>Vencimento</th><th>Gestão</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-    filterFinanceRows();
-  }
-
-  function filterFinanceRows() {
-    const input = $('#lqe-admin-finance-search');
-    const query = String(input?.value || '').trim().toLocaleLowerCase('pt-BR');
-    $$('[data-admin-finance-row]').forEach((row) => { row.hidden = Boolean(query && !row.dataset.search.includes(query)); });
+  function ensureAdminToolbar() {
+    const content = document.getElementById('page-content');
+    if (!content || !adminRoute() || content.querySelector('[data-admin-isolation-back]')) return;
+    const toolbar = document.createElement('div');
+    toolbar.className = 'admin-isolation-toolbar';
+    toolbar.innerHTML = '<button type="button" class="admin-isolation-back" data-admin-isolation-back><span class="admin-isolation-back-arrow" aria-hidden="true">←</span><span>Voltar ao sistema</span></button><span class="admin-isolation-context">Área administrativa · Acesso restrito</span>';
+    content.insertBefore(toolbar, content.firstChild);
   }
 
   function syncAdminMode() {
-    const workspace = $('#workspace');
-    const content = $('#page-content');
+    const workspace = document.getElementById('workspace');
     if (!workspace) return;
-    const active = isAdminRoute();
+    const active = adminRoute();
     workspace.classList.toggle('admin-mode', active);
-    if (active) {
-      if (content && !$('#lqe-admin-shell', content) && !$('.nested-page', content)) mountAdminShell();
-      else if (content && $('.nested-page', content)) ensureSubpageExit($('.nested-page', content));
-    } else {
-      if (lastRouteWasAdmin) {
-        returnHash = '';
-        activeView = 'overview';
-      }
+    if (active) ensureAdminToolbar();
+    else {
+      document.querySelectorAll('.admin-isolation-toolbar').forEach((node) => node.remove());
+      returnHash = '';
     }
-    lastRouteWasAdmin = active;
   }
 
   document.addEventListener('click', (event) => {
@@ -7703,70 +7382,45 @@ try {
     if (!target) return;
 
     const adminLink = target.closest('[data-page="admin"]');
-    if (adminLink && !isAdminRoute()) {
+    if (adminLink && !adminRoute()) {
       const current = window.location.hash || '#dashboard';
       returnHash = /^#admin(?:\/|$)/i.test(current) ? '#dashboard' : current;
-      activeView = 'overview';
     }
 
-    const returnButton = target.closest('[data-admin-isolation-back]');
-    if (returnButton) {
-      event.preventDefault();
-      event.stopPropagation();
-      event.stopImmediatePropagation();
-      const fallback = returnHash && !/^#admin(?:\/|$)/i.test(returnHash) ? returnHash : '#dashboard';
-      if (isAdminRoute() && window.history.length > 1) {
-        window.history.back();
-        window.setTimeout(() => {
-          if (isAdminRoute()) window.location.assign(window.location.pathname + window.location.search + fallback);
-        }, 700);
-      } else {
-        window.location.assign(window.location.pathname + window.location.search + fallback);
-      }
-      return;
-    }
+    const backButton = target.closest('[data-admin-isolation-back]');
+    if (!backButton) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
 
-    const nav = target.closest('[data-admin-nav]');
-    if (nav && isAdminRoute()) {
-      event.preventDefault();
-      event.stopPropagation();
-      setView(nav.dataset.adminNav);
+    const fallback = returnHash && !/^#admin(?:\/|$)/i.test(returnHash) ? returnHash : '#dashboard';
+    if (adminRoute() && window.history.length > 1) {
+      window.history.back();
+      window.setTimeout(() => {
+        if (adminRoute()) window.location.assign(window.location.pathname + window.location.search + fallback);
+      }, 700);
+    } else {
+      window.location.assign(window.location.pathname + window.location.search + fallback);
     }
   }, true);
-
-  document.addEventListener('input', (event) => {
-    if (event.target?.id === 'lqe-admin-finance-search') filterFinanceRows();
-  });
 
   window.addEventListener('popstate', syncAdminMode);
   window.addEventListener('hashchange', syncAdminMode);
 
   function start() {
-    const content = $('#page-content');
-    const workspace = $('#workspace');
+    const content = document.getElementById('page-content');
+    const workspace = document.getElementById('workspace');
     if (!content || !workspace) {
       window.setTimeout(start, 100);
       return;
     }
-    if (contentObserver) contentObserver.disconnect();
-    contentObserver = new MutationObserver((records) => {
-      if (!isAdminRoute()) { syncAdminMode(); return; }
-      const shell = $('#lqe-admin-shell', content);
-      if (!shell) {
-        if ($('.nested-page', content)) ensureSubpageExit($('.nested-page', content));
-        else mountAdminShell();
-        return;
-      }
-      if (activeView === 'finance' && records.some((record) => {
-        const target = record.target instanceof Element ? record.target : record.target?.parentElement;
-        return target && (target.id === 'master-teachers-root' || target.closest?.('#master-teachers-root'));
-      })) renderAdminFinance();
-    });
-    contentObserver.observe(content, { childList:true, subtree:true });
+    const observer = new MutationObserver(syncAdminMode);
+    observer.observe(content, { childList: true, subtree: true });
+    observer.observe(workspace, { attributes: true, attributeFilter: ['class'] });
     syncAdminMode();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once:true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();
 </script>
