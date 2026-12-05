@@ -6634,7 +6634,7 @@ async function buildModule(path) {
     // Evita SyntaxError quando uma atualização injeta uma segunda declaração
     // do mesmo formulário no módulo principal. Mantém a última implementação.
     if (path === 'main.js') {
-      const referralDeclaration = /(^|\\n)([ \\t]*)(?:(?:async\\s+)?function\\s+|(?:const|let|var)\\s+|class\\s+)showStudentReferralForm\\b/g;
+      const referralDeclaration = /^[ \t]*(?:(?:async\s+)?function\s+|(?:const|let|var)\s+|class\s+)showStudentReferralForm\b/gm;
       const referralMatches = [...code.matchAll(referralDeclaration)];
       for (let i = referralMatches.length - 2; i >= 0; i--) {
         const match = referralMatches[i];
