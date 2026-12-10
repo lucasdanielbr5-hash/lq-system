@@ -182,3 +182,70 @@
   window.__lqAttendanceActivityPopups = observer;
   scan();
 })();
+
+// Complemento: mantém cada registro salvo como um item que pode ser aberto
+// novamente para visualizar todos os campos preenchidos.
+(() => {
+  const modal = document.querySelector(".lq-activity-modal");
+  const form = document.querySelector("#attendance-form");
+  if (!modal || !form || modal.dataset.savedViewerReady) return;
+  modal.dataset.savedViewerReady = "true";
+  const fieldNames = ["name","objective","materials","method","response","result"];
+  const get = key => modal.querySelector("[data-activity-" + key + "]");
+  const launcherHost = form.querySelector(".attendance-activity-launchers");
+  if (!launcherHost) return;
+  const list = document.createElement("div");
+  list.className = "attendance-saved-activities";
+  launcherHost.insertAdjacentElement("afterend", list);
+  const records = [];
+  const render = () => {
+    list.replaceChildren();
+    records.forEach((record, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "attendance-saved-activity";
+      const info = document.createElement("span");
+      const title = document.createElement("strong");
+      const kind = document.createElement("small");
+      const action = document.createElement("em");
+      title.textContent = record.name;
+      kind.textContent = record.kind === "assessment" ? "Prova / avaliação" : "Intervenção";
+      action.textContent = "Visualizar →";
+      info.append(title, kind); button.append(info, action);
+      button.addEventListener("click", () => {
+        fieldNames.forEach(key => {
+          const input = get(key);
+          if (input) { input.value = record[key] || ""; input.readOnly = true; input.classList.add("lq-activity-readonly"); }
+        });
+        modal.querySelector("#lq-activity-title").textContent = "Visualizar " + (record.kind === "assessment" ? "avaliação" : "intervenção");
+        modal.querySelector("[data-activity-save]").hidden = true;
+        modal.querySelector(".lq-activity-dialog-head p").textContent = "Conteúdo completo registrado neste atendimento.";
+        modal.hidden = false;
+        modal.dataset.viewingSaved = String(index);
+      });
+      list.append(button);
+    });
+  };
+  document.addEventListener("click", event => {
+    const save = event.target.closest("[data-activity-save]");
+    if (save && !modal.hidden) {
+      const record = { kind: modal.querySelector("[data-activity-kind-label]").textContent.includes("AVALIAÇÃO") ? "assessment" : "intervention" };
+      fieldNames.forEach(key => record[key] = get(key)?.value?.trim() || "");
+      if (record.name) { records.push(record); setTimeout(render, 0); }
+    }
+    const launcher = event.target.closest("[data-open-intervention],[data-open-assessment]");
+    if (launcher) {
+      modal.dataset.viewingSaved = "";
+      fieldNames.forEach(key => { const input = get(key); if (input) { input.readOnly = false; input.classList.remove("lq-activity-readonly"); } });
+      modal.querySelector("[data-activity-save]").hidden = false;
+      modal.querySelector(".lq-activity-dialog-head p").textContent = launcher.matches("[data-open-assessment]") ? "Registre a aplicação e o desempenho observado, sem sair do atendimento." : "Registre a proposta aplicada e volte ao atendimento sem sair desta etapa.";
+    }
+    if (event.target.closest("[data-activity-close],[data-activity-cancel]") || event.target === modal) {
+      modal.dataset.viewingSaved = "";
+      modal.querySelector("[data-activity-save]").hidden = false;
+    }
+  }, true);
+  const style = document.createElement("style");
+  style.textContent = ".attendance-saved-activities{display:grid;gap:8px;margin-top:12px}.attendance-saved-activity{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 13px;border:1px solid #dfe9e1;border-radius:10px;background:#f8fbf8;color:#31513b;text-align:left;cursor:pointer}.attendance-saved-activity strong{display:block;font-size:11px}.attendance-saved-activity small{display:block;margin-top:4px;color:#7a8b7e;font-size:9px}.attendance-saved-activity em{font-size:9px;font-style:normal;color:#52765b}.lq-activity-readonly{background:#f7faf7!important;color:#405b48!important}";
+  document.head.appendChild(style);
+})();
