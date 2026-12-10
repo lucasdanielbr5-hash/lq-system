@@ -7919,7 +7919,7 @@ try {
         responseEditor.appendChild(p);
         responseEditor.dispatchEvent(new Event("input",{bubbles:true}));
       } else {
-        responseSource.value = (responseSource.value ? responseSource.value.replace(/\\s+$/,"") + "\\n" : "") + line;
+        responseSource.value = (responseSource.value ? responseSource.value.replace(/\s+$/,"") + "\n" : "") + line;
         responseSource.dispatchEvent(new Event("input",{bubbles:true}));
         responseSource.dispatchEvent(new Event("change",{bubbles:true}));
       }
