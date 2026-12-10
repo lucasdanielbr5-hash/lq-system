@@ -7812,8 +7812,15 @@ try {
     document.querySelectorAll("#attendance-form [data-mood-group]").forEach(enhance);
     document.querySelectorAll("#attendance-form .attendance-mood-carousel").forEach(refresh);
   };
-  const observer=new MutationObserver(scan);
-  observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+  let scanQueued=false;
+  const scheduleScan=()=>{
+    if(scanQueued)return;
+    scanQueued=true;
+    requestAnimationFrame(()=>{scanQueued=false;scan();});
+  };
+  const observer=new MutationObserver(scheduleScan);
+  const appRoot=document.getElementById("app-root");
+  if(appRoot)observer.observe(appRoot,{childList:true,subtree:true});
   window.__lqAttendanceMoodCarousel=observer;
   scan();
 })();
