@@ -7711,8 +7711,9 @@ try {
     var authVisible=!!(auth&&auth.getClientRects().length&&window.getComputedStyle(auth).display!=='none');
     var workspace=document.querySelector('.workspace');
     var visible=!!(workspace&&workspace.getClientRects().length&&!authVisible);
-    launcher.style.display=visible?'inline-flex':'none';
-    if(!visible)closePanel();
+    var nextDisplay=visible?'inline-flex':'none';
+    if(launcher.style.display!==nextDisplay)launcher.style.display=nextDisplay;
+    if(!visible&&isOpen)closePanel();
   }
   function start(){
     if(!document.body)return;
