@@ -7859,6 +7859,17 @@ try {
 .lq-activity-finish select{height:30px;padding:0 8px;border:1px solid #e0e8e1;border-radius:7px;background:#fff;color:#526458;font:inherit;font-size:9px}
 .lq-activity-note{margin-top:10px;color:#89968c;font-size:9px;line-height:1.5}
 @media(max-width:560px){.lq-activity-tracker{padding:12px}.lq-activity-row{grid-template-columns:minmax(0,1fr)}.lq-activity-controls{justify-content:flex-start}.lq-activity-add button{padding:0 9px}}
+.lq-observation-check{margin-top:12px;border-top:1px solid #e9efea;padding-top:10px}
+.lq-observation-check summary{cursor:pointer;color:#58715e;font-size:10px;font-weight:750;list-style:none}
+.lq-observation-check summary::-webkit-details-marker{display:none}
+.lq-observation-check summary:after{content:"＋";float:right;color:#7d9982;font-size:13px}
+.lq-observation-check[open] summary:after{content:"−"}
+.lq-observation-options{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lq-observation-options button{min-height:29px;padding:5px 8px;border:1px solid #e1e9e2;border-radius:7px;background:#fff;color:#66776a;font:inherit;font-size:9px;cursor:pointer}
+.lq-observation-options button[aria-pressed="true"]{border-color:#8ab095;background:#edf6ef;color:#3f704a}
+.lq-observation-insert{min-height:31px;padding:0 10px;border:0;border-radius:7px;background:#eaf2eb;color:#456c4d;font:inherit;font-size:9px;font-weight:750;cursor:pointer}
+.lq-observation-insert:disabled{opacity:.4;cursor:not-allowed}
+
 </style>
 <script id="lq-attendance-activity-timer">
 (() => {
@@ -7879,12 +7890,43 @@ try {
     form.dataset.activityTimerReady = "true";
     const panel = document.createElement("section");
     panel.className = "lq-activity-tracker";
-    panel.innerHTML = '<div class="lq-activity-tracker-head"><div class="lq-activity-tracker-title"><strong>Tempo por atividade</strong><span>Adicione cada proposta e acompanhe o tempo dedicado a ela.</span></div><span class="lq-activity-tracker-count" data-activity-count>0 atividades</span></div><div class="lq-activity-add"><input type="text" maxlength="100" placeholder="Nome da atividade…" aria-label="Nome da atividade"><button type="button" data-activity-add>Adicionar</button></div><div class="lq-activity-list" data-activity-list><div class="lq-activity-empty">Nenhuma atividade cronometrada ainda. Adicione a primeira proposta acima.</div></div><div class="lq-activity-note">Ao registrar uma atividade, o tempo e o resultado são incluídos no campo “Atividades” do atendimento.</div>';
+    panel.innerHTML = '<div class="lq-activity-tracker-head"><div class="lq-activity-tracker-title"><strong>Tempo por atividade</strong><span>Adicione cada proposta e acompanhe o tempo dedicado a ela.</span></div><span class="lq-activity-tracker-count" data-activity-count>0 atividades</span></div><div class="lq-activity-add"><input type="text" maxlength="100" placeholder="Nome da atividade…" aria-label="Nome da atividade"><button type="button" data-activity-add>Adicionar</button></div><div class="lq-activity-list" data-activity-list><div class="lq-activity-empty">Nenhuma atividade cronometrada ainda. Adicione a primeira proposta acima.</div></div><div class="lq-activity-note">Ao registrar uma atividade, o tempo e o resultado são incluídos no campo “Atividades” do atendimento.</div><details class="lq-observation-check"><summary>Checklist de observação rápida</summary><div class="lq-observation-options"><button type="button" aria-pressed="false">Iniciou com autonomia</button><button type="button" aria-pressed="false">Precisou de mediação</button><button type="button" aria-pressed="false">Manteve a atenção</button><button type="button" aria-pressed="false">Demonstrou iniciativa</button><button type="button" aria-pressed="false">Solicitou ajuda</button><button type="button" aria-pressed="false">Concluiu a proposta</button></div><button type="button" class="lq-observation-insert" disabled>Inserir observações no registro</button></details>';
     field.insertAdjacentElement("afterend", panel);
     const input = panel.querySelector("input");
     const addButton = panel.querySelector("[data-activity-add]");
     const list = panel.querySelector("[data-activity-list]");
     const count = panel.querySelector("[data-activity-count]");
+    const observationButtons = Array.from(panel.querySelectorAll(".lq-observation-options button"));
+    const observationInsert = panel.querySelector(".lq-observation-insert");
+    const selectedObservations = new Set();
+    observationButtons.forEach(button => button.addEventListener("click",() => {
+      const label = button.textContent.trim();
+      if (selectedObservations.has(label)) selectedObservations.delete(label);
+      else selectedObservations.add(label);
+      button.setAttribute("aria-pressed",String(selectedObservations.has(label)));
+      observationInsert.disabled = selectedObservations.size === 0;
+    }));
+    observationInsert.addEventListener("click",() => {
+      if (!selectedObservations.size) return;
+      const responseSource = form.querySelector('[name="student_response"]');
+      if (!responseSource) return;
+      const responseField = responseSource.closest(".field") || responseSource.parentElement;
+      const responseEditor = responseField && responseField.querySelector(".attendance-rich-content");
+      const line = "Observações rápidas: " + Array.from(selectedObservations).join("; ") + ".";
+      if (responseEditor) {
+        const p = document.createElement("p");
+        p.textContent = line;
+        responseEditor.appendChild(p);
+        responseEditor.dispatchEvent(new Event("input",{bubbles:true}));
+      } else {
+        responseSource.value = (responseSource.value ? responseSource.value.replace(/\\s+$/,"") + "\\n" : "") + line;
+        responseSource.dispatchEvent(new Event("input",{bubbles:true}));
+        responseSource.dispatchEvent(new Event("change",{bubbles:true}));
+      }
+      selectedObservations.clear();
+      observationButtons.forEach(button => button.setAttribute("aria-pressed","false"));
+      observationInsert.disabled = true;
+    });
     const items = [];
     let active = null;
     let tick = null;
