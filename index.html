@@ -7833,6 +7833,61 @@ try {
 
 
 
+<script id="lq-global-rich-text">
+(() => {
+  if (window.__lqGlobalRichText) return;
+  const emojis=["🙂","😊","😄","😌","🤗","🥰","😅","😕","😢","😠","😴","👏","👍","❤️","⭐","🌟","🎯","🧠","📚","✏️","📝","🧩","🔎","💡","✅","🌱","🚀","🤝","💬","📌","🏆","✨"];
+  const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const serialize=node=>{
+    if(node.nodeType===Node.TEXT_NODE)return node.nodeValue.replace(/\u00a0/g," ");
+    if(node.nodeType!==Node.ELEMENT_NODE)return "";
+    const tag=node.tagName.toLowerCase(),inner=Array.from(node.childNodes).map(serialize).join("");
+    if(tag==="br")return "\n";
+    if(tag==="strong"||tag==="b")return "*"+inner+"*";
+    if(tag==="em"||tag==="i")return "_"+inner+"_";
+    if(tag==="u")return "__"+inner+"__";
+    if(["s","strike","del"].includes(tag))return "~"+inner+"~";
+    if(tag==="ul")return Array.from(node.children).map(li=>"• "+Array.from(li.childNodes).map(serialize).join("").trim()).join("\n")+"\n";
+    if(tag==="ol")return Array.from(node.children).map((li,i)=>(i+1)+". "+Array.from(li.childNodes).map(serialize).join("").trim()).join("\n")+"\n";
+    if(tag==="div"||tag==="p")return inner+"\n";
+    return inner;
+  };
+  const markdown=value=>String(value||"").split("\n").map(line=>{
+    let html=escapeHTML(line).replace(/\*([^*\n]+)\*/g,"<strong>$1</strong>").replace(/_([^_\n]+)_/g,"<em>$1</em>").replace(/__([^_\n]+)__/g,"<u>$1</u>").replace(/~([^~\n]+)~/g,"<s>$1</s>");
+    if(/^\s*[•-]\s+/.test(line))return "<div>• "+html.replace(/^\s*[•-]\s+/,"")+"</div>";
+    if(/^\s*\d+[.)]\s+/.test(line))return "<div>"+html+"</div>";
+    return "<div>"+(html||"<br>")+"</div>";
+  }).join("");
+  const excluded=el=>el.closest("#login-form,#forgot-password-form,[data-no-rich-text],.lq-activity-modal [data-rich-disabled]")||el.dataset.richEditorReady==="true"||el.type==="hidden"||el.disabled||el.readOnly||el.closest("[contenteditable='true']");
+  const enhance=source=>{
+    if(!source||source.tagName!=="TEXTAREA"||excluded(source))return;
+    source.dataset.richEditorReady="true";
+    source.classList.add("attendance-rich-source");
+    const root=document.createElement("div");root.className="attendance-rich-editor lq-global-rich-editor";
+    const toolbar=document.createElement("div");toolbar.className="attendance-rich-toolbar";toolbar.setAttribute("role","toolbar");toolbar.setAttribute("aria-label","Formatação do texto");
+    const tag=document.createElement("span");tag.className="attendance-rich-toolbar-label";tag.textContent="TEXTO";toolbar.append(tag);
+    const actions=[["B","Negrito","bold"],["I","Itálico","italic"],["U","Sublinhado","underline"],["S","Tachado","strikeThrough"],["•","Lista","insertUnorderedList"],["1.","Lista numerada","insertOrderedList"],["Tx","Limpar","removeFormat"]];
+    actions.forEach(([label,title,cmd])=>{const b=document.createElement("button");b.type="button";b.className="attendance-rich-tool";b.textContent=label;b.title=title;b.setAttribute("aria-label",title);b.addEventListener("mousedown",e=>e.preventDefault());b.addEventListener("click",()=>{editor.focus();document.execCommand(cmd,false,null);sync();});toolbar.append(b);});
+    const wrap=document.createElement("div");wrap.className="attendance-rich-emoji-wrap";
+    const toggle=document.createElement("button");toggle.type="button";toggle.className="attendance-rich-tool";toggle.textContent="☺";toggle.title="Inserir emoji";
+    const panel=document.createElement("div");panel.className="attendance-rich-emoji-panel";panel.hidden=true;
+    emojis.forEach(emoji=>{const b=document.createElement("button");b.type="button";b.className="attendance-rich-emoji";b.textContent=emoji;b.addEventListener("mousedown",e=>e.preventDefault());b.addEventListener("click",()=>{editor.focus();document.execCommand("insertText",false,emoji);sync();panel.hidden=true;});panel.append(b);});
+    toggle.addEventListener("mousedown",e=>e.preventDefault());toggle.addEventListener("click",()=>panel.hidden=!panel.hidden);wrap.append(toggle,panel);toolbar.append(wrap);
+    const editor=document.createElement("div");editor.className="attendance-rich-content";editor.contentEditable="true";editor.setAttribute("role","textbox");editor.setAttribute("aria-multiline","true");editor.setAttribute("aria-label",source.getAttribute("aria-label")||source.closest("label")?.textContent?.trim()||"Campo de texto");editor.dataset.placeholder="Escreva aqui…";editor.spellcheck=true;editor.innerHTML=markdown(source.value);
+    const hint=document.createElement("div");hint.className="attendance-rich-hint";hint.innerHTML="<span>Selecione o texto para formatar</span><span>Formatação salva</span>";
+    root.append(toolbar,editor,hint);source.insertAdjacentElement("afterend",root);
+    const sync=()=>{const value=Array.from(editor.childNodes).map(serialize).join("").replace(/\n+$/,"");if(source.value!==value){source.value=value;source.dispatchEvent(new Event("input",{bubbles:true}));source.dispatchEvent(new Event("change",{bubbles:true}));}};
+    editor.addEventListener("input",sync);editor.addEventListener("blur",sync);
+    editor.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["b","i","u"].includes(e.key.toLowerCase())){e.preventDefault();document.execCommand(({b:"bold",i:"italic",u:"underline"})[e.key.toLowerCase()],false,null);sync();}if(e.key==="Escape")panel.hidden=true;});
+    const form=source.closest("form");form?.addEventListener("submit",sync,true);
+    source.addEventListener("focus",()=>editor.focus());
+  };
+  const scan=root=>{(root||document).querySelectorAll("textarea").forEach(enhance);};
+  const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1){if(node.matches?.("textarea"))enhance(node);scan(node);}})));
+  observer.observe(document.getElementById("app-root")||document.body,{childList:true,subtree:true});
+  window.__lqGlobalRichText=observer;scan();
+})();
+</script>
 <script src="./attendance-activity-popups.js" defer></script>
 </body>
 </html>
