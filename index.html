@@ -6627,6 +6627,27 @@ document.addEventListener('click', (event) => {
 .record-detail-sections p ul,.evaluation-full-section .preserve-lines ul{margin:4px 0 4px 17px}
 @media(max-width:600px){.attendance-rich-toolbar{gap:2px;padding:6px}.attendance-rich-tool{min-width:27px;height:27px}.attendance-rich-content{min-height:92px;padding:10px;font-size:12px}}
 </style>
+<style id="lq-attendance-mood-carousel-style">
+#attendance-form .attendance-mood-carousel{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:center;gap:7px;width:100%;min-width:0}
+#attendance-form .attendance-mood-viewport{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;cursor:grab}
+#attendance-form .attendance-mood-viewport::-webkit-scrollbar{display:none}
+#attendance-form .attendance-mood-viewport:active{cursor:grabbing}
+#attendance-form .attendance-mood-carousel .mood-options{display:flex!important;flex-wrap:nowrap!important;grid-template-columns:none!important;gap:8px!important;width:max-content;min-width:100%;padding:2px 1px 8px}
+#attendance-form .attendance-mood-carousel .mood-option{display:flex!important;flex:0 0 116px!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-width:0!important;min-height:47px!important;padding:7px 9px!important;border:1px solid #e4ebe5!important;border-radius:10px!important;background:#fff!important;scroll-snap-align:start;box-shadow:none!important}
+#attendance-form .attendance-mood-carousel .mood-option span{flex:0 0 auto;font-size:20px!important;line-height:1}
+#attendance-form .attendance-mood-carousel .mood-option small{font-size:9px!important;line-height:1.25;text-align:left!important;white-space:normal;overflow-wrap:anywhere}
+#attendance-form .attendance-mood-carousel .mood-option.is-selected{border-color:#8eb49a!important;background:#edf6ef!important;box-shadow:0 0 0 2px rgb(55 115 72 / 8%)!important}
+#attendance-form .attendance-mood-arrow{display:grid;place-items:center;width:30px;height:34px;padding:0;border:1px solid #e1e9e2;border-radius:9px;background:#fff;color:#50745a;font-size:21px;line-height:1;cursor:pointer;transition:background .15s,border-color .15s,opacity .15s}
+#attendance-form .attendance-mood-arrow:hover:not(:disabled){border-color:#bfd4c3;background:#eff6f0}
+#attendance-form .attendance-mood-arrow:disabled{opacity:.26;cursor:default}
+#attendance-form .attendance-mood-arrow[hidden]{display:none!important}
+#attendance-form .attendance-mood-carousel:not(.has-overflow) .attendance-mood-arrow{visibility:hidden}
+@media(max-width:600px){
+ #attendance-form .attendance-mood-carousel{grid-template-columns:27px minmax(0,1fr) 27px;gap:5px}
+ #attendance-form .attendance-mood-arrow{width:27px;height:33px}
+ #attendance-form .attendance-mood-carousel .mood-option{flex-basis:108px!important;min-height:44px!important}
+}
+</style>
 </head>
 <body>
   <div id="app-root">
@@ -7736,6 +7757,65 @@ try {
   const displayObserver=new MutationObserver(formatSavedText);
   displayObserver.observe(document.documentElement,{childList:true,subtree:true});
   formatSavedText();
+})();
+</script>
+<script id="lq-attendance-mood-carousel">
+(() => {
+  if (window.__lqAttendanceMoodCarousel) return;
+  const refresh = (carousel) => {
+    const viewport=carousel.querySelector(".attendance-mood-viewport");
+    const prev=carousel.querySelector('[data-mood-scroll="prev"]');
+    const next=carousel.querySelector('[data-mood-scroll="next"]');
+    if(!viewport||!prev||!next)return;
+    const overflow=viewport.scrollWidth>viewport.clientWidth+3;
+    carousel.classList.toggle("has-overflow",overflow);
+    prev.disabled=viewport.scrollLeft<=2;
+    next.disabled=viewport.scrollLeft+viewport.clientWidth>=viewport.scrollWidth-2;
+    prev.hidden=!overflow;
+    next.hidden=!overflow;
+  };
+  const enhance = (group) => {
+    const options=group.querySelector(".mood-options");
+    if(!options||options.closest(".attendance-mood-carousel"))return;
+    const carousel=document.createElement("div");
+    carousel.className="attendance-mood-carousel";
+    const prev=document.createElement("button");
+    prev.type="button";prev.className="attendance-mood-arrow";
+    prev.dataset.moodScroll="prev";prev.innerHTML="&#8249;";
+    prev.setAttribute("aria-label","Mostrar emoções anteriores");
+    const next=document.createElement("button");
+    next.type="button";next.className="attendance-mood-arrow";
+    next.dataset.moodScroll="next";next.innerHTML="&#8250;";
+    next.setAttribute("aria-label","Mostrar mais emoções");
+    const viewport=document.createElement("div");
+    viewport.className="attendance-mood-viewport";
+    viewport.setAttribute("role","region");
+    viewport.setAttribute("aria-label","Opções de estado emocional; deslize horizontalmente ou use as setas");
+    options.parentNode.insertBefore(carousel,options);
+    viewport.appendChild(options);
+    carousel.append(prev,viewport,next);
+    const scroll=(direction)=>{
+      const card=viewport.querySelector(".mood-option");
+      const amount=card?Math.max(card.getBoundingClientRect().width*2,viewport.clientWidth*.72):viewport.clientWidth*.75;
+      viewport.scrollBy({left:direction*amount,behavior:"smooth"});
+    };
+    prev.addEventListener("click",()=>scroll(-1));
+    next.addEventListener("click",()=>scroll(1));
+    viewport.addEventListener("scroll",()=>refresh(carousel),{passive:true});
+    if(typeof ResizeObserver==="function"){
+      const ro=new ResizeObserver(()=>refresh(carousel));
+      ro.observe(viewport);
+    }
+    refresh(carousel);
+  };
+  const scan=()=>{
+    document.querySelectorAll("#attendance-form [data-mood-group]").forEach(enhance);
+    document.querySelectorAll("#attendance-form .attendance-mood-carousel").forEach(refresh);
+  };
+  const observer=new MutationObserver(scan);
+  observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+  window.__lqAttendanceMoodCarousel=observer;
+  scan();
 })();
 </script>
 </body>
