@@ -1,0 +1,33 @@
+name: Temporary source inspection
+on:
+  push:
+    paths:
+      - '.github/workflows/temp-inspect-attendance.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Extract bundled application sources
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const zlib = require('zlib');
+          const html = fs.readFileSync('index.html','utf8');
+          const match = html.match(/const __SOURCES_PAYLOAD = "([^"]+)"/);
+          if (!match) throw new Error('SOURCES_PAYLOAD not found');
+          const json = zlib.gunzipSync(Buffer.from(match[1], 'base64')).toString('utf8');
+          fs.writeFileSync('sources-inspection.json', json);
+          console.log('Extracted source payload, bytes:', Buffer.byteLength(json));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sources-inspection
+          path: sources-inspection.json
+          retention-days: 1
