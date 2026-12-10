@@ -7513,12 +7513,13 @@ try {
     const navControls=document.createElement("div");
     navControls.className="attendance-step-navigation";
     navControls.innerHTML='<button type="button" class="attendance-step-back" data-attendance-step-prev hidden>← Voltar etapa</button><span data-attendance-step-counter>Etapa 1 de 4</span><button type="button" class="attendance-step-next" data-attendance-step-next>Próxima etapa →</button>';
-    form.insertBefore(intro,form.firstChild);
-    form.insertBefore(nav, null);
+    form.appendChild(intro);
+    form.appendChild(nav);
     form.appendChild(progress);
     form.appendChild(summaryLine);
-    stageNodes.forEach(n=>form.insertBefore(n,summary || null));
-    form.insertBefore(navControls,summary || null);
+    stageNodes.forEach(n=>form.appendChild(n));
+    form.appendChild(navControls);
+    if (summary) form.appendChild(summary);
     const page=form.closest(".nested-page");
     page?.classList.add("attendance-workspace");
     const finishButton=page?.querySelector("[data-attendance-finish]");
