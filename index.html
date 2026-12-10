@@ -7830,58 +7830,8 @@ try {
 
 <style id="lq-hide-assessment-linking">#attendance-form .attendance-linking-section{display:none!important}</style>
 
-<style id="lq-attendance-session-extras-styles">
-#lq-attendance-session-extras{margin:18px 0;padding:16px;border:1px solid #dce7e1;border-radius:12px;background:#fbfdfb;display:grid;gap:15px}
-#lq-attendance-session-extras .lq-extra-group{display:grid;gap:8px}
-#lq-attendance-session-extras .lq-extra-heading{font-size:13px;font-weight:750;color:#294d3d}
-#lq-attendance-session-extras .lq-extra-label{font-size:11px;font-weight:700;color:#52675b}
-#lq-attendance-session-extras .lq-extra-options{display:flex;flex-wrap:wrap;gap:7px}
-#lq-attendance-session-extras .lq-extra-option{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #dce6df;border-radius:8px;background:white;color:#52675b;font-size:11px;cursor:pointer}
-#lq-attendance-session-extras .lq-extra-option:has(input:checked){border-color:#75a98a;background:#edf6ef;color:#315d42}
-#lq-attendance-session-extras input[type=checkbox]{accent-color:#568b69}
-#lq-attendance-session-extras select,#lq-attendance-session-extras textarea,#lq-attendance-session-extras input[type=text]{width:100%;min-height:38px;padding:9px 11px;border:1px solid #dce6df;border-radius:8px;background:white;color:#344b3d;font:inherit;font-size:12px}
-#lq-attendance-session-extras textarea{min-height:68px;resize:vertical}
-#lq-attendance-session-extras .lq-extra-hint{color:#8a9a8f;font-size:10px}
-@media(max-width:640px){#lq-attendance-session-extras{padding:13px}}
-</style>
-<script id="lq-attendance-session-extras">
-(()=>{
- if(window.__lqAttendanceSessionExtras)return;
- const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
- const enhance=form=>{
-  if(!form||form.dataset.sessionExtrasReady==="true")return;
-  const activities=form.querySelector('[name="activities"]'),next=form.querySelector('[name="next_steps"]');
-  if(!activities||!next)return;
-  form.dataset.sessionExtrasReady="true";
-  const panel=el("section");panel.id="lq-attendance-session-extras";
-  panel.append(el("div","lq-extra-heading","Complementos do atendimento"));
-  const mg=el("div","lq-extra-group");mg.append(el("div","lq-extra-label","Materiais utilizados"));
-  const opts=el("div","lq-extra-options");
-  ["Jogos","Fichas","Livros","Materiais concretos","Recursos digitais"].forEach(v=>{const l=el("label","lq-extra-option"),i=el("input");i.type="checkbox";i.value=v;i.name="lq_session_materials";l.append(i,document.createTextNode(v));opts.append(l)});
-  mg.append(opts);
-  const other=el("input");other.type="text";other.placeholder="Outro material (opcional)";mg.append(other);
-  const hg=el("div","lq-extra-group");hg.append(el("label","lq-extra-label","Nível de ajuda necessário"));
-  const help=el("select");help.name="lq_session_help";
-  [["","Selecione o nível de ajuda"],["Independente","Independente"],["Ajuda verbal","Ajuda verbal"],["Ajuda visual","Ajuda visual"],["Ajuda física","Ajuda física"]].forEach(([v,t])=>{const o=el("option","",t);o.value=v;help.append(o)});hg.append(help);
-  const rg=el("div","lq-extra-group");rg.append(el("label","lq-extra-label","O que deve ser retomado?"));
-  const revisit=el("textarea");revisit.placeholder="Habilidades, conteúdos ou atividades para retomar no próximo encontro…";rg.append(revisit,el("div","lq-extra-hint","Será incluído no planejamento do próximo encontro."));
-  panel.append(mg,hg,rg);
-  const field=next.closest(".field")||next.parentElement;
-  if(field&&field.parentNode)field.parentNode.insertBefore(panel,field);else activities.insertAdjacentElement("afterend",panel);
-  form.addEventListener("submit",()=>{
-   const chosen=Array.from(panel.querySelectorAll('[name="lq_session_materials"]:checked')).map(x=>x.value);
-   if(other.value.trim())chosen.push(other.value.trim());
-   const lines=[];if(chosen.length)lines.push("Materiais utilizados: "+chosen.join(", "));
-   if(help.value)lines.push("Nível de ajuda: "+help.value+".");
-   if(lines.length)activities.value=(activities.value.trim()?activities.value.trim()+"\n":"")+lines.join("\n");
-   if(revisit.value.trim())next.value=(next.value.trim()?next.value.trim()+"\n":"")+"Retomar no próximo encontro: "+revisit.value.trim();
-  },true);
- };
- const scan=()=>document.querySelectorAll("#attendance-form").forEach(enhance);
- const observer=new MutationObserver(scan);observer.observe(document.documentElement,{childList:true,subtree:true});
- window.__lqAttendanceSessionExtras=observer;scan();
-})();
-</script>
+
+
 
 </body>
 </html>
