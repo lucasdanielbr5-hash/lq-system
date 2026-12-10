@@ -1,0 +1,135 @@
+/* LQ System — ferramentas leves de acompanhamento e produtividade.
+ * Dados pessoais são isolados por user_id e protegidos por RLS no Supabase.
+ * O cronômetro é executado apenas no navegador; não cria consultas nem registros.
+ */
+(() => {
+  'use strict';
+
+  const SUPABASE_URL = 'https://teujmiojdyytzpavritf.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRldWptaW9qZHl5dHpwYXZyaXRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc5NTYxMjUsImV4cCI6MjEwMzUzMjEyNX0.rGLzx-B1bdrlcaa9a_gAOHrDv52UGHQfg-dquLJtyIk';
+  const SESSION_KEY = 'prisma-auth-session-v2';
+  const state = {
+    user: null,
+    studentId: null,
+    studentName: '',
+    data: { records: [], goals: [], loans: [], appointments: [], progress: [] },
+    period: 'month',
+    activeTool: 'reminders',
+    reminders: [],
+    templates: [],
+    timer: { mode: 'stopwatch', running: false, elapsed: 0, duration: 900, startedAt: 0, interval: null },
+  };
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+  const todayISO = () => {
+    const d = new Date();
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  };
+  const dateLabel = (value) => {
+    if (!value) return '—';
+    const d = new Date(String(value).length === 10 ? `${value}T12:00:00` : value);
+    return Number.isNaN(d.getTime()) ? '—' : new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(d).replace('.', '');
+  };
+  const dateTimeLabel = (value) => {
+    if (!value) return 'Sem horário definido';
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? '—' : new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(d);
+  };
+  const localInputDateTime = (date) => {
+    const d = date ? new Date(date) : new Date();
+    if (Number.isNaN(d.getTime())) return '';
+    const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
+  };
+  const statusText = (status) => ({ in_progress: 'Em andamento', completed: 'Concluído', paused: 'Pausado' }[status] || status || '—');
+  const notify = (message, error = false) => {
+    const toast = document.createElement('div');
+    toast.className = `lqe-toast${error ? ' is-error' : ''}`;
+    toast.textContent = message;
+    document.body.append(toast);
+    requestAnimationFrame(() => toast.classList.add('is-visible'));
+    window.setTimeout(() => { toast.classList.remove('is-visible'); window.setTimeout(() => toast.remove(), 220); }, 2800);
+  };
+
+  function getAccessToken() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      const value = raw ? JSON.parse(raw) : null;
+      return value?.access_token || value?.currentSession?.access_token || value?.session?.access_token || null;
+    } catch (_) { return null; }
+  }
+
+  async function request(path, { method = 'GET', params = {}, body = null } = {}) {
+    const token = getAccessToken();
+    if (!token) throw new Error('Sua sessão não foi encontrada. Entre novamente no LQ System.');
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) query.set(key, String(value));
+    });
+    const url = `${SUPABASE_URL}/rest/v1/${path}${query.toString() ? `?${query.toString()}` : ''}`;
+    const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, Accept: 'application/json' };
+    if (body !== null) {
+      headers['Content-Type'] = 'application/json';
+      headers.Prefer = 'return=representation';
+    }
+    const response = await fetch(url, { method, headers, body: body === null ? undefined : JSON.stringify(body) });
+    if (response.status === 204) return null;
+    const raw = await response.text();
+    let result = null;
+    try { result = raw ? JSON.parse(raw) : null; } catch (_) { result = raw; }
+    if (!response.ok) {
+      const message = result?.message || result?.hint || result?.details || `Falha ao acessar ${path} (${response.status}).`;
+      throw new Error(message);
+    }
+    return result;
+  }
+
+  async function currentUser() {
+    if (state.user?.id) return state.user;
+    const token = getAccessToken();
+    if (!token) throw new Error('Faça login para utilizar as ferramentas.');
+    const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+    });
+    const user = await response.json().catch(() => null);
+    if (!response.ok || !user?.id) throw new Error('Não foi possível validar sua sessão. Entre novamente.');
+    state.user = user;
+    return user;
+  }
+
+  async function loadStudentData(studentId) {
+    const user = await currentUser();
+    const base = { user_id: `eq.${user.id}`, student_id: `eq.${studentId}` };
+    const tasks = await Promise.allSettled([
+      request('student_records', { params: { ...base, select: 'id,record_type,record_date,title,content,mood,next_step,created_at', order: 'record_date.desc,created_at.desc', limit: 30 } }),
+      request('student_goals', { params: { ...base, select: '*', order: 'created_at.desc', limit: 80 } }),
+      request('student_material_loans', { params: { ...base, select: '*', order: 'loan_date.desc,created_at.desc', limit: 80 } }),
+      request('appointments', { params: { ...base, select: 'id,appointment_date,appointment_time,type,status,attendance_status,absence_justified,absence_justification,student_name', order: 'appointment_date.desc,appointment_time.desc', limit: 80 } }),
+      request('student_progress', { params: { ...base, select: 'id,record_date,domain,level,observation,next_goal,created_at', order: 'record_date.desc,created_at.desc', limit: 120 } }),
+    ]);
+    const keys = ['records', 'goals', 'loans', 'appointments', 'progress'];
+    const failures = [];
+    tasks.forEach((result, index) => {
+      if (result.status === 'fulfilled') state.data[keys[index]] = Array.isArray(result.value) ? result.value : [];
+      else { state.data[keys[index]] = []; failures.push(keys[index]); }
+    });
+    if (failures.length) console.warn('[LQ ferramentas] Algumas informações não puderam ser carregadas:', failures);
+    return failures;
+  }
+
+  function goalSummary() {
+    const active = state.data.goals.filter((goal) => goal.status === 'in_progress').sort((a, b) => String(a.target_date || '9999').localeCompare(String(b.target_date || '9999')));
+    if (active.length) return active[0].title;
+    const progress = state.data.progress.find((item) => String(item.next_goal || '').trim());
+    return progress?.next_goal || '';
+  }
+
+  function renderStartCard() {
+    const records = state.data.records.slice(0, 3);
+    const goal = goalSummary();
+    const list = records.length ? records.map((record) => {
+      const title = record.title || record.record_type || 'Registro de acompanhamento';
+      const summary = String(record.content || '').replace(/\[\[LQE_[A-Z0-9_:,-]+\]\]/g, '').trim().replace(/\s+/g, ' ');
+      return `<article class="lqe-start-record"><time>${esc(dateLabel(record.record_date || record.created_at))}</time><div><strong>${esc(title)}</strong><p>${esc(summar
