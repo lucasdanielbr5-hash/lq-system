@@ -6596,6 +6596,37 @@ document.addEventListener('click', (event) => {
 @media(max-width:900px){.attendance-stage-layout{grid-template-columns:minmax(0,1fr) 200px;gap:12px}.attendance-stage-main{padding:18px}.attendance-step-copy small{display:none}}
 @media(max-width:700px){.attendance-workspace .nested-page-panel{padding:14px 13px 0!important;border-radius:14px!important}.attendance-wizard-intro{align-items:flex-start}.attendance-wizard-intro h2{font-size:17px}.attendance-wizard-kind{display:none}.attendance-stepper{gap:2px}.attendance-step{flex-direction:column;align-items:flex-start;gap:5px;padding:8px 5px;border-radius:8px}.attendance-step-index{width:25px;height:25px;flex-basis:25px}.attendance-step-copy strong{font-size:9px}.attendance-stage-layout{grid-template-columns:minmax(0,1fr)}.attendance-stage-main{padding:16px 13px;border-radius:12px}.attendance-stage-heading h3{font-size:16px}.attendance-step-guide{position:static;padding:14px}.attendance-workspace .nested-page-actions{margin:0 -13px;padding:10px 12px;gap:6px;flex-wrap:wrap}.attendance-workspace .nested-page-actions .button{min-height:36px;padding:8px 10px}}
 @media(max-width:420px){.attendance-step-copy strong{font-size:8px}#attendance-form .attendance-stage .mood-options{grid-template-columns:repeat(2,minmax(0,1fr))}.attendance-step-navigation>span{font-size:8px}}</style>
+<style id="lq-attendance-rich-style">
+.attendance-rich-source{display:none!important}
+.attendance-rich-editor{margin-top:7px;border:1px solid #dfe7e1;border-radius:11px;background:#fff;overflow:visible;transition:border-color .15s,box-shadow .15s}
+.attendance-rich-editor:focus-within{border-color:#87ad90;box-shadow:0 0 0 3px rgb(60 125 76 / 9%)}
+.attendance-rich-toolbar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:7px 8px;border-bottom:1px solid #edf1ed;background:#f8faf8;border-radius:11px 11px 0 0}
+.attendance-rich-toolbar-label{margin-right:5px;padding-right:8px;border-right:1px solid #e0e8e1;color:#87958b;font-size:8px;font-weight:800;letter-spacing:.09em}
+.attendance-rich-tool{display:inline-grid;place-items:center;min-width:28px;height:27px;padding:0 7px;border:1px solid transparent;border-radius:6px;background:transparent;color:#52675a;font-size:12px;font-weight:750;cursor:pointer}
+.attendance-rich-tool:hover,.attendance-rich-tool[aria-pressed="true"]{border-color:#dbe7dd;background:#eaf2ec;color:#2b6940}
+.attendance-rich-tool--italic{font-family:Georgia,serif;font-style:italic}
+.attendance-rich-tool--underline{text-decoration:underline}
+.attendance-rich-tool--strike{text-decoration:line-through}
+.attendance-rich-separator{width:1px;height:17px;margin:0 3px;background:#e2e9e3}
+.attendance-rich-emoji-wrap{position:relative}
+.attendance-rich-emoji-panel{position:absolute;top:34px;left:0;z-index:30;display:grid;grid-template-columns:repeat(6,32px);gap:3px;width:221px;padding:9px;border:1px solid #e2e9e3;border-radius:11px;background:#fff;box-shadow:0 12px 28px rgb(24 43 30 / 16%)}
+.attendance-rich-emoji-panel[hidden]{display:none!important}
+.attendance-rich-emoji{display:grid;place-items:center;width:31px;height:31px;border:0;border-radius:7px;background:transparent;font-size:18px;cursor:pointer}
+.attendance-rich-emoji:hover{background:#eff5f0}
+.attendance-rich-content{min-height:104px;padding:12px 13px;color:#2c3d31;font-size:12px;line-height:1.75;outline:none;overflow-wrap:anywhere;white-space:normal}
+.attendance-rich-content:empty:before{content:attr(data-placeholder);color:#a0aaa3;pointer-events:none}
+.attendance-rich-content div{min-height:1.5em}
+.attendance-rich-content ul,.attendance-rich-content ol{padding-left:23px;margin:3px 0}
+.attendance-rich-content blockquote{margin:6px 0;padding:3px 0 3px 10px;border-left:3px solid #a8c5ad;color:#69766c}
+.attendance-rich-content strong{font-weight:800;color:#243d2b}
+.attendance-rich-content u{text-decoration-thickness:1px;text-underline-offset:2px}
+.attendance-rich-hint{display:flex;justify-content:space-between;gap:10px;padding:0 12px 8px;color:#9aa49c;font-size:8px}
+.attendance-rich-hint span:last-child{white-space:nowrap}
+.record-detail-sections p .rich-inline-code,.evaluation-full-section .preserve-lines .rich-inline-code{padding:1px 5px;border-radius:4px;background:#f0f3f0;color:#526458;font-family:ui-monospace,monospace;font-size:.92em}
+.record-detail-sections p strong,.evaluation-full-section .preserve-lines strong{color:#274b32}
+.record-detail-sections p ul,.evaluation-full-section .preserve-lines ul{margin:4px 0 4px 17px}
+@media(max-width:600px){.attendance-rich-toolbar{gap:2px;padding:6px}.attendance-rich-tool{min-width:27px;height:27px}.attendance-rich-content{min-height:92px;padding:10px;font-size:12px}}
+</style>
 </head>
 <body>
   <div id="app-root">
@@ -7564,6 +7595,147 @@ try {
   observer.observe(document.documentElement,{childList:true,subtree:true});
   window.__lqAttendanceWizardObserver=observer;
   document.querySelectorAll("#attendance-form").forEach(enhance);
+})();
+</script>
+<script id="lq-attendance-rich-editor">
+(() => {
+  if (window.__lqAttendanceRichEditor) return;
+  const emojiSet = ["🙂","😊","😄","😌","🤗","🥰","😅","😕","😢","😠","😴","👏","👍","❤️","⭐","🌟","🎯","🧠","📚","✏️","📝","🧩","🔎","💡","✅","🌱","🚀","🤝","💬","📌","🏆","✨"];
+  const fields = ["objective","activities","student_response","family_school_notes","next_steps","private_notes"];
+  const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const inlineHTML = (line) => escapeHTML(line)
+    .replace(/__([^_\n]+)__/g,"<u>$1</u>")
+    .replace(/\*([^*\n]+)\*/g,"<strong>$1</strong>")
+    .replace(/_([^_\n]+)_/g,"<em>$1</em>")
+    .replace(/~([^~\n]+)~/g,"<s>$1</s>")
+    .replace(/`([^`\n]+)`/g,'<code class="rich-inline-code">$1</code>');
+  const markdownToHTML = (value) => {
+    const lines = String(value || "").replace(/\r/g,"").split("\n");
+    return lines.map(line => {
+      if (/^\s*[•-]\s+/.test(line)) return "<div>• " + inlineHTML(line.replace(/^\s*[•-]\s+/,"")) + "</div>";
+      if (/^\s*\d+[.)]\s+/.test(line)) return "<div>" + escapeHTML(line.match(/^\s*\d+[.)]/)[0]) + " " + inlineHTML(line.replace(/^\s*\d+[.)]\s+/,"")) + "</div>";
+      if (/^>\s?/.test(line)) return "<blockquote>" + inlineHTML(line.replace(/^>\s?/,"")) + "</blockquote>";
+      return "<div>" + (line ? inlineHTML(line) : "<br>") + "</div>";
+    }).join("");
+  };
+  const serializeNode = (node) => {
+    if (node.nodeType === Node.TEXT_NODE) return node.nodeValue.replace(/\u00a0/g," ");
+    if (node.nodeType !== Node.ELEMENT_NODE) return "";
+    const tag = node.tagName.toLowerCase();
+    if (tag === "br") return "\n";
+    const inner = Array.from(node.childNodes).map(serializeNode).join("");
+    if (tag === "strong" || tag === "b") return "*" + inner + "*";
+    if (tag === "em" || tag === "i") return "_" + inner + "_";
+    if (tag === "u") return "__" + inner + "__";
+    if (tag === "s" || tag === "strike" || tag === "del") return "~" + inner + "~";
+    if (tag === "code") return "`" + inner + "`";
+    if (tag === "blockquote") return inner.split("\n").map(line=>"> "+line).join("\n") + "\n";
+    if (tag === "ul") return Array.from(node.children).map(li=>"• "+Array.from(li.childNodes).map(serializeNode).join("").trim()).join("\n") + "\n";
+    if (tag === "ol") return Array.from(node.children).map((li,index)=>(index+1)+". "+Array.from(li.childNodes).map(serializeNode).join("").trim()).join("\n") + "\n";
+    if (tag === "div" || tag === "p") return inner + "\n";
+    return inner;
+  };
+  const syncSource = (source, editor) => {
+    const value = Array.from(editor.childNodes).map(serializeNode).join("").replace(/\n+$/,"");
+    if (source.value !== value) {
+      source.value = value;
+      source.dispatchEvent(new Event("input",{bubbles:true}));
+      source.dispatchEvent(new Event("change",{bubbles:true}));
+    }
+  };
+  const makeButton = (label,title,command,extra="") => {
+    const button=document.createElement("button");
+    button.type="button";button.className="attendance-rich-tool "+extra;
+    button.textContent=label;button.title=title;button.setAttribute("aria-label",title);
+    if(command)button.dataset.richCommand=command;
+    return button;
+  };
+  const enhanceTextarea = (form,name) => {
+    const source=form.querySelector('[name="'+name+'"]');
+    if(!source || source.tagName!=="TEXTAREA" || source.dataset.richEditorReady==="true")return;
+    const wrapper=source.closest(".field") || source.parentElement;
+    if(!wrapper)return;
+    source.dataset.richEditorReady="true";
+    source.classList.add("attendance-rich-source");
+    const root=document.createElement("div");root.className="attendance-rich-editor";
+    const toolbar=document.createElement("div");toolbar.className="attendance-rich-toolbar";toolbar.setAttribute("role","toolbar");toolbar.setAttribute("aria-label","Formatação do texto");
+    const label=document.createElement("span");label.className="attendance-rich-toolbar-label";label.textContent="TEXTO";toolbar.appendChild(label);
+    const commands=[
+      ["B","Negrito","bold",""],
+      ["I","Itálico","italic","attendance-rich-tool--italic"],
+      ["U","Sublinhado","underline","attendance-rich-tool--underline"],
+      ["S","Tachado","strikeThrough","attendance-rich-tool--strike"]
+    ];
+    commands.forEach(([txt,title,command,extra])=>toolbar.appendChild(makeButton(txt,title,command,extra)));
+    const sep=document.createElement("span");sep.className="attendance-rich-separator";toolbar.appendChild(sep);
+    toolbar.appendChild(makeButton("•","Lista com marcadores","insertUnorderedList"));
+    toolbar.appendChild(makeButton("1.","Lista numerada","insertOrderedList"));
+    toolbar.appendChild(makeButton("Tx","Remover formatação","removeFormat"));
+    const emojiWrap=document.createElement("div");emojiWrap.className="attendance-rich-emoji-wrap";
+    const emojiToggle=makeButton("☺","Inserir emoji",null);emojiToggle.dataset.emojiToggle="true";
+    const emojiPanel=document.createElement("div");emojiPanel.className="attendance-rich-emoji-panel";emojiPanel.hidden=true;emojiPanel.setAttribute("role","group");emojiPanel.setAttribute("aria-label","Escolha um emoji");
+    emojiSet.forEach(emoji=>{const button=document.createElement("button");button.type="button";button.className="attendance-rich-emoji";button.textContent=emoji;button.title="Inserir "+emoji;button.addEventListener("mousedown",event=>event.preventDefault());button.addEventListener("click",()=>{sourceEditor.focus();document.execCommand("insertText",false,emoji);syncSource(source,sourceEditor);emojiPanel.hidden=true;});emojiPanel.appendChild(button);});
+    emojiWrap.append(emojiToggle,emojiPanel);toolbar.appendChild(emojiWrap);
+    const editor=document.createElement("div");editor.className="attendance-rich-content";editor.contentEditable="true";editor.setAttribute("role","textbox");editor.setAttribute("aria-multiline","true");
+    const labelText=wrapper.querySelector("label")?.textContent?.trim() || "Escreva aqui";
+    editor.dataset.placeholder="Escreva aqui…";
+    editor.setAttribute("aria-label",labelText);
+    editor.spellcheck=true;
+    editor.innerHTML=markdownToHTML(source.value);
+    const hint=document.createElement("div");hint.className="attendance-rich-hint";hint.innerHTML='<span>Selecione um trecho para formatar</span><span>Formatação salva no registro</span>';
+    root.append(toolbar,editor,hint);
+    source.insertAdjacentElement("afterend",root);
+    const sourceEditor=editor;
+    editor.addEventListener("input",()=>syncSource(source,editor));
+    editor.addEventListener("blur",()=>syncSource(source,editor));
+    toolbar.querySelectorAll("[data-rich-command]").forEach(button=>{
+      button.addEventListener("mousedown",event=>event.preventDefault());
+      button.addEventListener("click",()=>{
+        editor.focus();
+        document.execCommand(button.dataset.richCommand,false,null);
+        syncSource(source,editor);
+      });
+    });
+    emojiToggle.addEventListener("mousedown",event=>event.preventDefault());
+    emojiToggle.addEventListener("click",()=>{emojiPanel.hidden=!emojiPanel.hidden;});
+    editor.addEventListener("keydown",event=>{
+      if((event.ctrlKey||event.metaKey)&&["b","i","u"].includes(event.key.toLowerCase())){
+        event.preventDefault();document.execCommand(({b:"bold",i:"italic",u:"underline"})[event.key.toLowerCase()],false,null);syncSource(source,editor);
+      }
+      if(event.key==="Escape")emojiPanel.hidden=true;
+    });
+    form.addEventListener("submit",()=>syncSource(source,editor),true);
+    source.addEventListener("focus",()=>{try{editor.focus({preventScroll:true});}catch(_){editor.focus();}});
+  };
+  const enhanceForm=form=>{
+    if(!form || form.dataset.richEditorScanned==="true")return;
+    form.dataset.richEditorScanned="true";
+    fields.forEach(name=>enhanceTextarea(form,name));
+  };
+  const observer=new MutationObserver(()=>{
+    document.querySelectorAll("#attendance-form").forEach(enhanceForm);
+  });
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  window.__lqAttendanceRichEditor=observer;
+  document.querySelectorAll("#attendance-form").forEach(enhanceForm);
+  const renderRichText=value=>{
+    let html=escapeHTML(value);
+    html=html.replace(/__([^_\n]+)__/g,"<u>$1</u>").replace(/\*([^*\n]+)\*/g,"<strong>$1</strong>").replace(/_([^_\n]+)_/g,"<em>$1</em>").replace(/~([^~\n]+)~/g,"<s>$1</s>").replace(/`([^`\n]+)`/g,'<code class="rich-inline-code">$1</code>');
+    html=html.split("\n").map(line=>/^\s*[•-]\s+/.test(line)?'<span class="rich-list-line">• '+line.replace(/^\s*[•-]\s+/,"")+'</span>':line).join("<br>");
+    return html;
+  };
+  const formatSavedText=()=>{
+    document.querySelectorAll("#modal-root .evaluation-full-section .preserve-lines,#page-content .record-detail-sections p,#page-content .record-detail-next-step p").forEach(node=>{
+      if(node.dataset.richRendered==="true")return;
+      const value=node.textContent||"";
+      if(!/(\*[^*\n]+\*|_[^_\n]+_|__[^_\n]+__|~[^~\n]+~|\`[^\`\n]+\`)/.test(value))return;
+      node.innerHTML=renderRichText(value);
+      node.dataset.richRendered="true";
+    });
+  };
+  const displayObserver=new MutationObserver(formatSavedText);
+  displayObserver.observe(document.documentElement,{childList:true,subtree:true});
+  formatSavedText();
 })();
 </script>
 </body>
