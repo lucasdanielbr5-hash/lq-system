@@ -6504,67 +6504,98 @@ document.addEventListener('click', (event) => {
 
 
 
-<style id="lq-attendance-flow-style">/* LQ System · fluxo de atendimento simplificado, sem cartões empilhados */
-.attendance-flow-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:8px 0 4px;padding:4px 0 15px;border-bottom:1px solid #edf0ed;background:transparent}
-.attendance-flow-title{display:grid;gap:3px}
-.attendance-flow-title .eyebrow{color:#66806f;font-size:8px;font-weight:800;letter-spacing:.12em}
-.attendance-flow-title strong{color:#22382b;font-size:16px;font-weight:750}
-.attendance-flow-title small{color:#7a877e;font-size:10px;line-height:1.45}
-.attendance-flow-progress{padding:4px 9px;border-radius:20px;background:#f0f5f1;color:#54735d;font-size:9px;font-weight:750;white-space:nowrap}
-#attendance-form .attendance-stage{position:relative;margin:0;padding:19px 0 20px 43px;border:0;border-bottom:1px solid #edf0ed;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
-#attendance-form .attendance-stage:last-of-type{border-bottom:0}
-#attendance-form .attendance-stage:before{position:absolute;left:13px;top:48px;bottom:-1px;width:1px;background:#e5ebe6;content:""}
-#attendance-form .attendance-stage:last-of-type:before{display:none}
-#attendance-form .attendance-stage--planning{--stage-tone:#8c78b1;--stage-soft:#f3eff8}
-#attendance-form .attendance-stage--observation{--stage-tone:#4c8c67;--stage-soft:#edf5ef}
-#attendance-form .attendance-stage--development{--stage-tone:#b28a3e;--stage-soft:#f8f3e9}
-#attendance-form .attendance-stage--closure{--stage-tone:#488b94;--stage-soft:#edf5f5}
-.attendance-stage-heading{display:flex;align-items:center;gap:10px;margin:0 0 12px}
-.attendance-stage-marker{position:absolute;left:0;top:17px;z-index:1;display:grid;place-items:center;width:27px;height:27px;border:1px solid color-mix(in srgb,var(--stage-tone) 20%,white);border-radius:50%;background:var(--stage-soft);color:var(--stage-tone);font-size:9px;font-weight:850}
-.attendance-stage-heading>div{display:grid;gap:2px}
-.attendance-stage-heading h3{margin:0;color:#2d3d32;font-size:13px;font-weight:750;line-height:1.4}
-.attendance-stage-heading p{margin:0;color:#829087;font-size:9px;line-height:1.45}
-#attendance-form .attendance-stage-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0}
+<style id="lq-attendance-flow-style">/* LQ System · área de atendimento guiado */
+.attendance-workspace .nested-page-panel{padding:18px 22px 0!important;border:1px solid #e4ebe5!important;border-radius:19px!important;background:#fbfdfb!important;box-shadow:0 12px 34px rgb(28 55 38 / 6%)!important}
+.attendance-workspace .page-header{margin-bottom:15px}
+.attendance-student-banner{display:flex;align-items:center;gap:14px;margin:0 0 18px!important;padding:0 0 16px!important;border:0!important;border-bottom:1px solid #e9eeea!important;border-radius:0!important;background:transparent!important}
+.attendance-student-banner>div:nth-child(2){display:grid;gap:4px;min-width:0}
+.attendance-student-banner strong{font-size:15px!important;color:#20382a}
+.attendance-student-banner span:not(.student-photo-avatar):not(.student-photo-initials){font-size:10px!important;color:#7a887e}
+.attendance-wizard-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:4px 0 16px}
+.attendance-wizard-intro>div{display:grid;gap:3px}
+.attendance-wizard-intro .eyebrow{color:#66816e;font-size:8px;font-weight:850;letter-spacing:.14em}
+.attendance-wizard-intro h2{margin:0;color:#20392a;font-size:20px;font-weight:780;letter-spacing:-.025em}
+.attendance-wizard-intro p{margin:0;color:#78877c;font-size:10px;line-height:1.5}
+.attendance-wizard-kind{display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #e2ebe4;border-radius:9px;background:#fff;color:#55715d;font-size:9px;font-weight:750;white-space:nowrap}
+.attendance-stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0;padding:0}
+.attendance-step{display:flex;align-items:center;gap:9px;min-width:0;padding:11px 10px;border:1px solid transparent;border-radius:11px;background:transparent;color:#829087;text-align:left;cursor:pointer;transition:background .16s,border-color .16s,color .16s}
+.attendance-step:hover{background:#f4f7f4;color:#526b59}
+.attendance-step-index{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border:1px solid #e6ece7;border-radius:9px;background:#fff;color:#87938a;font-size:9px;font-weight:850}
+.attendance-step-copy{display:grid;gap:2px;min-width:0}
+.attendance-step-copy strong{font-size:10px;font-weight:780;line-height:1.25}
+.attendance-step-copy small{overflow:hidden;color:#9aa49c;font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+.attendance-step.is-active{border-color:#dce9df;background:#f0f6f1;color:#315c3d}
+.attendance-step.is-active .attendance-step-index{border-color:#c9dece;background:#dcecdf;color:#2f6a42}
+.attendance-step.is-active .attendance-step-copy strong{color:#2e603c}
+.attendance-step.is-complete .attendance-step-index{border-color:#d8e8dc;background:#f4f8f4;color:#4f855c}
+.attendance-step.is-complete .attendance-step-copy strong{color:#637e68}
+.attendance-progress-track{height:3px;margin:5px 2px 0;overflow:hidden;border-radius:9px;background:#edf1ed}
+.attendance-progress-track span{display:block;width:25%;height:100%;border-radius:9px;background:linear-gradient(90deg,#3c8052,#82a88a);transition:width .24s ease}
+.attendance-step-summary{display:flex;align-items:baseline;gap:10px;margin:17px 0 5px;padding:0 2px}
+.attendance-step-summary>span{color:#719078;font-size:8px;font-weight:850;letter-spacing:.12em}
+.attendance-step-summary>strong{color:#34463a;font-size:11px;font-weight:750}
+.attendance-step-summary>small{margin-left:auto;color:#9aa39c;font-size:9px}
+#attendance-form .attendance-stage{margin:0;padding:12px 0 18px;border:0;background:transparent}
+#attendance-form .attendance-stage[hidden]{display:none!important}
+.attendance-stage-layout{display:grid;grid-template-columns:minmax(0,1fr) 226px;gap:18px;align-items:start}
+.attendance-stage-main{min-width:0;padding:22px 23px 21px;border:1px solid #e7ece8;border-radius:15px;background:#fff;box-shadow:0 4px 14px rgb(32 57 42 / 3%)}
+.attendance-stage-heading{display:grid;gap:6px;margin:0 0 18px;padding:0}
+.attendance-stage-kicker{color:#6e9476;font-size:8px;font-weight:850;letter-spacing:.13em}
+.attendance-stage-heading h3{margin:0;color:#253a2c;font-size:19px;font-weight:780;letter-spacing:-.02em}
+.attendance-stage-heading p{margin:0;color:#819087;font-size:10px;line-height:1.6}
+#attendance-form .attendance-stage-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:0}
 #attendance-form .attendance-stage-fields>*{grid-column:1/-1!important;min-width:0}
 #attendance-form .attendance-stage .mood-picker{margin:0;padding:0;border:0;border-radius:0;background:transparent}
-#attendance-form .attendance-stage .mood-picker-heading{margin:0 0 9px}
-#attendance-form .attendance-stage .mood-picker-heading h3{margin:0 0 3px;color:#35443a;font-size:11px;font-weight:700}
-#attendance-form .attendance-stage .mood-picker-heading p{margin:0 0 9px;color:#879188;font-size:9px}
-#attendance-form .attendance-stage .mood-selection-hint{display:block;margin-top:8px;color:#8a948d;font-size:9px}
-#attendance-form .attendance-stage .mood-options{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-#attendance-form .attendance-stage .mood-option{display:flex;align-items:center;justify-content:flex-start;gap:6px;min-height:37px;padding:6px 8px;border:1px solid #e9eeea;border-radius:8px;background:#fff;transition:border-color .15s,background .15s,box-shadow .15s}
-#attendance-form .attendance-stage .mood-option span{font-size:16px;line-height:1}
+#attendance-form .attendance-stage .mood-picker-heading{margin:0 0 10px}
+#attendance-form .attendance-stage .mood-picker-heading h3{margin:0 0 3px;color:#35463a;font-size:11px;font-weight:750}
+#attendance-form .attendance-stage .mood-picker-heading p{margin:0 0 10px;color:#8a968e;font-size:9px}
+#attendance-form .attendance-stage .mood-options{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#attendance-form .attendance-stage .mood-option{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-height:39px;padding:7px 8px;border:1px solid #e8eee9;border-radius:9px;background:#fff}
+#attendance-form .attendance-stage .mood-option span{font-size:17px;line-height:1}
 #attendance-form .attendance-stage .mood-option small{font-size:9px;text-align:left;line-height:1.2}
-#attendance-form .attendance-stage .mood-option:hover{border-color:#cbd9ce;background:#fafcfb}
-#attendance-form .attendance-stage--observation .mood-option.is-selected{border-color:#9dbda5;background:#f0f7f1;box-shadow:none}
-#attendance-form .attendance-stage--closure .mood-option.is-selected{border-color:#9abfc1;background:#f0f8f8;box-shadow:none}
-#attendance-form .attendance-stage--development .attendance-linking-section{margin:12px 0 0;padding:9px 0 0;border:0;border-top:1px solid #edf0ed;border-radius:0;background:transparent}
-#attendance-form .attendance-stage--development .attendance-linking-heading{align-items:center;margin-bottom:7px;gap:7px}
-#attendance-form .attendance-stage--development .attendance-linking-heading .panel-icon{display:none}
-#attendance-form .attendance-stage--development .attendance-linking-heading h3{margin:0;color:#4d6854;font-size:10px}
-#attendance-form .attendance-stage--development .attendance-linking-heading p{font-size:9px}
-#attendance-form .attendance-stage--development .attendance-linking-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#attendance-form .attendance-stage--development .attendance-link-picker{border:1px solid #e9eeea;border-radius:8px;background:#fff}
-#attendance-form .attendance-stage--development .attendance-link-picker summary{padding:8px 10px;font-size:9px}
-#attendance-form .attendance-stage .field label{font-size:10px;font-weight:700}
-#attendance-form .attendance-stage textarea{min-height:74px;border-radius:8px;background:#fff}
-#attendance-form .attendance-stage textarea:focus{border-color:var(--green-600);box-shadow:0 0 0 2px rgb(50 108 85 / 9%)}
-.attendance-student-banner{margin:0 0 12px!important;padding:0 0 12px!important;border:0!important;border-bottom:1px solid #edf0ed!important;border-radius:0!important;background:transparent!important}
-#attendance-form .form-validation-summary{margin-top:9px}
-@media(max-width:760px){
- .attendance-flow-intro{padding-bottom:12px}
- #attendance-form .attendance-stage{padding:17px 0 18px 38px}
- #attendance-form .attendance-stage:before{left:12px;top:45px}
- .attendance-stage-marker{left:0;top:15px;width:25px;height:25px}
- #attendance-form .attendance-stage .mood-options{grid-template-columns:repeat(3,minmax(0,1fr))}
- #attendance-form .attendance-stage .mood-option{min-height:35px;padding:5px 6px}
- #attendance-form .attendance-stage--development .attendance-linking-groups{grid-template-columns:minmax(0,1fr)}
-}
-@media(max-width:420px){
- #attendance-form .attendance-stage .mood-options{grid-template-columns:repeat(2,minmax(0,1fr))}
- .attendance-flow-title strong{font-size:14px}
-}
-</style>
+#attendance-form .attendance-stage .mood-option.is-selected{border-color:#a8c7ad;background:#f1f7f2;box-shadow:0 0 0 2px rgb(55 115 72 / 7%)}
+#attendance-form .attendance-stage .mood-selection-hint{display:block;margin-top:8px;color:#929d95;font-size:8px}
+.attendance-stage-divider{display:flex;align-items:center;gap:10px;margin:18px 0 12px;color:#8a998d;font-size:8px;font-weight:850;letter-spacing:.12em}
+.attendance-stage-divider:after{height:1px;flex:1;background:#edf1ed;content:""}
+#attendance-form .attendance-stage .attendance-linking-section{margin:17px 0 0;padding:13px 0 0;border:0;border-top:1px solid #edf1ed;border-radius:0;background:transparent}
+#attendance-form .attendance-stage .attendance-linking-heading{align-items:center;margin-bottom:9px;gap:8px}
+#attendance-form .attendance-stage .attendance-linking-heading .panel-icon{width:28px;height:28px;flex-basis:28px;border-radius:8px;background:#edf5ee;color:#4d8059}
+#attendance-form .attendance-stage .attendance-linking-heading h3{font-size:10px}
+#attendance-form .attendance-stage .attendance-linking-heading p{font-size:9px}
+#attendance-form .attendance-stage .attendance-linking-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#attendance-form .attendance-stage .attendance-link-picker{border:1px solid #e8eee9;border-radius:9px;background:#fff}
+#attendance-form .attendance-stage .attendance-link-picker summary{padding:9px 10px;font-size:9px}
+#attendance-form .attendance-stage .field label{margin-bottom:6px;color:#45584a;font-size:10px;font-weight:750}
+#attendance-form .attendance-stage textarea{min-height:95px;border:1px solid #e2e9e3;border-radius:9px;background:#fcfdfc;line-height:1.6}
+#attendance-form .attendance-stage textarea:focus{border-color:#84a98b;outline:0;box-shadow:0 0 0 3px rgb(61 123 75 / 9%);background:#fff}
+.attendance-step-guide{position:sticky;top:15px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;padding:18px 17px;border:1px solid #e5ede6;border-radius:14px;background:linear-gradient(155deg,#f3f8f3,#f8faf8);color:#4c6050}
+.attendance-step-guide--development{background:linear-gradient(155deg,#faf6ec,#fdfbf7);border-color:#efe8d8}
+.attendance-step-guide--observation{background:linear-gradient(155deg,#eff6f7,#f9fbfb);border-color:#e0ebec}
+.attendance-step-guide--closure{background:linear-gradient(155deg,#f4f1f9,#fbf9fc);border-color:#e9e3f0}
+.attendance-guide-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#e2eee4;color:#477b53;font-size:16px;font-weight:850}
+.attendance-step-guide--development .attendance-guide-icon{background:#f1e8d2;color:#9a793b}
+.attendance-step-guide--observation .attendance-guide-icon{background:#e1eff0;color:#4c858b}
+.attendance-step-guide--closure .attendance-guide-icon{background:#ebe4f3;color:#8067a1}
+.attendance-guide-label{color:#819187;font-size:8px;font-weight:850;letter-spacing:.14em}
+.attendance-step-guide strong{color:#2e4534;font-size:13px;line-height:1.4}
+.attendance-step-guide p{margin:0;color:#718078;font-size:9px;line-height:1.65}
+.attendance-step-guide ul{display:grid;gap:8px;margin:1px 0 0;padding:0;list-style:none}
+.attendance-step-guide li{position:relative;padding-left:13px;color:#63736a;font-size:9px;line-height:1.5}
+.attendance-step-guide li:before{position:absolute;left:0;top:5px;width:5px;height:5px;border-radius:50%;background:#78a17e;content:""}
+.attendance-step-guide--development li:before{background:#bd994d}
+.attendance-step-guide--observation li:before{background:#6d9fa4}
+.attendance-step-guide--closure li:before{background:#9a84b4}
+.attendance-step-navigation{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 5px;border-top:1px solid #edf0ed}
+.attendance-step-navigation>span{color:#87938a;font-size:9px}
+.attendance-step-back,.attendance-step-next{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;padding:8px 13px;border:1px solid #dfe8e0;border-radius:9px;background:#fff;color:#526a57;font-size:10px;font-weight:750;cursor:pointer}
+.attendance-step-next{border-color:#2d6040;background:#28603d;color:#fff;box-shadow:0 3px 8px rgb(40 96 61 / 15%)}
+.attendance-step-next[hidden],.attendance-step-back[hidden]{display:none!important}
+.attendance-workspace .nested-page-actions{position:sticky;bottom:0;z-index:12;display:flex;align-items:center;justify-content:flex-end;gap:9px;margin:0 -22px;padding:13px 22px;border-top:1px solid #e7ece8;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);box-shadow:0 -7px 18px rgb(30 52 37 / 4%)}
+.attendance-workspace .nested-page-actions .button{min-height:38px;border-radius:9px;font-size:10px}
+.attendance-workspace [data-attendance-finish][hidden]{display:none!important}
+@media(max-width:900px){.attendance-stage-layout{grid-template-columns:minmax(0,1fr) 200px;gap:12px}.attendance-stage-main{padding:18px}.attendance-step-copy small{display:none}}
+@media(max-width:700px){.attendance-workspace .nested-page-panel{padding:14px 13px 0!important;border-radius:14px!important}.attendance-wizard-intro{align-items:flex-start}.attendance-wizard-intro h2{font-size:17px}.attendance-wizard-kind{display:none}.attendance-stepper{gap:2px}.attendance-step{flex-direction:column;align-items:flex-start;gap:5px;padding:8px 5px;border-radius:8px}.attendance-step-index{width:25px;height:25px;flex-basis:25px}.attendance-step-copy strong{font-size:9px}.attendance-stage-layout{grid-template-columns:minmax(0,1fr)}.attendance-stage-main{padding:16px 13px;border-radius:12px}.attendance-stage-heading h3{font-size:16px}.attendance-step-guide{position:static;padding:14px}.attendance-workspace .nested-page-actions{margin:0 -13px;padding:10px 12px;gap:6px;flex-wrap:wrap}.attendance-workspace .nested-page-actions .button{min-height:36px;padding:8px 10px}}
+@media(max-width:420px){.attendance-step-copy strong{font-size:8px}#attendance-form .attendance-stage .mood-options{grid-template-columns:repeat(2,minmax(0,1fr))}.attendance-step-navigation>span{font-size:8px}}</style>
 </head>
 <body>
   <div id="app-root">
@@ -7413,5 +7444,126 @@ try {
 .student-tags-limit{margin:0;color:#88958c;font-size:9px;line-height:1.55}
 @media(max-width:560px){.student-tags-options{grid-template-columns:minmax(0,1fr)}.student-custom-tag-row{align-items:flex-start;flex-direction:column}.student-tag-manage{min-height:34px}}
 </style>
+<script id="lq-attendance-wizard-enhancer">
+(() => {
+  if (window.__lqAttendanceWizardObserver) return;
+  const steps = [
+    {name:"Planejar",sub:"Foco e chegada",title:"O que será trabalhado hoje?",desc:"Escolha um foco claro para orientar as atividades e observar os avanços.",kicker:"01 / PLANEJAMENTO",guide:"Comece pelo propósito.",help:"Um objetivo específico ajuda a dar sentido à sessão e facilita acompanhar a evolução entre os encontros.",tips:["Qual habilidade será estimulada?","O que você espera observar?"],symbol:"01",tone:"planning"},
+    {name:"Aplicar",sub:"Atividades",title:"O que aconteceu durante a sessão?",desc:"Registre as propostas realmente realizadas, os materiais e as estratégias utilizadas.",kicker:"02 / APLICAÇÃO",guide:"Mostre o processo, não só a atividade.",help:"O registro fica mais útil quando descreve como a proposta foi conduzida.",tips:["Materiais e recursos utilizados.","Estratégias e adaptações feitas.","Nível de ajuda oferecido."],symbol:"02",tone:"development"},
+    {name:"Observar",sub:"Resposta do aluno",title:"Como o aluno respondeu?",desc:"Registre a participação, as estratégias espontâneas e as evidências percebidas.",kicker:"03 / OBSERVAÇÃO",guide:"Descreva evidências concretas.",help:"Prefira fatos observáveis a conclusões genéricas. Isso ajuda a comparar o desenvolvimento ao longo do tempo.",tips:["Como iniciou e sustentou a tarefa?","Precisou de pistas ou apoio?","O que conseguiu realizar com autonomia?"],symbol:"03",tone:"observation"},
+    {name:"Encerrar",sub:"Continuidade",title:"O que fica para o próximo encontro?",desc:"Organize os combinados e finalize o registro da sessão.",kicker:"04 / CONTINUIDADE",guide:"Deixe o próximo passo claro.",help:"Um bom encerramento ajuda a retomar o trabalho com continuidade, sem depender apenas da memória.",tips:["O que precisa ser retomado?","Há alinhamento pendente?","Qual será o foco seguinte?"],symbol:"04",tone:"closure"}
+  ];
+  const getField = (form,name) => {
+    const input = form.querySelector('[name="' + name + '"]');
+    if (!input) return null;
+    return input.closest(".field") || input.closest(".form-field") || input.parentElement;
+  };
+  const makeStage = (step) => {
+    const section = document.createElement("section");
+    section.className = "attendance-stage attendance-stage--" + step.tone;
+    section.dataset.attendanceStage = String(Number(step.symbol));
+    section.innerHTML = '<div class="attendance-stage-layout"><div class="attendance-stage-main"><header class="attendance-stage-heading"><span class="attendance-stage-kicker">' + step.kicker + '</span><h3>' + step.title + '</h3><p>' + step.desc + '</p></header><div class="form-grid attendance-stage-fields"></div><div class="attendance-stage-mood-slot"></div><div class="attendance-stage-link-slot"></div></div><aside class="attendance-step-guide attendance-step-guide--' + step.tone + '"><span class="attendance-guide-icon">' + step.symbol + '</span><span class="attendance-guide-label">GUIA DE REGISTRO</span><strong>' + step.guide + '</strong><p>' + step.help + '</p><ul>' + step.tips.map(t => '<li>' + t + '</li>').join("") + '</ul></aside></div>';
+    return section;
+  };
+  const enhance = (form) => {
+    if (!form || form.dataset.attendanceWizardReady === "true") return;
+    const oldStages = Array.from(form.querySelectorAll(".attendance-stage"));
+    if (oldStages.length !== 4) return;
+    const summary = form.querySelector(".form-validation-summary");
+    const getMood = phase => form.querySelector('[data-mood-group="' + phase + '"]');
+    const arrival = getMood("arrival");
+    const departure = getMood("departure");
+    const links = form.querySelector(".attendance-linking-section");
+    const fields = {
+      objective:getField(form,"objective"), activities:getField(form,"activities"),
+      student_response:getField(form,"student_response"), family_school_notes:getField(form,"family_school_notes"),
+      next_steps:getField(form,"next_steps"), private_notes:getField(form,"private_notes")
+    };
+    if (Object.values(fields).some(x => !x) || !arrival || !departure) return;
+    const intro = document.createElement("div");
+    intro.className = "attendance-wizard-intro";
+    intro.innerHTML = '<div><span class="eyebrow">SESSÃO EM ANDAMENTO</span><h2>Registro do encontro</h2><p>Um passo de cada vez. Seus registros ficam organizados no prontuário do aluno.</p></div><span class="attendance-wizard-kind">REGISTRO PROFISSIONAL</span>';
+    const nav = document.createElement("nav");
+    nav.className = "attendance-stepper";
+    nav.setAttribute("aria-label","Etapas do atendimento");
+    nav.innerHTML = steps.map((s,i) => '<button type="button" class="attendance-step' + (i===0?' is-active':'') + '" data-attendance-step-target="' + (i+1) + '"' + (i===0?' aria-current="step"':'') + '><span class="attendance-step-index">' + String(i+1).padStart(2,"0") + '</span><span class="attendance-step-copy"><strong>' + s.name + '</strong><small>' + s.sub + '</small></span></button>').join("");
+    const progress = document.createElement("div");
+    progress.className = "attendance-progress-track";
+    progress.setAttribute("aria-hidden","true");
+    progress.innerHTML = '<span data-attendance-progress-fill></span>';
+    const summaryLine = document.createElement("div");
+    summaryLine.className = "attendance-step-summary";
+    summaryLine.innerHTML = '<span data-attendance-step-eyebrow>ETAPA 01 DE 04</span><strong data-attendance-step-summary>' + steps[0].name + ' o encontro</strong><small data-attendance-step-description>' + steps[0].desc + '</small>';
+    const stageNodes = steps.map(makeStage);
+    const move = (step, fieldNodes) => {
+      const target = stageNodes[step-1].querySelector(".attendance-stage-fields");
+      fieldNodes.forEach(node => target.appendChild(node));
+    };
+    move(1,[fields.objective]);
+    stageNodes[0].querySelector(".attendance-stage-mood-slot").appendChild(arrival);
+    move(2,[fields.activities]);
+    if (links) stageNodes[1].querySelector(".attendance-stage-link-slot").appendChild(links);
+    move(3,[fields.student_response]);
+    move(4,[fields.family_school_notes,fields.next_steps,fields.private_notes]);
+    stageNodes[3].querySelector(".attendance-stage-mood-slot").appendChild(departure);
+    const divider1=document.createElement("div");divider1.className="attendance-stage-divider";divider1.innerHTML="<span>OBSERVAÇÃO DE CHEGADA</span>";stageNodes[0].querySelector(".attendance-stage-mood-slot").prepend(divider1);
+    const divider4=document.createElement("div");divider4.className="attendance-stage-divider";divider4.innerHTML="<span>OBSERVAÇÃO DE SAÍDA</span>";stageNodes[3].querySelector(".attendance-stage-mood-slot").prepend(divider4);
+    oldStages.forEach(n=>n.remove());
+    form.querySelector(".attendance-flow-intro")?.remove();
+    const navControls=document.createElement("div");
+    navControls.className="attendance-step-navigation";
+    navControls.innerHTML='<button type="button" class="attendance-step-back" data-attendance-step-prev hidden>← Voltar etapa</button><span data-attendance-step-counter>Etapa 1 de 4</span><button type="button" class="attendance-step-next" data-attendance-step-next>Próxima etapa →</button>';
+    form.insertBefore(intro,form.firstChild);
+    form.insertBefore(nav, null);
+    form.appendChild(progress);
+    form.appendChild(summaryLine);
+    stageNodes.forEach(n=>form.insertBefore(n,summary || null));
+    form.insertBefore(navControls,summary || null);
+    const page=form.closest(".nested-page");
+    page?.classList.add("attendance-workspace");
+    const finishButton=page?.querySelector("[data-attendance-finish]");
+    const stepButtons=Array.from(nav.querySelectorAll("[data-attendance-step-target]"));
+    let current=1;
+    const setStep=(value,scroll=false)=>{
+      current=Math.min(4,Math.max(1,Number(value)||1));
+      stageNodes.forEach((node,i)=>{node.hidden=i!==current-1;node.classList.toggle("is-active",i===current-1);});
+      stepButtons.forEach((button,i)=>{button.classList.toggle("is-active",i===current-1);button.classList.toggle("is-complete",i<current);if(i===current-1)button.setAttribute("aria-current","step");else button.removeAttribute("aria-current");});
+      progress.firstElementChild.style.width=(current*25)+"%";
+      summaryLine.querySelector("[data-attendance-step-eyebrow]").textContent="ETAPA "+String(current).padStart(2,"0")+" DE 04";
+      summaryLine.querySelector("[data-attendance-step-summary]").textContent=["Planejar o encontro","Aplicar as propostas","Observar a resposta","Encerrar e dar continuidade"][current-1];
+      summaryLine.querySelector("[data-attendance-step-description]").textContent=steps[current-1].desc;
+      navControls.querySelector("[data-attendance-step-counter]").textContent="Etapa "+current+" de 4";
+      navControls.querySelector("[data-attendance-step-prev]").hidden=current===1;
+      navControls.querySelector("[data-attendance-step-next]").hidden=current===4;
+      if(finishButton)finishButton.hidden=current!==4;
+      if(scroll)stageNodes[current-1].scrollIntoView({behavior:"smooth",block:"start"});
+    };
+    stepButtons.forEach(button=>button.addEventListener("click",()=>setStep(button.dataset.attendanceStepTarget,true)));
+    navControls.querySelector("[data-attendance-step-prev]").addEventListener("click",()=>setStep(current-1,true));
+    navControls.querySelector("[data-attendance-step-next]").addEventListener("click",()=>{
+      if(current===2&&!String(form.elements.activities?.value||"").trim()){
+        const activity=form.elements.activities;activity?.setAttribute("aria-invalid","true");
+        form.querySelector('[data-error-for="activities"]')?.replaceChildren(document.createTextNode("Descreva as atividades realizadas para avançar."));
+        activity?.focus();return;
+      }
+      setStep(current+1,true);
+    });
+    form.addEventListener("submit",event=>{
+      if(!String(form.elements.activities?.value||"").trim()){
+        event.preventDefault();event.stopImmediatePropagation();setStep(2,true);
+        const activity=form.elements.activities;activity?.setAttribute("aria-invalid","true");activity?.focus();
+      }
+    },true);
+    form.dataset.attendanceWizardReady="true";
+    setStep(1);
+  };
+  const observer=new MutationObserver(()=>{
+    document.querySelectorAll("#attendance-form").forEach(enhance);
+  });
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  window.__lqAttendanceWizardObserver=observer;
+  document.querySelectorAll("#attendance-form").forEach(enhance);
+})();
+</script>
 </body>
 </html>
