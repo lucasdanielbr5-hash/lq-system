@@ -116,6 +116,13 @@
       "\n[[/LQ_ACTIVITY]]\n";
   };
 
+  const renderFormattedText = value => escapeHTML(value)
+    .replace(/__([^_\\n]+)__/g,"<u>$1</u>")
+    .replace(/\\*([^*\\n]+)\\*/g,"<strong>$1</strong>")
+    .replace(/_([^_\\n]+)_/g,"<em>$1</em>")
+    .replace(/~([^~\\n]+)~/g,"<s>$1</s>")
+    .replace(/\\n/g,"<br>");
+
   const renderHistoryCard = record => {
     const card = document.createElement("section");
     card.className = "lq-history-activity" + (record.kind === "assessment" ? " lq-history-activity--assessment" : "");
@@ -129,7 +136,7 @@
       if (!record[key]) return;
       const item = document.createElement("div"); item.className = "lq-history-activity__field";
       const title = document.createElement("strong"); title.textContent = labels[key];
-      const value = document.createElement("p"); value.textContent = record[key];
+      const value = document.createElement("p"); value.innerHTML = renderFormattedText(record[key]);
       item.append(title,value); fields.appendChild(item);
     });
     card.appendChild(fields);
