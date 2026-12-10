@@ -249,3 +249,57 @@
   style.textContent = ".attendance-saved-activities{display:grid;gap:8px;margin-top:12px}.attendance-saved-activity{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 13px;border:1px solid #dfe9e1;border-radius:10px;background:#f8fbf8;color:#31513b;text-align:left;cursor:pointer}.attendance-saved-activity strong{display:block;font-size:11px}.attendance-saved-activity small{display:block;margin-top:4px;color:#7a8b7e;font-size:9px}.attendance-saved-activity em{font-size:9px;font-style:normal;color:#52765b}.lq-activity-readonly{background:#f7faf7!important;color:#405b48!important}";
   document.head.appendChild(style);
 })();
+(() => {
+  const setup = () => {
+    const modal=document.querySelector(".lq-activity-modal");
+    const form=document.querySelector("#attendance-form");
+    if(!modal||!form||modal.dataset.savedViewerReady==="true") return;
+    const launchers=form.querySelector(".attendance-activity-launchers");
+    if(!launchers) return;
+    modal.dataset.savedViewerReady="true";
+    const names=["name","objective","materials","method","response","result"];
+    const get=k=>modal.querySelector("[data-activity-"+k+"]");
+    const records=form.__lqSavedActivityRecords=form.__lqSavedActivityRecords||[];
+    const list=document.createElement("div");list.className="attendance-saved-activities";
+    launchers.insertAdjacentElement("afterend",list);
+    const render=()=>{
+      list.replaceChildren();
+      records.forEach((record,index)=>{
+        const btn=document.createElement("button");btn.type="button";btn.className="attendance-saved-activity";
+        const info=document.createElement("span"),title=document.createElement("strong"),meta=document.createElement("small"),action=document.createElement("em");
+        title.textContent=record.name;meta.textContent=record.kind==="assessment"?"Prova / avaliação":"Intervenção";action.textContent="Visualizar →";
+        info.append(title,meta);btn.append(info,action);
+        btn.addEventListener("click",()=>{
+          names.forEach(k=>{const el=get(k);el.value=record[k]||"";el.readOnly=true;el.classList.add("lq-activity-readonly");});
+          modal.querySelector("#lq-activity-title").textContent="Visualizar "+(record.kind==="assessment"?"avaliação":"intervenção");
+          modal.querySelector(".lq-activity-dialog-head p").textContent="Conteúdo completo registrado neste atendimento.";
+          modal.querySelector("[data-activity-save]").hidden=true;modal.hidden=false;modal.dataset.viewingSaved=String(index);
+        });
+        list.append(btn);
+      });
+    };
+    document.addEventListener("click",e=>{
+      const save=e.target.closest("[data-activity-save]");
+      if(save&&!modal.hidden){
+        const record={kind:modal.querySelector("[data-activity-kind-label]").textContent.includes("AVALIAÇÃO")?"assessment":"intervention"};
+        names.forEach(k=>record[k]=get(k)?.value?.trim()||"");
+        if(record.name){records.push(record);setTimeout(render,0);}
+      }
+      if(e.target.closest("[data-open-intervention],[data-open-assessment]")){
+        modal.dataset.viewingSaved="";
+        names.forEach(k=>{const el=get(k);el.readOnly=false;el.classList.remove("lq-activity-readonly");});
+        modal.querySelector("[data-activity-save]").hidden=false;
+      }
+      if(e.target.closest("[data-activity-close],[data-activity-cancel]")||e.target===modal){
+        if(modal.dataset.viewingSaved!==undefined)modal.dataset.viewingSaved="";
+        modal.querySelector("[data-activity-save]").hidden=false;
+      }
+    },true);
+    const css=document.createElement("style");
+    css.textContent=".attendance-saved-activities{display:grid;gap:8px;margin-top:12px}.attendance-saved-activity{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 13px;border:1px solid #dfe9e1;border-radius:10px;background:#f8fbf8;color:#31513b;text-align:left;cursor:pointer}.attendance-saved-activity strong{display:block;font-size:11px}.attendance-saved-activity small{display:block;margin-top:4px;color:#7a8b7e;font-size:9px}.attendance-saved-activity em{font-size:9px;font-style:normal;color:#52765b}.lq-activity-readonly{background:#f7faf7!important;color:#405b48!important}";
+    document.head.appendChild(css);render();
+  };
+  const observer=new MutationObserver(setup);
+  observer.observe(document.body,{childList:true,subtree:true});
+  setup();
+})();
