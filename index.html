@@ -7825,5 +7825,209 @@ try {
   scan();
 })();
 </script>
+
+<style id="lq-attendance-activity-timer-styles">
+.lq-activity-tracker{margin:16px 0 2px;padding:15px;border:1px solid #e1eae3;border-radius:13px;background:linear-gradient(135deg,#f7fbf7,#fff)}
+.lq-activity-tracker-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.lq-activity-tracker-title{display:grid;gap:3px}
+.lq-activity-tracker-title strong{font-size:12px;color:#294535}
+.lq-activity-tracker-title span{font-size:10px;line-height:1.5;color:#829087}
+.lq-activity-tracker-count{flex:0 0 auto;padding:5px 8px;border-radius:7px;background:#eaf3ec;color:#4c7857;font-size:9px;font-weight:750}
+.lq-activity-add{display:flex;gap:8px;margin-bottom:10px}
+.lq-activity-add input{flex:1;min-width:0;height:38px;padding:0 11px;border:1px solid #dfe8e1;border-radius:8px;background:#fff;color:#304538;font:inherit;font-size:11px;outline:none}
+.lq-activity-add input:focus{border-color:#79a687;box-shadow:0 0 0 3px rgb(92 145 105 / 12%)}
+.lq-activity-add button,.lq-activity-action{border:1px solid #dce7de;border-radius:8px;background:#fff;color:#466b50;font:inherit;font-size:10px;font-weight:750;cursor:pointer}
+.lq-activity-add button{padding:0 13px;white-space:nowrap}
+.lq-activity-add button:hover,.lq-activity-action:hover{background:#f0f7f1;border-color:#b9d0be}
+.lq-activity-list{display:grid;gap:8px}
+.lq-activity-empty{padding:13px 10px;border:1px dashed #d9e5db;border-radius:9px;color:#8a988e;text-align:center;font-size:10px;line-height:1.5}
+.lq-activity-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 11px;border:1px solid #e6ece7;border-radius:9px;background:#fff}
+.lq-activity-main{display:grid;gap:4px;min-width:0}
+.lq-activity-name{overflow-wrap:anywhere;color:#344b39;font-size:11px;font-weight:750}
+.lq-activity-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#87948a;font-size:9px}
+.lq-activity-clock{color:#315e3d;font-variant-numeric:tabular-nums;font-size:17px;font-weight:800;letter-spacing:.04em}
+.lq-activity-status{padding:3px 6px;border-radius:5px;background:#f1f4f1;color:#7b897e;font-size:8px;font-weight:750}
+.lq-activity-status.is-running{background:#e9f5eb;color:#397347}
+.lq-activity-status.is-done{background:#eaf1f8;color:#476b8d}
+.lq-activity-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.lq-activity-action{min-height:30px;padding:0 9px}
+.lq-activity-action--primary{border-color:#4d805a;background:#4d805a;color:#fff}
+.lq-activity-action--primary:hover{background:#3f6d4b;color:#fff}
+.lq-activity-action:disabled{opacity:.45;cursor:not-allowed}
+.lq-activity-finish{display:flex;align-items:center;gap:6px;flex-wrap:wrap;grid-column:1/-1;padding-top:8px;border-top:1px solid #eff2ef}
+.lq-activity-finish label{color:#7b897e;font-size:9px}
+.lq-activity-finish select{height:30px;padding:0 8px;border:1px solid #e0e8e1;border-radius:7px;background:#fff;color:#526458;font:inherit;font-size:9px}
+.lq-activity-note{margin-top:10px;color:#89968c;font-size:9px;line-height:1.5}
+@media(max-width:560px){.lq-activity-tracker{padding:12px}.lq-activity-row{grid-template-columns:minmax(0,1fr)}.lq-activity-controls{justify-content:flex-start}.lq-activity-add button{padding:0 9px}}
+</style>
+<script id="lq-attendance-activity-timer">
+(() => {
+  if (window.__lqAttendanceActivityTimer) return;
+  const format = ms => {
+    const total = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const sec = total % 60;
+    return [h,m,sec].map(v => String(v).padStart(2,"0")).join(":");
+  };
+  const enhance = form => {
+    if (!form || form.dataset.activityTimerReady === "true") return;
+    const source = form.querySelector('[name="activities"]');
+    if (!source) return;
+    const field = source.closest(".field") || source.parentElement;
+    if (!field || !field.parentElement) return;
+    form.dataset.activityTimerReady = "true";
+    const panel = document.createElement("section");
+    panel.className = "lq-activity-tracker";
+    panel.innerHTML = '<div class="lq-activity-tracker-head"><div class="lq-activity-tracker-title"><strong>Tempo por atividade</strong><span>Adicione cada proposta e acompanhe o tempo dedicado a ela.</span></div><span class="lq-activity-tracker-count" data-activity-count>0 atividades</span></div><div class="lq-activity-add"><input type="text" maxlength="100" placeholder="Nome da atividade…" aria-label="Nome da atividade"><button type="button" data-activity-add>Adicionar</button></div><div class="lq-activity-list" data-activity-list><div class="lq-activity-empty">Nenhuma atividade cronometrada ainda. Adicione a primeira proposta acima.</div></div><div class="lq-activity-note">Ao registrar uma atividade, o tempo e o resultado são incluídos no campo “Atividades” do atendimento.</div>';
+    field.insertAdjacentElement("afterend", panel);
+    const input = panel.querySelector("input");
+    const addButton = panel.querySelector("[data-activity-add]");
+    const list = panel.querySelector("[data-activity-list]");
+    const count = panel.querySelector("[data-activity-count]");
+    const items = [];
+    let active = null;
+    let tick = null;
+    const richEditor = () => field.parentElement.querySelector(".attendance-rich-content") || form.querySelector('.attendance-rich-editor [contenteditable="true"]');
+    const appendRecord = item => {
+      const line = "• " + item.name + " — " + format(item.elapsed) + " — " + item.status + ".";
+      const editor = richEditor();
+      if (editor) {
+        const p = document.createElement("p");
+        p.textContent = line;
+        editor.appendChild(p);
+        editor.dispatchEvent(new Event("input",{bubbles:true}));
+      } else {
+        source.value = (source.value ? source.value.replace(/\s+$/,"") + "\n" : "") + line;
+        source.dispatchEvent(new Event("input",{bubbles:true}));
+        source.dispatchEvent(new Event("change",{bubbles:true}));
+      }
+    };
+    const pause = item => {
+      if (!item || !item.running) return;
+      item.elapsed += Date.now() - item.startedAt;
+      item.running = false;
+      if (active === item) active = null;
+    };
+    const render = () => {
+      count.textContent = items.length + (items.length === 1 ? " atividade" : " atividades");
+      if (!items.length) {
+        list.innerHTML = '<div class="lq-activity-empty">Nenhuma atividade cronometrada ainda. Adicione a primeira proposta acima.</div>';
+        return;
+      }
+      list.innerHTML = "";
+      items.forEach(item => {
+        const row = document.createElement("article");
+        row.className = "lq-activity-row";
+        const main = document.createElement("div");
+        main.className = "lq-activity-main";
+        const name = document.createElement("strong");
+        name.className = "lq-activity-name";
+        name.textContent = item.name;
+        const meta = document.createElement("div");
+        meta.className = "lq-activity-meta";
+        const status = document.createElement("span");
+        status.className = "lq-activity-status" + (item.running ? " is-running" : item.saved ? " is-done" : "");
+        status.textContent = item.saved ? "Registrada" : item.running ? "Em andamento" : item.elapsed ? "Pausada" : "Aguardando";
+        const clock = document.createElement("strong");
+        clock.className = "lq-activity-clock";
+        clock.textContent = format(item.elapsed + (item.running ? Date.now() - item.startedAt : 0));
+        meta.append(status);
+        main.append(name,meta);
+        const controls = document.createElement("div");
+        controls.className = "lq-activity-controls";
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "lq-activity-action lq-activity-action--primary";
+        toggle.textContent = item.running ? "Pausar" : item.elapsed ? "Continuar" : "Iniciar";
+        toggle.disabled = item.saved;
+        toggle.addEventListener("click",() => {
+          if (item.running) {
+            pause(item);
+            if (tick) { clearInterval(tick); tick = null; }
+          } else {
+            if (active && active !== item) pause(active);
+            active = item;
+            item.running = true;
+            item.startedAt = Date.now();
+            if (tick) clearInterval(tick);
+            tick = setInterval(() => {
+              const clockNode = row.querySelector(".lq-activity-clock");
+              if (clockNode) clockNode.textContent = format(item.elapsed + Date.now() - item.startedAt);
+              const statusNode = row.querySelector(".lq-activity-status");
+              if (statusNode) { statusNode.textContent = "Em andamento"; statusNode.classList.add("is-running"); }
+            },1000);
+          }
+          render();
+        });
+        const finish = document.createElement("button");
+        finish.type = "button";
+        finish.className = "lq-activity-action";
+        finish.textContent = "Registrar";
+        finish.disabled = item.saved;
+        finish.addEventListener("click",() => {
+          if (item.running) pause(item);
+          if (tick) { clearInterval(tick); tick = null; }
+          const statusSelect = row.querySelector("select");
+          item.status = statusSelect ? statusSelect.value : "Concluída";
+          item.saved = true;
+          appendRecord(item);
+          if (active === item) active = null;
+          render();
+        });
+        controls.append(clock,toggle,finish);
+        row.append(main,controls);
+        if (!item.saved) {
+          const finishRow = document.createElement("div");
+          finishRow.className = "lq-activity-finish";
+          const label = document.createElement("label");
+          label.textContent = "Resultado:";
+          const select = document.createElement("select");
+          select.setAttribute("aria-label","Resultado da atividade");
+          ["Concluída","Parcialmente realizada","Não realizada"].forEach(value => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            select.appendChild(option);
+          });
+          finishRow.append(label,select);
+          row.appendChild(finishRow);
+        }
+        list.appendChild(row);
+      });
+    };
+    const add = () => {
+      const name = input.value.trim();
+      if (!name) { input.focus(); return; }
+      items.push({name,elapsed:0,startedAt:0,running:false,saved:false,status:"Concluída"});
+      input.value = "";
+      render();
+      input.focus();
+    };
+    addButton.addEventListener("click",add);
+    input.addEventListener("keydown",event => {
+      if (event.key === "Enter") { event.preventDefault(); add(); }
+    });
+    form.addEventListener("submit",() => {
+      if (active) {
+        pause(active);
+        if (tick) { clearInterval(tick); tick = null; }
+      }
+      items.filter(item => !item.saved && item.elapsed > 0).forEach(item => {
+        item.status = "Em andamento (registro automático)";
+        item.saved = true;
+        appendRecord(item);
+      });
+    },true);
+    render();
+  };
+  const scan = () => document.querySelectorAll("#attendance-form").forEach(enhance);
+  const observer = new MutationObserver(scan);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  window.__lqAttendanceActivityTimer = observer;
+  scan();
+})();
+</script>
+
 </body>
 </html>
