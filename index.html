@@ -7725,7 +7725,7 @@ try {
     return html;
   };
   const formatSavedText=()=>{
-    document.querySelectorAll("#modal-root .evaluation-full-section .preserve-lines,#page-content .record-detail-sections p,#page-content .record-detail-next-step p").forEach(node=>{
+    document.querySelectorAll(".evaluation-full-section .preserve-lines,.record-detail-sections p,.record-detail-next-step p").forEach(node=>{
       if(node.dataset.richRendered==="true")return;
       const value=node.textContent||"";
       if(!/(\*[^*\n]+\*|_[^_\n]+_|__[^_\n]+__|~[^~\n]+~|\`[^\`\n]+\`)/.test(value))return;
