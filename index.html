@@ -7951,12 +7951,7 @@ try {
             item.running = true;
             item.startedAt = Date.now();
             if (tick) clearInterval(tick);
-            tick = setInterval(() => {
-              const clockNode = row.querySelector(".lq-activity-clock");
-              if (clockNode) clockNode.textContent = format(item.elapsed + Date.now() - item.startedAt);
-              const statusNode = row.querySelector(".lq-activity-status");
-              if (statusNode) { statusNode.textContent = "Em andamento"; statusNode.classList.add("is-running"); }
-            },1000);
+            tick = setInterval(render,1000);
           }
           render();
         });
