@@ -7888,7 +7888,7 @@ try {
     const items = [];
     let active = null;
     let tick = null;
-    const richEditor = () => field.parentElement.querySelector(".attendance-rich-content") || form.querySelector('.attendance-rich-editor [contenteditable="true"]');
+    const richEditor = () => field.querySelector(".attendance-rich-content") || form.querySelector('[name="activities"] + .attendance-rich-editor [contenteditable="true"]');
     const appendRecord = item => {
       const line = "• " + item.name + " — " + format(item.elapsed) + " — " + item.status + ".";
       const editor = richEditor();
