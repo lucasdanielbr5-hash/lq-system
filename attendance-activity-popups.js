@@ -117,11 +117,11 @@
   };
 
   const renderFormattedText = value => escapeHTML(value)
-    .replace(/__([^_\\n]+)__/g,"<u>$1</u>")
-    .replace(/\\*([^*\\n]+)\\*/g,"<strong>$1</strong>")
-    .replace(/_([^_\\n]+)_/g,"<em>$1</em>")
-    .replace(/~([^~\\n]+)~/g,"<s>$1</s>")
-    .replace(/\\n/g,"<br>");
+    .replace(/__([^_\n]+)__/g,"<u>$1</u>")
+    .replace(/\*([^*\n]+)\*/g,"<strong>$1</strong>")
+    .replace(/_([^_\n]+)_/g,"<em>$1</em>")
+    .replace(/~([^~\n]+)~/g,"<s>$1</s>")
+    .replace(/\n/g,"<br>");
 
   const renderHistoryCard = record => {
     const card = document.createElement("section");
@@ -144,7 +144,7 @@
   };
 
   const renderHistoryBlocks = root => {
-    if (!root || root.dataset.lqHistoryActivitiesReady === "true") return;
+    if (!root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         if (!node.nodeValue || !node.nodeValue.includes("[[LQ_ACTIVITY:")) return NodeFilter.FILTER_REJECT;
@@ -171,7 +171,6 @@
         node.parentNode?.replaceChild(fragment,node);
       }
     });
-    if (nodes.length) root.dataset.lqHistoryActivitiesReady = "true";
   };
 
   const renderSessionList = form => {
@@ -286,7 +285,7 @@
 
   const scan = () => {
     document.querySelectorAll("#attendance-form").forEach(enhance);
-    document.querySelectorAll(".detail-record,.detail-text,.timeline-content,.record-detail-document,.record-detail,.detail-card,.student-profile-timeline").forEach(renderHistoryBlocks);
+    renderHistoryBlocks(document.body);
   };
   const observer = new MutationObserver(scan);
   observer.observe(document.getElementById("app-root") || document.body,{childList:true,subtree:true,characterData:true});
