@@ -6914,35 +6914,56 @@ document.querySelectorAll('.auth-language-option').forEach(button=>{
 (function(){
   const SITE_KEY = "0x4AAAAAAG5vl8gr4Hka9V_p";
   let token = "";
+  let widgetId = null;
   let rendered = false;
   window.__lqTurnstileToken = "";
   window.__lqTurnstileRender = function(){
     const target = document.getElementById("lq-turnstile-widget");
     if (!target || !window.turnstile || rendered) return;
     rendered = true;
-    window.turnstile.render(target, {
-      sitekey: SITE_KEY,
-      callback: function(value){
-        token = value || "";
-        window.__lqTurnstileToken = token;
-        const status = document.getElementById("lq-turnstile-status");
-        if (status) status.textContent = "";
-      },
-      "expired-callback": function(){
-        token = "";
-        window.__lqTurnstileToken = "";
-      },
-      "error-callback": function(){
-        token = "";
-        window.__lqTurnstileToken = "";
-        const status = document.getElementById("lq-turnstile-status");
-        if (status) status.textContent = "Não foi possível validar a segurança. Atualize a verificação e tente novamente.";
+    try {
+      widgetId = window.turnstile.render(target, {
+        sitekey: SITE_KEY,
+        callback: function(value){
+          token = value || "";
+          window.__lqTurnstileToken = token;
+          const status = document.getElementById("lq-turnstile-status");
+          if (status) status.textContent = "";
+        },
+        "expired-callback": function(){
+          token = "";
+          window.__lqTurnstileToken = "";
+        },
+        "error-callback": function(){
+          token = "";
+          window.__lqTurnstileToken = "";
+          const status = document.getElementById("lq-turnstile-status");
+          if (status) status.textContent = "Não foi possível validar a segurança. Atualize a verificação e tente novamente.";
+        }
+      });
+    } catch (error) {
+      rendered = false;
+      const status = document.getElementById("lq-turnstile-status");
+      if (status) status.textContent = "A verificação de segurança não carregou. Atualize a página e tente novamente.";
+    }
+  };
+  const getCaptchaToken = function(){
+    if (token) return token;
+    try {
+      if (window.turnstile && widgetId !== null) {
+        const current = window.turnstile.getResponse(widgetId);
+        if (current) {
+          token = current;
+          window.__lqTurnstileToken = current;
+          return current;
+        }
       }
-    });
+    } catch (_) {}
+    return window.__lqTurnstileToken || "";
   };
   const form = document.getElementById("login-form");
   if (form) form.addEventListener("submit", function(event){
-    if (!token) {
+    if (!getCaptchaToken()) {
       event.preventDefault();
       event.stopImmediatePropagation();
       const status = document.getElementById("lq-turnstile-status");
@@ -6955,32 +6976,34 @@ document.querySelectorAll('.auth-language-option').forEach(button=>{
     const rawUrl = typeof input === "string" ? input : (input && input.url) || "";
     const method = (requestInit.method || (input && input.method) || "GET").toUpperCase();
     const isPasswordLoginRequest = method === "POST" && rawUrl.includes("/auth/v1/token") && /[?&]grant_type=password(?:&|$)/i.test(rawUrl);
-    if (!isPasswordLoginRequest || !token) return nativeFetch(input, init);
-
+    const captchaToken = isPasswordLoginRequest ? getCaptchaToken() : "";
+    if (!isPasswordLoginRequest || !captchaToken) return nativeFetch(input, init);
     try {
       let rawBody = typeof requestInit.body === "string" ? requestInit.body : "";
       if (!rawBody && typeof Request !== "undefined" && input instanceof Request) {
         rawBody = await input.clone().text();
       }
       if (!rawBody) return nativeFetch(input, init);
-
       const body = JSON.parse(rawBody);
-      body.captcha_token = token;
+      body.captcha_token = captchaToken;
       const nextInit = {...requestInit, body: JSON.stringify(body)};
-      const requestToSend = (typeof Request !== "undefined" && input instanceof Request)
-        ? new Request(input, nextInit)
-        : input;
-      return await nativeFetch(requestToSend, nextInit);
+      if (typeof Request !== "undefined" && input instanceof Request) {
+        const requestToSend = new Request(input, nextInit);
+        return await nativeFetch(requestToSend);
+      }
+      return await nativeFetch(input, nextInit);
     } catch (error) {
       if (error instanceof SyntaxError) return nativeFetch(input, init);
       throw error;
     } finally {
       token = "";
       window.__lqTurnstileToken = "";
-      if (window.turnstile && rendered) window.turnstile.reset();
+      if (window.turnstile && widgetId !== null) {
+        try { window.turnstile.reset(widgetId); } catch (_) {}
+      }
     }
   };
-})();
+})(););
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=__lqTurnstileRender&render=explicit" async defer></script>
 <script type="module">
