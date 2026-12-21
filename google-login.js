@@ -52,7 +52,7 @@ if (sessionStorage.getItem(pendingNoticeKey) === "1") {
 }
 
 supabase.auth.onAuthStateChange((event, session) => {
-  if (!["SIGNED_IN", "INITIAL_SESSION"].includes(event) || !session) return;
+  if (event !== "SIGNED_IN" || !session) return;
   window.setTimeout(async () => {
     try {
       const { data: allowed, error } = await supabase.rpc("professor_pode_acessar_sistema");
