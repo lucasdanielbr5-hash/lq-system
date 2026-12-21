@@ -8116,5 +8116,36 @@ try {
 <script type="module" src="./phone-login.js"></script>
 <script type="module" src="./google-login.js"></script>
 <script src="./attendance-activity-popups.js" defer></script>
+<style id="lq-auth-workspace-visibility-fix">
+  #auth-view.is-hidden, #auth-view[hidden] { display: none !important; }
+</style>
+<script id="lq-auth-workspace-visibility-fix-script">
+(() => {
+  const syncAuthVisibility = () => {
+    const auth = document.getElementById("auth-view");
+    const workspace = document.getElementById("workspace");
+    if (!auth || !workspace) return;
+    const workspaceIsActive =
+      !workspace.classList.contains("is-hidden") &&
+      !workspace.hasAttribute("hidden") &&
+      getComputedStyle(workspace).display !== "none";
+    auth.classList.toggle("is-hidden", workspaceIsActive);
+  };
+  const start = () => {
+    const workspace = document.getElementById("workspace");
+    if (!workspace) return;
+    syncAuthVisibility();
+    new MutationObserver(syncAuthVisibility).observe(workspace, {
+      attributes: true,
+      attributeFilter: ["class", "style", "hidden"]
+    });
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+})();
+</script>
 </body>
 </html>
