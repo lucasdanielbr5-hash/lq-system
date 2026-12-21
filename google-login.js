@@ -53,6 +53,9 @@ if (sessionStorage.getItem(pendingNoticeKey) === "1") {
 
 supabase.auth.onAuthStateChange((event, session) => {
   if (event !== "SIGNED_IN" || !session) return;
+  // A conta master é autorizada pela identidade verificada no Supabase e não deve
+  // ser enviada ao fluxo de aprovação de professores.
+  if (String(session.user?.email || "").trim().toLowerCase() === "contato@legadoqueensina.com.br") return;
   window.setTimeout(async () => {
     try {
       const { data: allowed, error } = await supabase.rpc("professor_pode_acessar_sistema");
