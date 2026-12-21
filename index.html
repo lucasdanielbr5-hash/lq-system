@@ -6954,8 +6954,8 @@ document.querySelectorAll('.auth-language-option').forEach(button=>{
     const requestInit = init ? {...init} : {};
     const rawUrl = typeof input === "string" ? input : (input && input.url) || "";
     const method = (requestInit.method || (input && input.method) || "GET").toUpperCase();
-    const isAuthTokenRequest = method === "POST" && rawUrl.includes("/auth/v1/token");
-    if (!isAuthTokenRequest || !token) return nativeFetch(input, init);
+    const isPasswordLoginRequest = method === "POST" && rawUrl.includes("/auth/v1/token") && /[?&]grant_type=password(?:&|$)/i.test(rawUrl);
+    if (!isPasswordLoginRequest || !token) return nativeFetch(input, init);
 
     try {
       let rawBody = typeof requestInit.body === "string" ? requestInit.body : "";
