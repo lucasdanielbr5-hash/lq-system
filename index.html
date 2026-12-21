@@ -6985,7 +6985,10 @@ document.querySelectorAll('.auth-language-option').forEach(button=>{
       }
       if (!rawBody) return nativeFetch(input, init);
       const body = JSON.parse(rawBody);
-      body.captcha_token = captchaToken;
+      body.gotrue_meta_security = {
+        ...(body.gotrue_meta_security || {}),
+        captcha_token: captchaToken
+      };
       const nextInit = {...requestInit, body: JSON.stringify(body)};
       if (typeof Request !== "undefined" && input instanceof Request) {
         const requestToSend = new Request(input, nextInit);
