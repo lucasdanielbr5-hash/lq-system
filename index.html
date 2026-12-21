@@ -6735,6 +6735,17 @@ document.addEventListener('click', (event) => {
  #auth-view .auth-clean-footer{width:min(100%,440px)!important}
 }
 </style>
+
+<style id="legado-login-grid-order-fix">
+@media(min-width:721px){
+ #auth-view .auth-side-panel{grid-column:1;grid-row:1}
+ #auth-view .auth-form-side-clean{grid-column:2;grid-row:1}
+}
+@media(max-width:720px){
+ #auth-view .auth-side-panel{grid-column:1;grid-row:1}
+ #auth-view .auth-form-side-clean{grid-column:1;grid-row:2}
+}
+</style>
 </head>
 <body>
   <div id="app-root">
