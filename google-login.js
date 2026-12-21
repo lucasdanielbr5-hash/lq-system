@@ -41,3 +41,32 @@ if (form && submit && !document.getElementById("login-google")) {
     }
   });
 }
+
+// Bloqueia a entrada na interface quando a autenticação ocorreu, mas o
+// administrador ainda não aprovou o acesso ao sistema.
+const pendingNoticeKey = "lq_access_pending_notice";
+if (sessionStorage.getItem(pendingNoticeKey) === "1") {
+  sessionStorage.removeItem(pendingNoticeKey);
+  const status = document.getElementById("lq-turnstile-status");
+  if (status) status.textContent = "Sua conta foi autenticada, mas o acesso ao sistema ainda aguarda aprovação do administrador.";
+}
+
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event !== "SIGNED_IN" || !session) return;
+  window.setTimeout(async () => {
+    try {
+      const { data: allowed, error } = await supabase.rpc("professor_pode_acessar_sistema");
+      if (error) {
+        console.error("Não foi possível validar a aprovação da conta:", error);
+        return;
+      }
+      if (allowed === false) {
+        sessionStorage.setItem(pendingNoticeKey, "1");
+        await supabase.auth.signOut();
+        window.location.replace("/");
+      }
+    } catch (error) {
+      console.error("Falha ao validar o acesso:", error);
+    }
+  }, 0);
+});
