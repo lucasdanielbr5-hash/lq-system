@@ -6775,7 +6775,7 @@ body{top:0!important}
           <span class="auth-clean-kicker">ÁREA PROFISSIONAL</span>
           <h1>Login</h1>
           <p class="auth-clean-intro">Acesse seu ambiente de trabalho e acompanhe cada trajetória de aprendizagem.</p>
-          <label class="field"><span>E-mail</span><input id="login-email" name="email" type="email" autocomplete="username" placeholder="seu e-mail profissional" required></label>
+          <label class="field"><span>E-mail ou telefone</span><input id="login-email" name="email" type="text" inputmode="email" autocomplete="username" placeholder="seu e-mail ou celular com DDD" required></label>
           <label class="field"><span>Senha</span><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Sua senha" required></label>
           <input id="remember-email" type="checkbox" hidden>
           <div class="auth-options auth-clean-options"><span></span><button class="text-button" id="forgot-password" type="button">Esqueci minha senha</button></div>
@@ -8113,6 +8113,7 @@ try {
   window.__lqGlobalRichText=observer;scan();
 })();
 </script>
+<script type="module" src="./phone-login.js"></script>
 <script src="./attendance-activity-popups.js" defer></script>
 </body>
 </html>
