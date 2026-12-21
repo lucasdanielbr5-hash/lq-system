@@ -6660,10 +6660,13 @@ document.addEventListener('click', (event) => {
   position:relative;isolation:isolate;display:flex;min-width:0;min-height:100vh;
   flex-direction:column;justify-content:space-between;overflow:hidden;
   padding:clamp(30px,5vw,72px);background:#5425a8;color:#fff;
-  border-right:1px solid #fff;
+  border:0!important;border-right:1px solid #fff!important;border-radius:0!important;
+  box-shadow:none!important;
 }
 #auth-view .auth-side-panel:before{
-  content:"";position:absolute;z-index:2;top:0;left:0;right:0;height:8px;
+  content:"";position:absolute;z-index:2;top:0;left:0;right:-1px;width:calc(100% + 1px);
+  height:8px;display:block;border:0!important;border-radius:0!important;
+  box-shadow:none!important;transform:none!important;clip-path:none!important;
   background:linear-gradient(90deg,#5425a8 0 33.333%,#ffd34e 33.333% 66.666%,#68bd91 66.666% 100%);
 }
 #auth-view .auth-side-panel:after{content:none!important;display:none!important}
