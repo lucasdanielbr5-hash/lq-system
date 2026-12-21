@@ -6765,6 +6765,16 @@ body{top:0!important}
  #auth-view .auth-form-side-clean{grid-column:1;grid-row:2}
 }
 </style>
+
+<style id="legado-announcement-whitespace-fix">
+/* Preserva espaços consecutivos e quebras de linha digitados nos avisos. */
+#platform-announcement-host .platform-announcement-copy p {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+</style>
+
 </head>
 <body>
   <div id="app-root">
