@@ -6667,6 +6667,19 @@ document.addEventListener('click', (event) => {
   background:linear-gradient(90deg,#5425a8 0 33.333%,#ffd34e 33.333% 66.666%,#68bd91 66.666% 100%);
 }
 #auth-view .auth-side-panel:after{content:none!important;display:none!important}
+#auth-view .auth-language-picker{
+  position:absolute;z-index:5;top:28px;right:clamp(24px,3vw,48px);
+  display:flex;align-items:center;gap:6px;
+}
+#auth-view .auth-language-option{
+  display:grid;place-items:center;width:38px;height:32px;padding:4px;
+  border:1px solid #ffffff55;border-radius:4px;background:transparent;cursor:pointer;
+}
+#auth-view .auth-language-option img{display:block;width:24px;height:18px;object-fit:cover;border-radius:2px}
+#auth-view .auth-language-option:hover,#auth-view .auth-language-option:focus-visible{background:#ffffff20;border-color:#fff;outline:none}
+#auth-view .auth-google-translate-hidden{position:absolute;left:-9999px;top:-9999px}
+.goog-te-banner-frame,.goog-te-banner-frame.skiptranslate,iframe.goog-te-banner-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd{display:none!important;visibility:hidden!important;height:0!important}
+body{top:0!important}
 #auth-view .auth-side-brand{display:flex;align-items:center;min-height:120px;position:relative;z-index:1}
 #auth-view .auth-side-brand img{
   display:block;width:min(370px,100%);height:120px;object-fit:contain;
@@ -6717,7 +6730,7 @@ document.addEventListener('click', (event) => {
 @media(max-width:720px){
  #auth-view.auth-shell-clean{grid-template-columns:minmax(0,1fr)!important}
  #auth-view .auth-side-panel{min-height:auto;padding:23px 24px 20px;border-right:0}
- #auth-view .auth-side-brand{min-height:82px}
+ #auth-view .auth-language-picker{top:16px;right:18px;gap:4px}\n #auth-view .auth-language-option{width:34px;height:29px}\n #auth-view .auth-side-brand{min-height:82px}
  #auth-view .auth-side-brand img{width:min(280px,100%);height:82px}
  #auth-view .auth-side-main{width:100%;margin:20px 0 0;padding:0}
  #auth-view .auth-side-kicker{margin-bottom:7px;font-size:8px}
@@ -6760,6 +6773,12 @@ document.addEventListener('click', (event) => {
         <div class="auth-clean-footer"><span>LEGADO QUE ENSINA</span><span>Ambiente profissional seguro</span></div>
       </div>
       <aside class="auth-side-panel" aria-label="Legado que Ensina">
+        <div class="auth-language-picker" id="auth-language-picker" aria-label="Escolher idioma">
+          <button type="button" class="auth-language-option" data-lang="pt" aria-label="Português" title="Português"><img src="https://flagcdn.com/w40/br.png" alt="Português"></button>
+          <button type="button" class="auth-language-option" data-lang="en" aria-label="English" title="English"><img src="https://flagcdn.com/w40/us.png" alt="English"></button>
+          <button type="button" class="auth-language-option" data-lang="es" aria-label="Español" title="Español"><img src="https://flagcdn.com/w40/es.png" alt="Español"></button>
+        </div>
+        <div id="google_translate_element" class="auth-google-translate-hidden"></div>
         <div class="auth-side-brand">
           <img src="https://i.imgur.com/06Ajg7l.png" alt="Logomarca Legado que Ensina">
         </div>
@@ -6844,12 +6863,30 @@ document.addEventListener('click', (event) => {
         </header>
         <div id="platform-announcement-host" aria-live="polite"></div>
         <div id="page-content" class="page-content" tabindex="-1"></div>
-        <footer class="app-footer"><span>LEGADO QUE ENSINA · Gestão psicopedagógica · Versão 2.4.2</span><span>Seus dados profissionais, organizados com cuidado.</span></footer>
+        <footer class="app-footer"><span>LEGADO QUE ENSINA · Gestão psicopedagógica</span><span>Seus dados profissionais, organizados com cuidado.</span></footer>
       </main>
     </div>
     <div id="modal-root"></div>
     <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
   </div>
+<script>
+function googleTranslateElementInit(){
+  if(window.google&&google.translate){
+    new google.translate.TranslateElement({pageLanguage:'pt',includedLanguages:'en,es,pt',autoDisplay:false},'google_translate_element');
+  }
+}
+function chooseAuthLanguage(lang){
+  document.cookie='googtrans=/pt/'+lang+';path=/';
+  document.cookie='googtrans=/pt/'+lang+';path=/;domain='+location.hostname;
+  const combo=document.querySelector('.goog-te-combo');
+  if(combo){combo.value=lang;combo.dispatchEvent(new Event('change'));}
+  else{location.reload();}
+}
+document.querySelectorAll('.auth-language-option').forEach(button=>{
+  button.addEventListener('click',()=>chooseAuthLanguage(button.dataset.lang));
+});
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 
 <script type="importmap">{"imports":{"@supabase/supabase-js":"https://esm.sh/@supabase/supabase-js@2.57.0"}}</script>
