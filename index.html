@@ -6954,22 +6954,31 @@ document.querySelectorAll('.auth-language-option').forEach(button=>{
     const requestInit = init ? {...init} : {};
     const rawUrl = typeof input === "string" ? input : (input && input.url) || "";
     const method = (requestInit.method || (input && input.method) || "GET").toUpperCase();
-    if (method === "POST" && rawUrl.includes("/auth/v1/token") && token && typeof requestInit.body === "string") {
-      try {
-        const body = JSON.parse(requestInit.body);
-        body.captcha_token = token;
-        requestInit.body = JSON.stringify(body);
-        const response = await nativeFetch(input, requestInit);
-        token = "";
-        window.__lqTurnstileToken = "";
-        if (window.turnstile && rendered) window.turnstile.reset();
-        return response;
-      } catch (error) {
-        if (error instanceof SyntaxError) return nativeFetch(input, requestInit);
-        throw error;
+    const isAuthTokenRequest = method === "POST" && rawUrl.includes("/auth/v1/token");
+    if (!isAuthTokenRequest || !token) return nativeFetch(input, init);
+
+    try {
+      let rawBody = typeof requestInit.body === "string" ? requestInit.body : "";
+      if (!rawBody && typeof Request !== "undefined" && input instanceof Request) {
+        rawBody = await input.clone().text();
       }
+      if (!rawBody) return nativeFetch(input, init);
+
+      const body = JSON.parse(rawBody);
+      body.captcha_token = token;
+      const nextInit = {...requestInit, body: JSON.stringify(body)};
+      const requestToSend = (typeof Request !== "undefined" && input instanceof Request)
+        ? new Request(input, nextInit)
+        : input;
+      return await nativeFetch(requestToSend, nextInit);
+    } catch (error) {
+      if (error instanceof SyntaxError) return nativeFetch(input, init);
+      throw error;
+    } finally {
+      token = "";
+      window.__lqTurnstileToken = "";
+      if (window.turnstile && rendered) window.turnstile.reset();
     }
-    return nativeFetch(input, init);
   };
 })();
 </script>
