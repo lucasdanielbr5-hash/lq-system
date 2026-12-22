@@ -6788,6 +6788,28 @@ body{top:0!important}
 </style>
 
 
+
+<style id="legado-oficial-faixa-e-roxo-escuro">
+/* Faixa institucional igual à do site oficial. */
+body::before{
+  content:"";position:fixed;top:0;left:0;right:0;height:8px;z-index:99999;
+  pointer-events:none;
+  background:linear-gradient(90deg,#5425a8 0 33.333%,#ffd34e 33.333% 66.666%,#68bd91 66.666% 100%);
+}
+/* Roxo mais profundo para a interface do sistema. */
+.sidebar{background:#35166f!important;border-bottom:3px solid #ffd34e!important;box-shadow:0 5px 18px rgb(53 22 111 / 18%)!important}
+.sidebar .nav-item.is-active,
+.sidebar .topnav-dropdown:has(.nav-item.is-active)>summary{background:rgb(255 255 255 / 15%)!important;color:#fff!important}
+.sidebar .topnav-menu .nav-item:hover,
+.sidebar .topnav-menu .nav-item.is-active{background:#f0e9fb!important;color:#35166f!important}
+.sidebar-person .avatar{background:#ffd34e!important;color:#35166f!important}
+#auth-view .auth-side-panel{background:#35166f!important}
+#auth-view .auth-side-panel:before{content:none!important;display:none!important}
+.button-primary,.btn-primary,.primary-button{background:#35166f!important;border-color:#35166f!important}
+.button-primary:hover:not(:disabled),.btn-primary:hover:not(:disabled),.primary-button:hover:not(:disabled){background:#5425a8!important;border-color:#5425a8!important}
+.finance-header,.finance-topbar,.finance-page-header{background:#35166f!important;border-color:#ffd34e!important}
+</style>
+
 </head>
 <body>
   <div id="app-root">
