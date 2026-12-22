@@ -6790,14 +6790,13 @@ body{top:0!important}
 
 
 <style id="legado-oficial-faixa-e-roxo-escuro">
-/* Faixa institucional igual à do site oficial, somente após entrar no sistema. */
-#workspace:not(.is-hidden)::before{
-  content:"";position:fixed;top:0;left:0;right:0;height:8px;z-index:99999;
+/* Faixa institucional abaixo da barra lateral, somente dentro do sistema. */
+.sidebar{background:#35166f!important;border-bottom:0!important;box-shadow:0 5px 18px rgb(53 22 111 / 18%)!important}
+.sidebar::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:8px;
   pointer-events:none;
   background:linear-gradient(90deg,#5425a8 0 33.333%,#ffd34e 33.333% 66.666%,#68bd91 66.666% 100%);
 }
-/* Roxo mais profundo somente na navegação do sistema. */
-.sidebar{background:#35166f!important;border-bottom:3px solid #ffd34e!important;box-shadow:0 5px 18px rgb(53 22 111 / 18%)!important}
 .sidebar .nav-item.is-active,
 .sidebar .topnav-dropdown:has(.nav-item.is-active)>summary{background:rgb(255 255 255 / 15%)!important;color:#fff!important}
 .sidebar .topnav-menu .nav-item:hover,
