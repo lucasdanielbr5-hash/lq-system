@@ -4,7 +4,7 @@ const SUPABASE_URL = "https://teujmiojdyytzpavritf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lfMn6nqaoC02uFF2XkRTCQ_cS11MkGW";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
-    storageKey: "sb-teujmiojdyytzpavritf-auth-token",
+    storageKey: "prisma-auth-session-v2",
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true
@@ -29,42 +29,6 @@ function normalizePhone(value) {
   if (digits.length === 10 || digits.length === 11) return "+55" + digits;
   return null;
 }
-
-// Reabre o ambiente profissional após confirmar a sessão persistida.
-(async () => {
-  if (sessionStorage.getItem("lq-phone-login-verified") !== "1") return;
-  try {
-    const { data: sessionData, error: sessionCheckError } = await supabase.auth.getSession();
-    if (sessionCheckError || !sessionData?.session?.access_token) {
-      sessionStorage.removeItem("lq-phone-login-verified");
-      return;
-    }
-    const { data: userData, error: userCheckError } = await supabase.auth.getUser();
-    if (userCheckError || !userData?.user?.id) {
-      sessionStorage.removeItem("lq-phone-login-verified");
-      return;
-    }
-    let attempts = 0;
-    const revealWorkspace = () => {
-      const authView = document.getElementById("auth-view");
-      const workspace = document.getElementById("workspace");
-      if (!authView || !workspace) {
-        attempts += 1;
-        if (attempts < 40) window.setTimeout(revealWorkspace, 250);
-        return;
-      }
-      workspace.hidden = false;
-      workspace.classList.remove("is-hidden");
-      workspace.style.removeProperty("display");
-      authView.classList.add("is-hidden");
-      authView.hidden = true;
-      sessionStorage.removeItem("lq-phone-login-verified");
-    };
-    revealWorkspace();
-  } catch (_) {
-    sessionStorage.removeItem("lq-phone-login-verified");
-  }
-})();
 
 if (form && identifier && password && submit) {
   form.addEventListener("submit", async (event) => {
@@ -124,7 +88,6 @@ if (form && identifier && password && submit) {
         throw verifyError || new Error("A sessão foi criada, mas não foi possível confirmar sua conta.");
       }
 
-      sessionStorage.setItem("lq-phone-login-verified", "1");
       window.location.reload();
     } catch (error) {
       if (status) status.textContent = error?.message || "Não foi possível entrar. Tente novamente.";
