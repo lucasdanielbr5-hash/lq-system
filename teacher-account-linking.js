@@ -288,47 +288,47 @@ function attachPanel(root) {
   loadLinks();
 }
 
-let masterObserver = null;
+let uiObserver = null;
+let refreshScheduled = false;
 
 async function refreshMasterState() {
   const nextMaster = await checkMaster();
   if (!nextMaster) {
     isMaster = false;
-    if (masterObserver) {
-      masterObserver.disconnect();
-      masterObserver = null;
-    }
     document.getElementById(PANEL_ID)?.remove();
     return;
   }
 
   isMaster = true;
-  if (!masterObserver) {
-    masterObserver = new MutationObserver(() => {
-      const root = document.getElementById("master-teachers-root");
-      if (root && !document.getElementById(PANEL_ID)) attachPanel(root);
-    });
-    masterObserver.observe(document.documentElement, { childList: true, subtree: true });
-  }
   const root = document.getElementById("master-teachers-root");
   if (root && !document.getElementById(PANEL_ID)) attachPanel(root);
+}
+
+function scheduleMasterRefresh() {
+  if (refreshScheduled) return;
+  refreshScheduled = true;
+  window.setTimeout(() => {
+    refreshScheduled = false;
+    refreshMasterState().catch((error) => console.error("[Vínculo de professores]", error));
+  }, 0);
 }
 
 async function boot() {
   supabase.auth.onAuthStateChange((event) => {
     if (event === "SIGNED_OUT") {
       isMaster = false;
-      if (masterObserver) {
-        masterObserver.disconnect();
-        masterObserver = null;
-      }
       document.getElementById(PANEL_ID)?.remove();
       return;
     }
-    window.setTimeout(() => {
-      refreshMasterState().catch((error) => console.error("[Vínculo de professores]", error));
-    }, 0);
+    scheduleMasterRefresh();
   });
+
+  uiObserver = new MutationObserver(() => {
+    const root = document.getElementById("master-teachers-root");
+    if (root && !document.getElementById(PANEL_ID)) scheduleMasterRefresh();
+  });
+  uiObserver.observe(document.documentElement, { childList: true, subtree: true });
+
   await refreshMasterState();
 }
 
