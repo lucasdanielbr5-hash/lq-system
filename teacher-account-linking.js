@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 
 const SUPABASE_URL = "https://teujmiojdyytzpavritf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lfMn6nqaoC02uFF2XkRTCQ_cS11MkGW";
-const STORAGE_KEY = "prisma-auth-session-v2";
+const STORAGE_KEY = "sb-teujmiojdyytzpavritf-auth-token";
 const MASTER_EMAIL = "contato@legadoqueensina.com.br";
 const PANEL_ID = "lq-professor-account-link-panel";
 
