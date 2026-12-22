@@ -8700,5 +8700,70 @@ try {
 }
 </style>
 
+
+<style id="lqe-finance-restore-system-shell">
+/* O Financeiro permanece dentro do shell principal: sidebar, topo e rodapé do sistema visíveis. */
+.workspace.finance-mode .sidebar,
+.workspace.finance-mode .topbar,
+.workspace.finance-mode .app-footer{display:flex!important}
+.workspace.finance-mode .sidebar-backdrop{display:none!important}
+.workspace.finance-mode .main-area{
+ margin-left:var(--sidebar-width)!important;width:auto!important;min-height:100vh!important
+}
+.workspace.finance-mode .page-content{
+ width:100%!important;max-width:1640px!important;min-height:0!important;
+ margin:0 auto!important;padding:clamp(22px,3vw,42px)!important
+}
+.workspace.finance-mode .nested-page{
+ max-width:none!important;margin:0!important;padding:0!important
+}
+.workspace.finance-mode .nested-page>.page-breadcrumb{margin-bottom:12px!important}
+.workspace.finance-mode .nested-page>.page-heading{margin-bottom:16px!important}
+.workspace.finance-mode .finance-experience{
+ min-height:0!important;width:100%!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;color:var(--text-primary,#3d3548)!important
+}
+.workspace.finance-mode .finance-experience-inner{
+ width:100%!important;max-width:none!important;min-height:0!important;
+ margin:0!important;gap:16px!important
+}
+.workspace.finance-mode .finance-app-header{
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+ justify-content:space-between!important;gap:12px!important;min-height:0!important;
+ margin:0 0 18px!important;padding:0 0 12px!important;
+ border:0!important;border-bottom:1px solid var(--border,#eeeaf2)!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important
+}
+.workspace.finance-mode .finance-header-brand{display:none!important}
+.workspace.finance-mode .finance-back-system{display:none!important}
+.workspace.finance-mode .finance-main-nav{
+ display:flex!important;justify-content:flex-start!important;flex:1 1 500px!important;
+ gap:5px!important;min-width:0!important;overflow-x:auto!important;
+ padding:0!important;border:0!important;background:transparent!important
+}
+.workspace.finance-mode .finance-header-actions{margin-left:auto!important}
+.workspace.finance-mode .finance-nav-item{
+ min-height:35px!important;padding:8px 12px!important;border:1px solid transparent!important;
+ border-radius:8px!important;background:transparent!important;color:#71677c!important;
+ font-size:11px!important;box-shadow:none!important
+}
+.workspace.finance-mode .finance-nav-item:hover{background:#f7f4fa!important;color:#634687!important}
+.workspace.finance-mode .finance-nav-item.is-active,
+.workspace.finance-mode .finance-nav-item.active{
+ border-color:#e8e0ef!important;background:#f1ebf7!important;color:#624486!important
+}
+.workspace.finance-mode .finance-welcome-row,
+.workspace.finance-mode .finance-greeting-row,
+.workspace.finance-mode .finance-page-heading{margin-top:0!important}
+@media(max-width:760px){
+ .workspace.finance-mode .main-area{margin-left:0!important;width:100%!important}
+ .workspace.finance-mode .page-content{padding:16px 12px!important}
+ .workspace.finance-mode .finance-app-header{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+ .workspace.finance-mode .finance-main-nav{width:100%!important;flex:1 1 auto!important}
+ .workspace.finance-mode .finance-header-actions{margin-left:0!important}
+}
+</style>
+
 </body>
 </html>
