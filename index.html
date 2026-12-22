@@ -7381,6 +7381,62 @@ try {
     root.append(box);
   }
 }
+
+/* __LQE_CLINIC_BIRTHDAYS_SOURCE_V2__ */
+(() => {
+  const path = 'main.js';
+  let source = SOURCES[path];
+  if (typeof source !== 'string') throw new Error('[Legado] Não foi possível localizar o módulo principal para os aniversariantes.');
+  source += `
+function lqeRenderClinicBirthdays() {
+  const root = document.getElementById('page-content');
+  if (!root || !document.querySelector('.nav-item.is-active[data-page="dashboard"]')) return;
+  const students = Array.isArray(state.students) ? state.students : [];
+  const month = new Date().getMonth() + 1;
+  const birthdays = students.map(student => {
+    const raw = student.birth_date || student.date_of_birth || '';
+    const match = String(raw).match(/^\\d{4}-(\\d{2})-(\\d{2})/);
+    return match ? {student, month:Number(match[1]), day:Number(match[2])} : null;
+  }).filter(item => item && item.month === month && item.student.active !== false && item.student.status !== 'inactive')
+    .sort((a,b) => a.day - b.day);
+  let section = root.querySelector('.lqe-clinic-birthdays');
+  if (!section) {
+    section = document.createElement('section');
+    section.className = 'lqe-clinic-birthdays';
+    const greeting = root.querySelector('.dashboard-welcome') || root.querySelector('.welcome-strip');
+    const news = root.querySelector('.clinic-news-section');
+    if (greeting) greeting.insertAdjacentElement('afterend', section);
+    else if (news) news.insertAdjacentElement('beforebegin', section);
+    else { const dashboard = root.querySelector('.dashboard-layout'); if (dashboard) dashboard.insertAdjacentElement('beforebegin', section); else root.prepend(section); }
+  }
+  const monthName = new Intl.DateTimeFormat('pt-BR',{month:'long'}).format(new Date());
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  section.innerHTML = '<div class="lqe-birthday-heading"><div><span>CALENDÁRIO DA TURMA</span><h2>Aniversariantes do mês</h2><p>Alunos que fazem aniversário em ' + esc(monthName) + '.</p></div><b>' + birthdays.length + '</b></div>' +
+    (birthdays.length ? '<div class="lqe-birthday-grid">' + birthdays.map(({student,day}) => {
+      const name = typeof studentName === 'function' ? studentName(student) : (student.name || student.full_name || student.student_name || 'Aluno');
+      const photo = String(student.photo_url || '').trim();
+      const safePhoto = /^(https?:\\/\\/|data:image\\/)/i.test(photo) ? photo : '';
+      const initials = String(name).trim().split(/\\s+/).slice(0,2).map(part=>part[0]||'').join('').toUpperCase();
+      return '<article class="lqe-birthday-student">' + (safePhoto ? '<img src="' + esc(safePhoto) + '" alt="' + esc(name) + '" loading="lazy">' : '<span class="lqe-birthday-initials">' + esc(initials || 'A') + '</span>') + '<div><strong>' + esc(name) + '</strong><small>Dia ' + String(day).padStart(2,'0') + '</small></div><span class="lqe-birthday-cake">🎂</span></article>';
+    }).join('') + '</div>' : '<p class="lqe-birthday-empty">Nenhum aniversariante cadastrado neste mês.</p>');
+}
+(() => {
+  if (!document.getElementById('lqe-birthday-styles')) {
+    const style = document.createElement('style');
+    style.id = 'lqe-birthday-styles';
+    style.textContent = '.lqe-clinic-birthdays{margin:0 0 22px;padding:18px 20px;border:1px solid #e7e4ef;border-radius:15px;background:#fff;box-shadow:0 4px 16px rgba(45,35,70,.045)}.lqe-birthday-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.lqe-birthday-heading>div>span{color:#8b79a8;font-size:9px;font-weight:800;letter-spacing:.13em}.lqe-birthday-heading h2{margin:4px 0;color:#3e3157;font-size:17px;font-weight:750}.lqe-birthday-heading p{margin:0;color:#858091;font-size:11px}.lqe-birthday-heading>b{display:grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:10px;background:#f1ecf8;color:#6c5290;font-size:13px}.lqe-birthday-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.lqe-birthday-student{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border:1px solid #eeeaf3;border-radius:11px;background:#fcfbfd}.lqe-birthday-student img,.lqe-birthday-initials{width:44px;height:44px;flex:0 0 44px;border-radius:50%;object-fit:cover}.lqe-birthday-initials{display:grid;place-items:center;background:#eee8f5;color:#6d568c;font-size:13px;font-weight:800}.lqe-birthday-student>div{display:grid;gap:4px;min-width:0}.lqe-birthday-student strong{overflow:hidden;color:#433852;font-size:11px;text-overflow:ellipsis;white-space:nowrap}.lqe-birthday-student small{color:#8a8195;font-size:10px}.lqe-birthday-cake{margin-left:auto;font-size:17px}.lqe-birthday-empty{margin:0;padding:15px;border-radius:9px;background:#faf9fc;color:#777083;font-size:11px}@media(max-width:760px){.lqe-clinic-birthdays{padding:15px}.lqe-birthday-grid{grid-template-columns:1fr 1fr}}@media(max-width:440px){.lqe-birthday-grid{grid-template-columns:1fr}}';
+    document.head.appendChild(style);
+  }
+  const root = document.getElementById('page-content');
+  if (!root) return;
+  const update = () => { try { lqeRenderClinicBirthdays(); } catch(error) { console.warn('[Legado] Aniversariantes:',error); } };
+  new MutationObserver(update).observe(root,{childList:true,subtree:true});
+  document.addEventListener('click',event=>{if(event.target.closest('.nav-item[data-page="dashboard"]'))window.setTimeout(update,160);});
+  window.setTimeout(update,500);
+})();
+`;
+  SOURCES[path] = source;
+})();
 </script>
 <style id="lqe-v235-finance-cleanup">
 /* Financeiro: menos blocos, menos repetição e leitura direta dos lançamentos. */
@@ -9100,65 +9156,6 @@ try {
   #sidebar .topnav-menu .nav-item{font-size:14px!important}
 }
 </style>
-<script id="lqe-clinic-birthdays-source-patch">
-/* __LQE_CLINIC_BIRTHDAYS_PATCH__ */
-(() => {
-  const path = 'main.js';
-  let source = SOURCES[path];
-  if (typeof source !== 'string') return;
-  source += `
-function lqeRenderClinicBirthdays() {
-  const root = document.getElementById('page-content');
-  if (!root || !document.querySelector('.nav-item.is-active[data-page="dashboard"]')) return;
-  const students = Array.isArray(state.students) ? state.students : [];
-  const month = new Date().getMonth() + 1;
-  const parseBirthday = (student) => {
-    const raw = student.birth_date || student.date_of_birth || '';
-    const match = String(raw).match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
-    return match ? { month: Number(match[2]), day: Number(match[3]) } : null;
-  };
-  const birthdays = students
-    .filter(student => student.active !== false && student.status !== 'inactive')
-    .map(student => ({ student, birthday: parseBirthday(student) }))
-    .filter(item => item.birthday && item.birthday.month === month)
-    .sort((a,b) => a.birthday.day - b.birthday.day);
-  let section = root.querySelector('.lqe-clinic-birthdays');
-  if (!section) {
-    section = document.createElement('section');
-    section.className = 'lqe-clinic-birthdays';
-    const greeting = root.querySelector('.dashboard-welcome') || root.querySelector('.welcome-strip');
-    const news = root.querySelector('.clinic-news-section');
-    if (greeting) greeting.insertAdjacentElement('afterend', section);
-    else if (news) news.insertAdjacentElement('beforebegin', section);
-    else root.insertBefore(section, root.firstChild);
-  }
-  const monthName = new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(new Date());
-  const safe = value => typeof escapeHTML === 'function' ? escapeHTML(String(value ?? '')) : String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  section.innerHTML = '<div class="lqe-birthday-heading"><div><span class="lqe-birthday-kicker">CALENDÁRIO DA TURMA</span><h2>Aniversariantes do mês</h2><p>Quem celebra mais um ano em ' + safe(monthName) + '.</p></div><span class="lqe-birthday-count">' + birthdays.length + '</span></div>' +
-    (birthdays.length ? '<div class="lqe-birthday-grid">' + birthdays.map(({student,birthday}) => {
-      const name = typeof studentName === 'function' ? studentName(student) : (student.name || student.full_name || student.student_name || 'Aluno');
-      const rawPhoto = String(student.photo_url || '').trim();
-      const photo = /^(https?:\\/\\/|data:image\\/)/i.test(rawPhoto) ? rawPhoto : '';
-      const initials = String(name).trim().split(/\\s+/).slice(0,2).map(part => part.charAt(0)).join('').toUpperCase();
-      return '<article class="lqe-birthday-student">' +
-        (photo ? '<img class="lqe-birthday-photo" src="' + safe(photo) + '" alt="Foto de ' + safe(name) + '" loading="lazy">' : '<div class="lqe-birthday-photo lqe-birthday-initials" aria-label="Foto não cadastrada">' + safe(initials || 'A') + '</div>') +
-        '<div class="lqe-birthday-student-info"><strong>' + safe(name) + '</strong><span>Aniversário: dia ' + String(birthday.day).padStart(2,'0') + '</span></div>' +
-        '<span class="lqe-birthday-cake" aria-hidden="true">🎂</span></article>';
-    }).join('') + '</div>' : '<div class="lqe-birthday-empty"><span aria-hidden="true">🎈</span><div><strong>Nenhum aniversariante cadastrado neste mês</strong><p>Quando houver uma data de nascimento cadastrada, o aluno aparecerá aqui.</p></div></div>');
-}
-(() => {
-  const root = document.getElementById('page-content');
-  if (!root) return;
-  const render = () => { try { lqeRenderClinicBirthdays(); } catch (error) { console.warn('[Legado] Não foi possível atualizar aniversariantes:', error); } };
-  new MutationObserver(render).observe(root, { childList: true, subtree: true });
-  document.addEventListener('click', event => {
-    if (event.target.closest('.nav-item[data-page="dashboard"]')) window.setTimeout(render, 120);
-  });
-  window.setTimeout(render, 300);
-})();
-`;
-  SOURCES[path] = source;
-})();
-</script>
+
 </body>
 </html>
