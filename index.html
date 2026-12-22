@@ -7389,9 +7389,9 @@ try {
   if (typeof source !== 'string') throw new Error('[Legado] Não foi possível localizar o módulo principal para os aniversariantes.');
   source += `
 function lqeRenderClinicBirthdays() {
-  const root = document.getElementById('page-content');
+  const root = document.querySelector('#page-content');
   if (!root || !document.querySelector('.nav-item.is-active[data-page="dashboard"]')) return;
-  const students = Array.isArray(state.students) ? state.students : [];
+  const students = (typeof state !== 'undefined' && Array.isArray(state.students)) ? state.students : (Array.isArray(window.students) ? window.students : []);
   const month = new Date().getMonth() + 1;
   const birthdays = students.map(student => {
     const raw = student.birth_date || student.date_of_birth || '';
@@ -7427,10 +7427,10 @@ function lqeRenderClinicBirthdays() {
     style.textContent = '.lqe-clinic-birthdays{margin:0 0 22px;padding:18px 20px;border:1px solid #e7e4ef;border-radius:15px;background:#fff;box-shadow:0 4px 16px rgba(45,35,70,.045)}.lqe-birthday-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.lqe-birthday-heading>div>span{color:#8b79a8;font-size:9px;font-weight:800;letter-spacing:.13em}.lqe-birthday-heading h2{margin:4px 0;color:#3e3157;font-size:17px;font-weight:750}.lqe-birthday-heading p{margin:0;color:#858091;font-size:11px}.lqe-birthday-heading>b{display:grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:10px;background:#f1ecf8;color:#6c5290;font-size:13px}.lqe-birthday-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.lqe-birthday-student{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border:1px solid #eeeaf3;border-radius:11px;background:#fcfbfd}.lqe-birthday-student img,.lqe-birthday-initials{width:44px;height:44px;flex:0 0 44px;border-radius:50%;object-fit:cover}.lqe-birthday-initials{display:grid;place-items:center;background:#eee8f5;color:#6d568c;font-size:13px;font-weight:800}.lqe-birthday-student>div{display:grid;gap:4px;min-width:0}.lqe-birthday-student strong{overflow:hidden;color:#433852;font-size:11px;text-overflow:ellipsis;white-space:nowrap}.lqe-birthday-student small{color:#8a8195;font-size:10px}.lqe-birthday-cake{margin-left:auto;font-size:17px}.lqe-birthday-empty{margin:0;padding:15px;border-radius:9px;background:#faf9fc;color:#777083;font-size:11px}@media(max-width:760px){.lqe-clinic-birthdays{padding:15px}.lqe-birthday-grid{grid-template-columns:1fr 1fr}}@media(max-width:440px){.lqe-birthday-grid{grid-template-columns:1fr}}';
     document.head.appendChild(style);
   }
-  const root = document.getElementById('page-content');
+  const root = document.querySelector('#page-content');
   if (!root) return;
   const update = () => { try { lqeRenderClinicBirthdays(); } catch(error) { console.warn('[Legado] Aniversariantes:',error); } };
-  new MutationObserver(update).observe(root,{childList:true,subtree:true});
+  new MutationObserver(update).observe(root,{childList:true,subtree:true});\n  window.setInterval(update, 1500);
   document.addEventListener('click',event=>{if(event.target.closest('.nav-item[data-page="dashboard"]'))window.setTimeout(update,160);});
   window.setTimeout(update,500);
 })();
