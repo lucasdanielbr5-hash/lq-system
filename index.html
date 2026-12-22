@@ -8951,5 +8951,71 @@ try {
 @media(max-width:640px){.profile-export-summary{padding:14px}.profile-export-content{padding:0 14px 14px}}
 </style>
 
+
+<!-- __LQE_CLINIC_NEWS_V1 -->
+<style>
+.clinic-news-section{margin:26px 0 8px}
+.clinic-news-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.clinic-news-heading h2{margin:0;color:#203c32;font-size:18px;font-weight:700;letter-spacing:-.35px}
+.clinic-news-heading p{margin:4px 0 0;color:#78877f;font-size:12px}
+.clinic-news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.clinic-news-card{min-width:0;padding:0;border:1px solid #e4ebe6;border-radius:16px;background:#fff;overflow:hidden;text-align:left;cursor:pointer;box-shadow:0 3px 12px rgba(28,61,47,.045);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.clinic-news-card:hover{transform:translateY(-3px);border-color:#c9d9ce;box-shadow:0 10px 24px rgba(28,61,47,.10)}
+.clinic-news-image{position:relative;display:flex;align-items:flex-end;min-height:156px;padding:16px;background-size:cover;background-position:center}
+.clinic-news-image:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,32,25,.03) 15%,rgba(9,30,22,.78) 100%)}
+.clinic-news-image strong{position:relative;z-index:1;max-width:290px;color:#fff;font-size:17px;line-height:1.2;font-weight:700;letter-spacing:-.25px;text-shadow:0 1px 8px rgba(0,0,0,.18)}
+.clinic-news-copy{padding:12px 14px 14px}
+.clinic-news-copy p{margin:0;color:#68786f;font-size:12px;line-height:1.55;min-height:38px}
+.clinic-news-open{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:#356d51;font-size:11px;font-weight:700}
+.clinic-news-detail{max-width:920px;margin:0 auto;padding:4px 0 26px}
+.clinic-news-back{display:inline-flex;align-items:center;gap:7px;margin:4px 0 18px;padding:8px 12px;border:1px solid #e1e9e3;border-radius:9px;background:#fff;color:#456153;font-size:12px;font-weight:600;cursor:pointer}
+.clinic-news-detail-hero{position:relative;display:flex;align-items:flex-end;min-height:260px;padding:28px;border-radius:18px;overflow:hidden;background-size:cover;background-position:center}
+.clinic-news-detail-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,29,22,.82),rgba(10,29,22,.12))}
+.clinic-news-detail-hero>div{position:relative;z-index:1;max-width:650px}
+.clinic-news-detail-hero span{display:inline-block;margin-bottom:9px;color:#e1f0e5;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+.clinic-news-detail-hero h1{margin:0;color:#fff;font-size:clamp(25px,4vw,38px);line-height:1.12;letter-spacing:-.8px}
+.clinic-news-detail-body{max-width:720px;padding:24px 4px;color:#52645a;font-size:14px;line-height:1.85}
+.clinic-news-detail-body h2{margin:0 0 10px;color:#263f33;font-size:20px}
+.clinic-news-detail-body p{margin:0 0 14px}
+@media(max-width:760px){.clinic-news-grid{grid-template-columns:1fr;gap:11px}.clinic-news-card{display:grid;grid-template-columns:42% 1fr}.clinic-news-image{min-height:150px;padding:12px}.clinic-news-image strong{font-size:14px}.clinic-news-copy{display:flex;flex-direction:column;justify-content:center;padding:12px}.clinic-news-copy p{min-height:0}.clinic-news-detail-hero{min-height:220px;padding:20px}}
+</style>
+<script>
+(function(){
+  const items=[
+    {title:'Quer construir um site?',subtitle:'Fazemos um site profissional para apresentar seu trabalho e divulgar seus atendimentos.',category:'SERVIÇOS',image:'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=85',heading:'Sua presença profissional também merece um espaço na internet.',paragraphs:['Um site próprio ajuda a apresentar seus serviços, explicar como funciona seu atendimento e facilitar o contato com famílias e responsáveis.','A proposta é criar uma página profissional, organizada e adaptada para celular, com as informações mais importantes sobre seu trabalho.']},
+    {title:'Novidades no sistema',subtitle:'Acompanhe melhorias e recursos pensados para facilitar sua rotina psicopedagógica.',category:'PLATAFORMA',image:'https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1200&q=85',heading:'Uma rotina mais organizada, com tudo em seu devido lugar.',paragraphs:['O sistema Legado que Ensina está em constante evolução para apoiar a organização dos alunos, atendimentos, registros e gestão profissional.','Novas melhorias serão apresentadas por aqui. Consulte esta área para acompanhar as novidades da plataforma.']},
+    {title:'Leve seu trabalho mais longe',subtitle:'Conheça ideias e soluções para fortalecer sua atuação profissional.',category:'DESENVOLVIMENTO',image:'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85',heading:'Valorize seu trabalho e amplie suas possibilidades.',paragraphs:['Organização, comunicação e presença profissional ajudam a transmitir confiança e aproximar seu trabalho de novas famílias.','Explore recursos e soluções que contribuam para apresentar melhor seus serviços e construir uma atuação cada vez mais sólida.']}
+  ];
+  let dashboardSnapshot=null;
+  const host=()=>document.getElementById('page-content');
+  function renderCards(){
+    const root=host();
+    if(!root||!document.querySelector('.nav-item.is-active[data-page="dashboard"]'))return;
+    if(!root.querySelector('.dashboard-layout')||root.querySelector('.clinic-news-section'))return;
+    const section=document.createElement('section');
+    section.className='clinic-news-section';
+    section.innerHTML='<div class="clinic-news-heading"><div><h2>Novidades e oportunidades</h2><p>Conteúdos e soluções para apoiar sua atuação profissional.</p></div></div><div class="clinic-news-grid">'+items.map((item,i)=>'<button type="button" class="clinic-news-card" data-clinic-news="'+i+'"><div class="clinic-news-image" style="background-image:url(&quot;'+item.image+'&quot;)"><strong>'+item.title+'</strong></div><div class="clinic-news-copy"><p>'+item.subtitle+'</p><span class="clinic-news-open">Abrir <span aria-hidden="true">→</span></span></div></button>').join('')+'</div>';
+    root.appendChild(section);
+  }
+  function openDetail(index){
+    const root=host(),item=items[index];if(!root||!item)return;
+    dashboardSnapshot=root.innerHTML;
+    root.innerHTML='<article class="clinic-news-detail"><button type="button" class="clinic-news-back" data-clinic-news-back><span aria-hidden="true">←</span> Voltar à visão clínica</button><header class="clinic-news-detail-hero" style="background-image:url(&quot;'+item.image+'&quot;)"><div><span>'+item.category+'</span><h1>'+item.title+'</h1></div></header><div class="clinic-news-detail-body"><h2>'+item.heading+'</h2>'+item.paragraphs.map(p=>'<p>'+p+'</p>').join('')+'</div></article>';
+    root.focus();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  document.addEventListener('click',function(event){
+    const card=event.target.closest('[data-clinic-news]');
+    if(card){openDetail(Number(card.getAttribute('data-clinic-news')));return;}
+    if(event.target.closest('[data-clinic-news-back]')){
+      const root=host();if(root&&dashboardSnapshot!==null){root.innerHTML=dashboardSnapshot;dashboardSnapshot=null;window.scrollTo({top:0,behavior:'smooth'});}
+    }
+  });
+  const root=host();
+  if(root){new MutationObserver(()=>{if(dashboardSnapshot===null)renderCards();}).observe(root,{childList:true,subtree:true});renderCards();}
+  document.addEventListener('click',function(event){if(event.target.closest('.nav-item[data-page="dashboard"]')){dashboardSnapshot=null;setTimeout(renderCards,80);}});
+})();
+</script>
+
 </body>
 </html>
