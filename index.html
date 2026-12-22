@@ -8629,3 +8629,138 @@ try {
 
 </body>
 </html>
+
+
+<style id="lqe-finance-card-home">
+/* Financeiro começa por um menu central; cada opção abre a área já existente. */
+.workspace.finance-mode .finance-experience.finance-home-active .finance-main-nav{display:none!important}
+.workspace.finance-mode .finance-experience.finance-home-active .finance-welcome-row,
+.workspace.finance-mode .finance-experience.finance-home-active .finance-greeting-row,
+.workspace.finance-mode .finance-experience.finance-home-active .finance-page-heading,
+.workspace.finance-mode .finance-experience.finance-home-active .finance-kpi-grid,
+.workspace.finance-mode .finance-experience.finance-home-active .finance-overview-grid,
+.workspace.finance-mode .finance-experience.finance-home-active .finance-dashboard-lower,
+.workspace.finance-mode .finance-experience.finance-home-active .finance-bottom-actions,
+.workspace.finance-mode .finance-experience.finance-home-active .finance-summary-strip,
+.workspace.finance-mode .finance-experience.finance-home-active .finance-pending-notice,
+.workspace.finance-mode .finance-experience.finance-home-active .finance-sessions-panel{display:none!important}
+.finance-home-hub{width:100%;max-width:1040px;margin:clamp(24px,6vh,64px) auto 30px;padding:0 10px}
+.finance-home-intro{text-align:center;margin:0 auto 28px;max-width:620px}
+.finance-home-kicker{display:inline-flex;align-items:center;gap:7px;margin-bottom:10px;padding:6px 11px;border:1px solid #e9def3;border-radius:999px;background:#f4eef9;color:#7652a5;font-size:10px;font-weight:800;letter-spacing:.06em}
+.finance-home-intro h1{margin:0;color:#392e49;font-size:clamp(25px,3vw,34px);font-weight:800;letter-spacing:-.045em}
+.finance-home-intro p{margin:9px 0 0;color:#8d8298;font-size:13px;line-height:1.6}
+.finance-home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.finance-home-card{position:relative;display:flex;min-height:164px;flex-direction:column;align-items:flex-start;gap:13px;padding:21px;border:1px solid #eee7f4;border-radius:20px;background:#fff;color:#40344f;text-align:left;box-shadow:0 5px 18px rgba(75,49,105,.045);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.finance-home-card:hover{transform:translateY(-4px);border-color:#d9c9e8;box-shadow:0 12px 26px rgba(75,49,105,.10)}
+.finance-home-card:focus-visible{outline:3px solid rgba(118,82,165,.25);outline-offset:3px}
+.finance-home-card-icon{display:grid;width:45px;height:45px;place-items:center;border-radius:14px;background:#f1eafa;color:#7652a5}
+.finance-home-card:nth-child(3n+2) .finance-home-card-icon{background:#e8f6ef;color:#398b68}
+.finance-home-card:nth-child(3n+3) .finance-home-card-icon{background:#fff4df;color:#b1842d}
+.finance-home-card:nth-child(4n) .finance-home-card-icon{background:#eaf2fb;color:#4b7eae}
+.finance-home-card-icon svg{width:22px;height:22px}
+.finance-home-card-copy{display:grid;gap:5px;padding-right:12px}
+.finance-home-card-copy strong{color:#40344f;font-size:15px;font-weight:780}
+.finance-home-card-copy small{color:#91879c;font-size:11px;line-height:1.5}
+.finance-home-card-arrow{position:absolute;right:18px;bottom:19px;color:#aa9db8;font-size:20px;transition:transform .18s}
+.finance-home-card:hover .finance-home-card-arrow{transform:translateX(4px);color:#7652a5}
+.finance-home-return{display:none;align-items:center;gap:7px;min-height:34px;padding:7px 11px;border:1px solid #eee8f3;border-radius:10px;background:#fff;color:#6d5d7d;font-size:10px;font-weight:700;cursor:pointer}
+.workspace.finance-mode .finance-experience:not(.finance-home-active) .finance-home-return{display:inline-flex}
+@media(max-width:850px){.finance-home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.finance-home-hub{margin:26px auto}.finance-home-card{min-height:145px;padding:17px}}
+@media(max-width:560px){.finance-home-grid{grid-template-columns:minmax(0,1fr);gap:10px}.finance-home-hub{margin:20px auto;padding:0 3px}.finance-home-intro{margin-bottom:19px}.finance-home-card{min-height:104px;flex-direction:row;align-items:center;padding:15px}.finance-home-card-icon{flex:0 0 43px}.finance-home-card-copy{padding-right:22px}.finance-home-card-arrow{right:15px;bottom:auto;top:50%;transform:translateY(-50%)}.finance-home-card:hover .finance-home-card-arrow{transform:translate(3px,-50%)}}
+</style>
+<script id="lqe-finance-card-home-script">
+(() => {
+  const descriptions = [
+    [/vis[aã]o geral|in[ií]cio|resumo|dashboard/i, "Acompanhe os principais números e o movimento do mês."],
+    [/lan[cç]amento|movimenta|transa[cç][oõ]es/i, "Consulte e organize entradas e saídas."],
+    [/receita|entrada|recebimento/i, "Veja os valores recebidos e o que ainda falta entrar."],
+    [/despesa|sa[ií]da|gasto/i, "Acompanhe os custos e mantenha tudo organizado."],
+    [/atendimento|sess[oõ]es/i, "Consulte os atendimentos e seus valores."],
+    [/relat[oó]rio|financeiro anual|exporta/i, "Acesse os demonstrativos e acompanhe os resultados."]
+  ];
+  function description(label, index) {
+    const found = descriptions.find(([pattern]) => pattern.test(label));
+    return found ? found[1] : "Acesse esta área e encontre as informações organizadas.";
+  }
+  function mount() {
+    const experience = document.querySelector(".workspace.finance-mode .finance-experience");
+    if (!experience) return;
+    const inner = experience.querySelector(".finance-experience-inner");
+    const nav = experience.querySelector(".finance-main-nav");
+    const header = experience.querySelector(".finance-app-header");
+    if (!inner || !nav || !header) return;
+    let hub = inner.querySelector(".finance-home-hub");
+    if (!hub) {
+      hub = document.createElement("section");
+      hub.className = "finance-home-hub";
+      hub.setAttribute("aria-label", "Menu do Financeiro");
+      header.insertAdjacentElement("afterend", hub);
+    }
+    const items = [...nav.querySelectorAll(".finance-nav-item")].filter((item) => item.textContent.trim());
+    if (!items.length) return;
+    hub.replaceChildren();
+    const intro = document.createElement("div");
+    intro.className = "finance-home-intro";
+    intro.innerHTML = '<span class="finance-home-kicker">✦ SEU ESPAÇO FINANCEIRO</span><h1>Vamos organizar as finanças?</h1><p>Escolha uma área para começar. Cada assunto fica no seu lugar, de um jeito simples de encontrar.</p>';
+    const grid = document.createElement("div");
+    grid.className = "finance-home-grid";
+    items.forEach((item, index) => {
+      const label = item.textContent.trim().replace(/\s+/g, " ");
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "finance-home-card";
+      const icon = document.createElement("span");
+      icon.className = "finance-home-card-icon";
+      const svg = item.querySelector("svg");
+      if (svg) icon.appendChild(svg.cloneNode(true));
+      else icon.textContent = ["✦","↗","＋","−","▦","▤"][index % 6];
+      const copy = document.createElement("span");
+      copy.className = "finance-home-card-copy";
+      const title = document.createElement("strong");
+      title.textContent = label;
+      const detail = document.createElement("small");
+      detail.textContent = description(label, index);
+      copy.append(title, detail);
+      const arrow = document.createElement("span");
+      arrow.className = "finance-home-card-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "→";
+      card.append(icon, copy, arrow);
+      card.addEventListener("click", () => {
+        experience.classList.remove("finance-home-active");
+        item.click();
+      });
+      grid.appendChild(card);
+    });
+    hub.append(intro, grid);
+    if (!header.querySelector(".finance-home-return")) {
+      const back = document.createElement("button");
+      back.type = "button";
+      back.className = "finance-home-return";
+      back.textContent = "← Menu financeiro";
+      back.addEventListener("click", () => experience.classList.add("finance-home-active"));
+      const actions = header.querySelector(".finance-header-actions");
+      (actions || header).prepend(back);
+    }
+    if (!experience.dataset.financeHomeEvents) {
+      experience.dataset.financeHomeEvents = "1";
+      nav.addEventListener("click", (event) => {
+        if (event.target.closest(".finance-nav-item")) experience.classList.remove("finance-home-active");
+      }, true);
+    }
+    if (!experience.dataset.financeHomeInitialized) {
+      experience.dataset.financeHomeInitialized = "1";
+      experience.classList.add("finance-home-active");
+    }
+  }
+  let queued = false;
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; mount(); });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", schedule, {once:true});
+  else schedule();
+  new MutationObserver(schedule).observe(document.documentElement, {childList:true,subtree:true});
+})();
+</script>
