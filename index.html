@@ -8980,32 +8980,38 @@ try {
 @media(max-width:760px){.clinic-news-grid{grid-template-columns:1fr;gap:11px}.clinic-news-card{display:grid;grid-template-columns:42% 1fr}.clinic-news-image{min-height:150px;padding:12px}.clinic-news-image strong{font-size:14px}.clinic-news-copy{display:flex;flex-direction:column;justify-content:center;padding:12px}.clinic-news-copy p{min-height:0}.clinic-news-detail-hero{min-height:220px;padding:20px}}
 </style>
 <style id="lqe-consistent-system-buttons">
-/* Padronização dos botões de ação e dos ícones do sistema */
-#workspace .button,
-#workspace .button-primary,
-#workspace .button-secondary,
-#workspace .button-success,
-#workspace .button-quiet {
-  border: 1px solid #e1e4e2;
+/* Padronização global dos controles do sistema, preservando ações semânticas. */
+#workspace button.button,
+#workspace button.button-primary,
+#workspace button.button-secondary,
+#workspace button.button-success,
+#workspace button.button-quiet,
+#workspace button:not(.nav-item):not(.sidebar-logout):not(.icon-button):not(.icon-button-dark):not(.button-danger):not(.clinic-news-category):not(.attendance-step):not(.attendance-step-back):not(.attendance-step-next):not(.system-language-option):not(.auth-language-option):not(.modal-close):not(.calendar-nav):not(.calendar-day):not(.tab-button):not(.segmented-option):not(.toggle-switch):not(.switch):not([role="switch"]):not([data-semantic-color]):not([class*="danger"]):not([class*="delete"]):not([class*="remove"]):not([class*="cancel"]):not([class*="logout"]):not([class*="back"]):not([class*="close"]) {
   background: #f3f4f3;
   color: #46534b;
-  box-shadow: 0 1px 3px rgba(25,45,35,.06);
+  border: 1px solid #e1e4e2;
+  box-shadow: 0 1px 2px rgb(28 39 32 / 5%);
 }
-#workspace .button:hover:not(:disabled),
-#workspace .button-primary:hover:not(:disabled),
-#workspace .button-secondary:hover:not(:disabled),
-#workspace .button-success:hover:not(:disabled),
-#workspace .button-quiet:hover:not(:disabled) {
-  border-color: #d5dbd7;
+#workspace button.button:hover:not(:disabled),
+#workspace button.button-primary:hover:not(:disabled),
+#workspace button.button-secondary:hover:not(:disabled),
+#workspace button.button-success:hover:not(:disabled),
+#workspace button.button-quiet:hover:not(:disabled),
+#workspace button:not(.nav-item):not(.sidebar-logout):not(.icon-button):not(.icon-button-dark):not(.button-danger):not(.clinic-news-category):not(.attendance-step):not(.attendance-step-back):not(.attendance-step-next):not(.system-language-option):not(.auth-language-option):not(.modal-close):not(.calendar-nav):not(.calendar-day):not(.tab-button):not(.segmented-option):not(.toggle-switch):not(.switch):not([role="switch"]):not([data-semantic-color]):not([class*="danger"]):not([class*="delete"]):not([class*="remove"]):not([class*="cancel"]):not([class*="logout"]):not([class*="back"]):not([class*="close"]):hover:not(:disabled) {
   background: #e9ecea;
+  border-color: #d5dbd7;
   color: #35443b;
 }
-#workspace .button-danger {
-  border-color: #efd4ce;
-  background: #f8e9e6;
-  color: #a4574c;
-  box-shadow: 0 1px 3px rgba(120,50,40,.06);
+#workspace button.button-danger,
+#workspace button[class*="danger"],
+#workspace button[class*="delete"],
+#workspace button[class*="remove"],
+#workspace button[class*="cancel"] {
+  background: #fff1f0;
+  color: #b42318;
+  border-color: #f2d2cf;
 }
+#workspace button svg,
 #workspace .button svg,
 #workspace .icon-button svg,
 #workspace .icon-button-dark svg,
@@ -9013,7 +9019,12 @@ try {
 #workspace .text-button svg {
   width: 16px;
   height: 16px;
+  min-width: 16px;
+  min-height: 16px;
   flex: 0 0 16px;
+}
+#workspace button:not(.nav-item):not(.icon-button):not(.icon-button-dark) svg {
+  flex-shrink: 0;
 }
 </style>
 <script>
