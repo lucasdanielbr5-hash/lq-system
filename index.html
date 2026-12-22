@@ -7519,32 +7519,48 @@ function lqeRenderClinicBirthdays() {
   const priorityInfo = value => {
     const n = Number(value);
     if (!Number.isFinite(n)) return null;
-    if (n <= 1) return {label:'Baixa', value:'1', tone:'low'};
-    if (n === 2) return {label:'Média', value:'2', tone:'medium'};
-    return {label:'Alta', value:'3', tone:'high'};
+    if (n <= 2) return {label:'Baixa', value:String(Math.max(1, Math.min(5, n || 1))), tone:'low'};
+    if (n === 3) return {label:'Média', value:'3', tone:'medium'};
+    return {label:'Alta', value:String(Math.min(5, n)), tone:'high'};
   };
 
   function stylePriorityRows(host) {
     host.querySelectorAll('table').forEach(table => {
-      const headerRows = [...table.querySelectorAll('thead tr')];
-      headerRows.forEach(headerRow => {
-        const headers = [...headerRow.children];
-        const index = headers.findIndex(cell => /prioridade/i.test(cell.textContent || ''));
-        if (index < 0) return;
-        table.querySelectorAll('tbody tr').forEach(row => {
-          const cell = row.children[index];
-          if (!cell) return;
-          const raw = (cell.textContent || '').trim();
-          const info = priorityInfo(raw);
-          if (!info) return;
-          if (cell.dataset.lqePriorityLabel === info.label) return;
-          const badge = document.createElement('span');
-          badge.className = 'lqe-priority-label lqe-priority-' + info.tone;
-          badge.textContent = info.label;
-          cell.replaceChildren(badge);
-          cell.dataset.lqePriorityLabel = info.label;
-        });
+      const rows = [...table.querySelectorAll('tr')];
+      let index = -1;
+      for (const row of rows.slice(0, 4)) {
+        const cells = [...row.children];
+        const found = cells.findIndex(cell => /prioridade/i.test(cell.textContent || ''));
+        if (found >= 0) { index = found; break; }
+      }
+      if (index < 0) return;
+      rows.slice(1).forEach(row => {
+        const cell = row.children[index];
+        if (!cell) return;
+        const raw = (cell.textContent || '').trim();
+        const info = priorityInfo(raw);
+        if (!info) return;
+        if (cell.dataset.lqePriorityLabel === info.label) return;
+        const badge = document.createElement('span');
+        badge.className = 'lqe-priority-label lqe-priority-' + info.tone;
+        badge.textContent = info.label;
+        cell.replaceChildren(badge);
+        cell.dataset.lqePriorityLabel = info.label;
       });
+    });
+    host.querySelectorAll('[role="row"]').forEach(row => {
+      const cells = [...row.querySelectorAll('[role="cell"],[role="gridcell"]')];
+      const labels = [...row.querySelectorAll('[role="columnheader"]')];
+      if (!cells.length || !labels.length) return;
+      const index = labels.findIndex(cell => /prioridade/i.test(cell.textContent || ''));
+      if (index < 0 || !cells[index]) return;
+      const info = priorityInfo(cells[index].textContent);
+      if (!info || cells[index].dataset.lqePriorityLabel === info.label) return;
+      const badge = document.createElement('span');
+      badge.className = 'lqe-priority-label lqe-priority-' + info.tone;
+      badge.textContent = info.label;
+      cells[index].replaceChildren(badge);
+      cells[index].dataset.lqePriorityLabel = info.label;
     });
   }
 
@@ -7560,7 +7576,7 @@ function lqeRenderClinicBirthdays() {
       const select = document.createElement('select');
       select.className = (input.className || '') + ' lqe-priority-select';
       select.setAttribute('aria-label', 'Prioridade');
-      select.innerHTML = '<option value="1">Baixa</option><option value="2">Média</option><option value="3">Alta</option>';
+      select.innerHTML = '<option value="1">Baixa</option><option value="2">Baixa</option><option value="3">Média</option><option value="4">Alta</option><option value="5">Alta</option>';
       select.value = selectedValue;
 
       // Mantém o campo original oculto e sincronizado para preservar o salvamento existente.
@@ -7638,6 +7654,36 @@ function lqeRenderClinicBirthdays() {
   });
   window.setInterval(() => { observeRoot(); refresh(); }, 1000);
   window.setTimeout(refresh, 300);
+})();
+
+
+/* __LQE_STUDENT_FORM_PLACEHOLDERS_V1__ */
+(() => {
+  const root = () => document.getElementById('page-content');
+  const hints = [
+    [/queixa principal|motivo do acompanhamento/i, 'Ex.: Apresenta dificuldade na leitura e na escrita, com trocas de letras e insegurança para realizar atividades escolares.'],
+    [/hist[oó]rico escolar/i, 'Ex.: Iniciou a alfabetização aos 6 anos; atualmente está no 3º ano e apresenta dificuldade para acompanhar algumas atividades.'],
+    [/desenvolvimento/i, 'Ex.: Sentou, engatinhou e caminhou dentro do período esperado; descreva observações relevantes da família.'],
+    [/sa[uú]de|hist[oó]rico m[eé]dico/i, 'Ex.: Informações de saúde relatadas pela família, acompanhamentos e observações importantes.'],
+    [/expectativa.*fam[ií]lia|objetivo.*fam[ií]lia/i, 'Ex.: A família espera fortalecer a leitura, a escrita e a autonomia nas tarefas escolares.'],
+    [/observa[cç][aã]o|informa[cç][oõ]es complementares/i, 'Ex.: Registre informações importantes que ajudem a compreender o aluno e seu contexto.']
+  ];
+  const apply = () => {
+    const host = root();
+    if (!host) return;
+    host.querySelectorAll('textarea,input:not([type]),input[type="text"]').forEach(field => {
+      if (field.placeholder) return;
+      const wrap = field.closest('.field') || field.closest('label') || field.parentElement;
+      const label = (wrap?.innerText || wrap?.textContent || '').replace(/\\s+/g, ' ').trim();
+      const hint = hints.find(([pattern]) => pattern.test(label));
+      if (hint) field.placeholder = hint[1];
+    });
+  };
+  const host = root();
+  if (host) new MutationObserver(apply).observe(host,{childList:true,subtree:true});
+  document.addEventListener('click',event=>{if(event.target.closest('#sidebar .nav-item[data-page="students"],#sidebar .nav-item[data-page="alunos"]'))window.setTimeout(apply,250);});
+  window.setInterval(apply,1200);
+  window.setTimeout(apply,400);
 })();
 
 try {
