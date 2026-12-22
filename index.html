@@ -8995,7 +8995,7 @@ try {
     const section=document.createElement('section');
     section.className='clinic-news-section';
     section.innerHTML='<div class="clinic-news-heading"><div><h2>Novidades e oportunidades</h2><p>Conteúdos e soluções para apoiar sua atuação profissional.</p></div></div><div class="clinic-news-grid">'+items.map((item,i)=>'<button type="button" class="clinic-news-card" data-clinic-news="'+i+'"><div class="clinic-news-image" style="background-image:url(&quot;'+item.image+'&quot;)"><strong>'+item.title+'</strong></div><div class="clinic-news-copy"><p>'+item.subtitle+'</p><span class="clinic-news-open">Abrir <span aria-hidden="true">→</span></span></div></button>').join('')+'</div>';
-    root.appendChild(section);
+    root.insertBefore(section,root.firstChild);
   }
   function openDetail(index){
     const root=host(),item=items[index];if(!root||!item)return;
