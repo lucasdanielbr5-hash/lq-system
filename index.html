@@ -6825,6 +6825,11 @@ body{top:0!important}
     cursor: pointer;
   }
   #lq-access-gate button[hidden] { display: none !important; }
+  #lq-access-gate #lq-access-gate-recheck {
+    margin-right: 8px;
+    background: #e2efe7;
+    color: #245744;
+  }
 </style>
 
 </head>
@@ -6834,7 +6839,8 @@ body{top:0!important}
       <div class="lq-access-mark">LQ</div>
       <h2 id="lq-access-gate-title">Verificando seu acesso</h2>
       <p id="lq-access-gate-message">Estamos confirmando a situação da sua conta.</p>
-      <button id="lq-access-gate-action" type="button" hidden>Voltar ao login</button>
+      <button id="lq-access-gate-recheck" type="button" hidden>Verificar aprovação</button>
+      <button id="lq-access-gate-action" type="button" hidden>Sair</button>
     </div>
   </div>
 
@@ -7079,138 +7085,121 @@ document.querySelectorAll('.auth-language-option').forEach(button=>{
   };
 })();
 </script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=__lqTurnstileRender&render=explicit" async defer></script>
-<script type="module">
-import { createClient } from "@supabase/supabase-js";
-
+<script src="https://challenges.cloudflare.com/turns<script>
 (() => {
-  const url = "https://teujmiojdyytzpavritf.supabase.co";
-  const key = "sb_publishable_lfMn6nqaoC02uFF2XkRTCQ_cS11MkGW";
-  const client = createClient(url, key, {
-    auth: {
-      storageKey: "sb-teujmiojdyytzpavritf-auth-token",
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true
-    }
-  });
-
   const gate = document.getElementById("lq-access-gate");
   const title = document.getElementById("lq-access-gate-title");
   const message = document.getElementById("lq-access-gate-message");
-  const action = document.getElementById("lq-access-gate-action");
-  const noticeKey = "lq_access_pending_notice";
+  const recheck = document.getElementById("lq-access-gate-recheck");
+  const logout = document.getElementById("lq-access-gate-action");
+  let client = null;
   let currentSession = null;
-  let activeToken = "";
-  let pendingCheck = null;
-  let deniedSession = false;
+  let checkInFlight = null;
 
-  const show = (heading, detail, buttonVisible) => {
-    if (!gate) return;
+  const show = (heading, detail, canRecheck = false) => {
     title.textContent = heading;
     message.textContent = detail;
-    action.hidden = !buttonVisible;
+    recheck.hidden = !canRecheck;
+    logout.hidden = !canRecheck;
     gate.hidden = false;
   };
-  const hide = () => {
-    if (gate) gate.hidden = true;
-  };
-  const showPending = () => show(
-    "Cadastro aguardando aprovação",
-    "Seu cadastro foi recebido. O acesso ao sistema será liberado depois que o administrador confirmar o pagamento.",
-    true
-  );
+  const hide = () => { gate.hidden = true; };
 
   async function verifySession(session) {
     currentSession = session || null;
     if (!session?.user) {
-      if (!deniedSession) {
-        activeToken = "";
-        pendingCheck = null;
-        hide();
-      }
+      hide();
       return;
     }
 
     const email = String(session.user.email || "").trim().toLowerCase();
     if (email === "contato@legadoqueensina.com.br") {
-      deniedSession = false;
       hide();
       return;
     }
 
-    const token = session.access_token || session.user.id;
-    if (token === activeToken && pendingCheck) return pendingCheck;
-    activeToken = token;
-    deniedSession = false;
-    show("Verificando seu acesso", "Estamos confirmando se o pagamento da sua conta foi aprovado.", false);
+    if (checkInFlight) return checkInFlight;
+    show("Verificando seu acesso", "Estamos confirmando se o pagamento da sua conta foi aprovado.");
 
-    pendingCheck = (async () => {
+    checkInFlight = (async () => {
       try {
         const { data: allowed, error } = await client.rpc("professor_pode_acessar_sistema");
         if (error) throw error;
 
-        if (allowed !== true) {
-          deniedSession = true;
-          sessionStorage.setItem(noticeKey, "1");
-          showPending();
-          const status = document.getElementById("lq-turnstile-status");
-          if (status) status.textContent = "Cadastro recebido. Seu acesso será liberado após a confirmação do pagamento pelo administrador.";
-          await client.auth.signOut();
-          showPending();
+        if (allowed === true) {
+          hide();
           return;
         }
 
-        deniedSession = false;
-        hide();
+        show(
+          "Cadastro aguardando aprovação",
+          "Seu cadastro foi recebido. O acesso ao sistema será liberado depois que o administrador confirmar o pagamento.",
+          true
+        );
       } catch (error) {
         console.error("Falha ao validar o acesso pago:", error);
         show(
-          "Não foi possível confirmar seu acesso",
-          "Por segurança, o sistema permanece bloqueado até a validação. Saia e entre novamente para tentar.",
+          "Acesso ainda não confirmado",
+          "Não foi possível validar o pagamento agora. Por segurança, o sistema permanece bloqueado. Tente verificar novamente.",
           true
         );
       } finally {
-        pendingCheck = null;
+        checkInFlight = null;
       }
     })();
 
-    return pendingCheck;
+    return checkInFlight;
   }
 
-  action.addEventListener("click", async () => {
-    deniedSession = false;
-    try { await client.auth.signOut(); } catch (_) {}
-    activeToken = "";
-    currentSession = null;
-    hide();
-    window.location.replace("/");
+  recheck.addEventListener("click", () => {
+    if (currentSession) verifySession(currentSession);
   });
 
-  client.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_OUT") {
-      currentSession = null;
-      activeToken = "";
-      pendingCheck = null;
-      if (deniedSession) showPending();
-      else hide();
-      return;
-    }
-    if (session) {
-      show("Verificando seu acesso", "Estamos confirmando se o pagamento da sua conta foi aprovado.", false);
-      window.setTimeout(() => verifySession(session), 0);
-    }
+  logout.addEventListener("click", async () => {
+    if (client) await client.auth.signOut();
   });
 
-  client.auth.getSession().then(({ data, error }) => {
-    if (error) {
-      show("Não foi possível confirmar seu acesso", "Atualize a página e tente novamente. O acesso permanece bloqueado por segurança.", true);
-      return;
+  async function start() {
+    try {
+      const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2.57.0");
+      client = createClient(
+        "https://teujmiojdyytzpavritf.supabase.co",
+        "sb_publishable_lfMn6nqaoC02uFF2XkRTCQ_cS11MkGW",
+        {
+          auth: {
+            storageKey: "sb-teujmiojdyytzpavritf-auth-token",
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+          }
+        }
+      );
+
+      client.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT") {
+          currentSession = null;
+          hide();
+          return;
+        }
+        if (session) window.setTimeout(() => verifySession(session), 0);
+      });
+
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      await verifySession(data?.session || null);
+    } catch (error) {
+      console.error("Não foi possível iniciar a validação de acesso:", error);
+      show(
+        "Não foi possível validar seu acesso",
+        "Por segurança, o sistema permanece bloqueado. Atualize a página ou tente novamente.",
+        true
+      );
     }
-    verifySession(data?.session || null);
-  }).catch((error) => {
-    console.error("Falha ao recuperar a sessão:", error);
-    show("Não foi possível confirmar seu acesso", "Atualize a página e tente novamente. O acesso permanece bloqueado por segurança.", true);
+  }
+
+  start();
+})();
+</script>amente. O acesso permanece bloqueado por segurança.", true);
   });
 })();
 </script>
@@ -8355,7 +8344,7 @@ try {
 })();
 </script>
 <script type="module" src="./phone-login.js"></script>
-<script type="module" src="./google-login.js?v=20261222-payment-approval"></script>
+<script type="module" src="./google-login.js?v=20261222-payment-gate-v2"></script>
 <script src="./attendance-activity-popups.js" defer></script>
 <style id="lq-auth-workspace-visibility-fix">
   #auth-view.is-hidden, #auth-view[hidden] { display: none !important; }
