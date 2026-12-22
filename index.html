@@ -7085,7 +7085,8 @@ document.querySelectorAll('.auth-language-option').forEach(button=>{
   };
 })();
 </script>
-<script src="https://challenges.cloudflare.com/turns<script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script>
 (() => {
   const gate = document.getElementById("lq-access-gate");
   const title = document.getElementById("lq-access-gate-title");
@@ -7209,7 +7210,7 @@ document.querySelectorAll('.auth-language-option').forEach(button=>{
       client.auth.onAuthStateChange((event, session) => {
         if (event === "SIGNED_OUT") {
           currentSession = null;
-          if (denied && !manualLogout) showPending();
+          if (denied && !manualLogout) showUnlinked();
           else hide();
           return;
         }
