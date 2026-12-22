@@ -8828,5 +8828,48 @@ try {
 }
 </style>
 
+
+<style id="lqe-finance-subpages-layout">
+/* Subpáginas do Financeiro: navegação agrupada e conteúdo alinhado ao restante do sistema. */
+.workspace.finance-mode .finance-app-header{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px 18px!important}
+.workspace.finance-mode .finance-main-nav{grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px!important;padding:10px 0 0!important;border-top:1px solid var(--border,#e8e3ed)!important}
+.workspace.finance-mode .finance-nav-item{min-height:36px!important;padding:8px 13px!important;border:1px solid transparent!important;border-radius:9px!important;font-size:11px!important}
+.workspace.finance-mode .finance-nav-item.is-active,
+.workspace.finance-mode .finance-nav-item.active,
+.workspace.finance-mode .finance-nav-item[aria-current="page"]{background:#f1ebf7!important;border-color:#e6dced!important;color:#604181!important}
+.workspace.finance-mode .finance-workspace-content{display:grid!important;width:100%!important;max-width:none!important;gap:16px!important;margin:0!important;padding:0!important}
+.workspace.finance-mode .finance-workspace-content>*{min-width:0!important;width:100%!important;max-width:none!important}
+.workspace.finance-mode .finance-workspace-content .finance-overview-grid,
+.workspace.finance-mode .finance-workspace-content .finance-dashboard-lower,
+.workspace.finance-mode .finance-workspace-content .finance-report-grid{align-items:stretch!important}
+.workspace.finance-mode .finance-workspace-content .finance-surface,
+.workspace.finance-mode .finance-workspace-content .finance-dashboard-card,
+.workspace.finance-mode .finance-workspace-content .finance-chart-card,
+.workspace.finance-mode .finance-workspace-content .finance-transactions-card{height:100%!important}
+.workspace.finance-mode .finance-workspace-content .finance-experience-footer{margin-top:8px!important}
+@media(max-width:760px){
+ .workspace.finance-mode .finance-app-header{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+ .workspace.finance-mode .finance-main-nav{width:100%!important;flex-wrap:nowrap!important;overflow-x:auto!important;padding-bottom:4px!important}
+ .workspace.finance-mode .finance-nav-item{flex:0 0 auto!important}
+}
+</style>
+<script id="lqe-finance-remove-standalone-label">
+(function(){
+ const target="área separada do sistema principal";
+ function removeLabel(root){
+  if(!root||!root.querySelectorAll)return;
+  root.querySelectorAll("body *").forEach(function(el){
+   if(el.children.length===0 && (el.textContent||"").trim().toLocaleLowerCase("pt-BR")===target){
+    const wrapper=el.closest(".notice,.alert,.callout,.info-banner,.helper-text,.hint,.badge,.panel")||el;
+    wrapper.remove();
+   }
+  });
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){removeLabel(document.body)});
+ else removeLabel(document.body);
+ new MutationObserver(function(records){records.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1)removeLabel(n)})})}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>
