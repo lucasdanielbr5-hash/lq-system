@@ -7231,7 +7231,6 @@ try {
 
 /* V2.3.8 — ambiente financeiro independente, em tela inteira. */
 .workspace.finance-mode .sidebar,
-.workspace.finance-mode .sidebar-backdrop,
 .workspace.finance-mode .topbar,
 .workspace.finance-mode .app-footer { display:none !important; }
 .workspace.finance-mode .main-area { margin-left:0 !important; min-height:100vh; width:100%; }
@@ -7650,7 +7649,7 @@ try {
 <style id="lqe-v239-fullscreen-finance">
 /* Financeiro como ambiente próprio de tela inteira: sem moldura flutuante. */
 .workspace.finance-mode{background:#edf2f7!important;overflow-x:hidden!important}
-.workspace.finance-mode .sidebar,.workspace.finance-mode .sidebar-backdrop,.workspace.finance-mode .topbar,.workspace.finance-mode .app-footer,.workspace.finance-mode #platform-announcement-host{display:none!important}
+.workspace.finance-mode .sidebar,.workspace.finance-mode .topbar,.workspace.finance-mode .app-footer,.workspace.finance-mode #platform-announcement-host{display:none!important}
 .workspace.finance-mode .main-area{display:block!important;width:100%!important;max-width:none!important;min-height:100vh!important;margin:0!important;padding:0!important}
 .workspace.finance-mode #page-content{display:block!important;width:100%!important;max-width:none!important;min-height:100vh!important;margin:0!important;padding:0!important;overflow:visible!important}
 .finance-experience{width:100%!important;min-height:100vh!important;min-height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#edf2f7!important;color:#173a5d!important}
@@ -8630,16 +8629,19 @@ try {
 
 <style id="lqe-finance-native-integration">
 /* Financeiro integrado ao mesmo shell e à mesma página das demais áreas. */
+.workspace.finance-mode{background:transparent!important;overflow-x:hidden!important}
 .workspace.finance-mode .sidebar,
 .workspace.finance-mode .topbar,
 .workspace.finance-mode .app-footer{display:flex!important}
 .workspace.finance-mode .main-area{
   margin-left:var(--sidebar-width)!important;width:auto!important;min-height:100vh!important
 }
-.workspace.finance-mode .page-content{
-  width:100%!important;max-width:1600px!important;min-height:0!important;
-  margin:0 auto!important;padding:clamp(20px,2.8vw,38px)!important
+.workspace.finance-mode .page-content,
+.workspace.finance-mode #page-content{
+  display:block!important;width:100%!important;max-width:1600px!important;min-height:0!important;
+  margin:0 auto!important;padding:clamp(20px,2.8vw,38px)!important;overflow:visible!important
 }
+.workspace.finance-mode #platform-announcement-host{display:block!important}
 .workspace.finance-mode .nested-page{
   width:100%!important;max-width:1180px!important;margin:0 auto!important;padding:0!important
 }
@@ -8677,7 +8679,7 @@ try {
   display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
   min-height:34px!important;padding:7px 11px!important;border:1px solid transparent!important;
   border-radius:8px!important;background:transparent!important;color:var(--text-muted,#82788d)!important;
-  font:600 11px/1.2 inherit!important;box-shadow:none!important;white-space:nowrap!important
+  font-family:inherit!important;font-size:11px!important;font-weight:600!important;line-height:1.2!important;box-shadow:none!important;white-space:nowrap!important
 }
 .workspace.finance-mode .finance-nav-item:hover{
   border-color:#eee8f4!important;background:#faf8fc!important;color:#624486!important
@@ -8693,7 +8695,7 @@ try {
 }
 .workspace.finance-mode .finance-new-entry{
   min-height:36px!important;padding:8px 13px!important;border:0!important;border-radius:8px!important;
-  background:var(--primary,#7049a0)!important;color:#fff!important;font:650 11px inherit!important;
+  background:var(--primary,#7049a0)!important;color:#fff!important;font-family:inherit!important;font-size:11px!important;font-weight:650!important;
   box-shadow:none!important
 }
 /* Conteúdo: usa o mesmo ritmo, bordas e superfícies do restante do sistema. */
@@ -8708,7 +8710,7 @@ try {
 .workspace.finance-mode .finance-greeting-row h1,
 .workspace.finance-mode .finance-page-heading h1{
   margin:0 0 5px!important;color:var(--text-primary,#40384a)!important;
-  font:750 clamp(22px,2vw,27px)/1.2 inherit!important;letter-spacing:-.03em!important
+  font-family:inherit!important;font-size:clamp(22px,2vw,27px)!important;font-weight:750!important;line-height:1.2!important;letter-spacing:-.03em!important
 }
 .workspace.finance-mode .finance-welcome-row p,
 .workspace.finance-mode .finance-greeting-row p,
