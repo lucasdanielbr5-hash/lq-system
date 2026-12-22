@@ -7282,6 +7282,18 @@ async function buildModule(path) {
  SOURCES[path]=source;
 })();
 
+
+/* __LQE_ACCESS_LOG_DISPLAY_NAME__ */
+(() => {
+ let repository=SOURCES['core/repository.js'];
+ repository=repository.replace("email: user.email || '', session_key: sessionKey", "email: user.email || '', display_name: user.user_metadata?.full_name || user.user_metadata?.name || '', session_key: sessionKey");
+ SOURCES['core/repository.js']=repository;
+ let main=SOURCES['main.js'];
+ main=main.replace("select('id,email,started_at,ended_at,exit_method')", "select('id,email,display_name,started_at,ended_at,exit_method')");
+ main=main.replace("escapeHTML(row.email || 'Conta sem e-mail')", "escapeHTML(row.display_name || row.email || 'Conta sem identificação')");
+ SOURCES['main.js']=main;
+})();
+
 try {
   const entry = await buildModule('main.js');
   await import(entry);
