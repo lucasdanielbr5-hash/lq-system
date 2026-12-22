@@ -7239,6 +7239,23 @@ async function buildModule(path) {
  SOURCES[path]=source;
 })();
 
+
+/* __LQE_ACCESS_AUDIT_ADMIN_PATCH__ */
+(() => {
+ const path='main.js'; let source=SOURCES[path];
+ const q="    loadMasterAdmin();\n  });";
+ if(source.includes(q)) source=source.replace(q,"    loadMasterAdmin();\n    loadMasterAccessAudit();\n  });");
+ const oldPanel='<div id="master-teachers-root"><p>Carregando...</p></div></section>\`;';
+ const newPanel='<div id="master-teachers-root"><p>Carregando...</p></div></section><section class="panel master-admin-panel master-access-audit"><header class="panel-header"><div><h2>Relatório de segurança e acessos</h2><p>Histórico de entradas e saídas registradas a partir desta atualização.</p></div><button type="button" class="button button-secondary" data-action="master-refresh-access-audit"><i data-lucide="refresh-cw"></i>Atualizar relatório</button></header><div id="master-access-audit-root"><p class="muted">Carregando registros de acesso…</p></div></section>\`;';
+ if(source.includes(oldPanel)) source=source.replace(oldPanel,newPanel);
+ else if(!source.includes('id="master-access-audit-root"')) throw new Error('Painel administrativo não localizado.');
+ source += "\nfunction accessLogDate(value) { if (!value) return '—'; const date = new Date(value); return Number.isFinite(date.getTime()) ? date.toLocaleString('pt-BR') : '—'; }\n";
+ source += "function accessLogDuration(start, end) { const a = new Date(start).getTime(); const b = end ? new Date(end).getTime() : Date.now(); if (!Number.isFinite(a) || !Number.isFinite(b) || b < a) return '—'; const minutes = Math.floor((b-a)/60000); const hours = Math.floor(minutes/60); const rest = minutes%60; return hours ? hours + 'h ' + rest + 'min' : rest + ' min'; }\n";
+ source += "async function loadMasterAccessAudit() { const root = $('#master-access-audit-root'); if (!root || !isMasterAccount()) return; root.innerHTML = '<p class=\"muted\">Atualizando registros…</p>'; try { const result = await supabase.from('access_logs').select('id,email,started_at,ended_at,exit_method').order('started_at',{ascending:false}).limit(100); if (result.error) throw result.error; const rows = result.data || []; if (!rows.length) { root.innerHTML = '<p class=\"muted\">Ainda não há registros. As entradas e saídas feitas a partir desta atualização aparecerão aqui.</p>'; return; } root.innerHTML = '<div class=\"master-access-audit-table-wrap\"><table class=\"data-table\"><thead><tr><th>Professor / e-mail</th><th>Entrada</th><th>Saída</th><th>Duração</th><th>Situação</th></tr></thead><tbody>' + rows.map((row) => '<tr><td>' + escapeHTML(row.email || 'Conta sem e-mail') + '</td><td>' + escapeHTML(accessLogDate(row.started_at)) + '</td><td>' + escapeHTML(row.ended_at ? accessLogDate(row.ended_at) : 'Não registrada') + '</td><td>' + escapeHTML(accessLogDuration(row.started_at,row.ended_at)) + '</td><td>' + (row.ended_at ? 'Encerrada' : 'Saída não registrada') + '</td></tr>').join('') + '</tbody></table></div><p class=\"muted\">Exibindo os 100 acessos mais recentes. “Não registrada” significa que não houve encerramento explícito pelo botão Sair; o sistema não presume um horário de saída.</p>'; } catch (error) { root.innerHTML = '<p class=\"master-presence-message master-presence-error\">Não foi possível carregar o relatório: ' + escapeHTML(error?.message || error) + '</p>'; console.error('[Legado segurança] Falha ao carregar auditoria:', error); } }\n";
+ source += "document.addEventListener('click',(event)=>{ const button=event.target&&event.target.closest?event.target.closest('[data-action=\"master-refresh-access-audit\"]'):null; if(button){event.preventDefault();void loadMasterAccessAudit();}},true);\n";
+ SOURCES[path]=source;
+})();
+
 try {
   const entry = await buildModule('main.js');
   await import(entry);
