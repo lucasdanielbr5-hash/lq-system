@@ -7510,103 +7510,136 @@ function lqeRenderClinicBirthdays() {
   }
 })();
 
-/* __LQE_WAITLIST_STATUS_PRIORITY_UI_V1__ */
+/* __LQE_WAITLIST_STATUS_PRIORITY_UI_V2__ */
 (() => {
   const root = () => document.getElementById('page-content');
-  const active = () => !!document.querySelector('#sidebar .nav-item.is-active[data-page="waitlist"]');
-  const clean = value => String(value || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('pt-BR');
-
+  const tidy = value => String(value || '').replace(/\s+/g, ' ').trim();
   const priorityInfo = value => {
-    const n = Number(value);
-    if (!Number.isFinite(n)) return null;
-    if (n <= 2) return {label:'Baixa', value:String(Math.max(1, Math.min(5, n || 1))), tone:'low'};
+    const raw = tidy(value).toLocaleLowerCase('pt-BR');
+    if (/^baixa$/.test(raw)) return {label:'Baixa', value:'2', tone:'low'};
+    if (/^m[eé]dia$/.test(raw)) return {label:'Média', value:'3', tone:'medium'};
+    if (/^alta$/.test(raw)) return {label:'Alta', value:'4', tone:'high'};
+    const match = raw.match(/\b([1-5])\b/);
+    if (!match) return null;
+    const n = Number(match[1]);
+    if (n <= 2) return {label:'Baixa', value:String(n), tone:'low'};
     if (n === 3) return {label:'Média', value:'3', tone:'medium'};
-    return {label:'Alta', value:String(Math.min(5, n)), tone:'high'};
+    return {label:'Alta', value:String(n), tone:'high'};
   };
 
-  function stylePriorityRows(host) {
+  function paintValue(node) {
+    if (!node) return;
+    const info = priorityInfo(node.textContent);
+    if (!info || node.dataset.lqePriorityLabel === info.label) return;
+    const badge = document.createElement('span');
+    badge.className = 'lqe-priority-label lqe-priority-' + info.tone;
+    badge.textContent = info.label;
+    node.replaceChildren(badge);
+    node.dataset.lqePriorityLabel = info.label;
+  }
+
+  function renderTablePriorities(host) {
     host.querySelectorAll('table').forEach(table => {
       const rows = [...table.querySelectorAll('tr')];
-      let index = -1;
-      for (const row of rows.slice(0, 4)) {
+      let headerRowIndex = -1;
+      let columnIndex = -1;
+      rows.some((row, rowIndex) => {
         const cells = [...row.children];
-        const found = cells.findIndex(cell => /prioridade/i.test(cell.textContent || ''));
-        if (found >= 0) { index = found; break; }
+        const index = cells.findIndex(cell => /prioridade/i.test(tidy(cell.textContent)));
+        if (index >= 0) {
+          headerRowIndex = rowIndex;
+          columnIndex = index;
+          return true;
+        }
+        return false;
+      });
+      if (columnIndex >= 0) {
+        rows.slice(headerRowIndex + 1).forEach(row => paintValue(row.children[columnIndex]));
       }
-      if (index < 0) return;
-      rows.slice(1).forEach(row => {
-        const cell = row.children[index];
-        if (!cell) return;
-        const raw = (cell.textContent || '').trim();
-        const info = priorityInfo(raw);
-        if (!info) return;
-        if (cell.dataset.lqePriorityLabel === info.label) return;
-        const badge = document.createElement('span');
-        badge.className = 'lqe-priority-label lqe-priority-' + info.tone;
-        badge.textContent = info.label;
-        cell.replaceChildren(badge);
-        cell.dataset.lqePriorityLabel = info.label;
+      table.querySelectorAll('[data-label],[data-title],[aria-label]').forEach(node => {
+        const label = [node.getAttribute('data-label'), node.getAttribute('data-title'), node.getAttribute('aria-label')].join(' ');
+        if (/prioridade/i.test(label)) paintValue(node);
       });
     });
+
     host.querySelectorAll('[role="row"]').forEach(row => {
       const cells = [...row.querySelectorAll('[role="cell"],[role="gridcell"]')];
-      const labels = [...row.querySelectorAll('[role="columnheader"]')];
-      if (!cells.length || !labels.length) return;
-      const index = labels.findIndex(cell => /prioridade/i.test(cell.textContent || ''));
-      if (index < 0 || !cells[index]) return;
-      const info = priorityInfo(cells[index].textContent);
-      if (!info || cells[index].dataset.lqePriorityLabel === info.label) return;
-      const badge = document.createElement('span');
-      badge.className = 'lqe-priority-label lqe-priority-' + info.tone;
-      badge.textContent = info.label;
-      cells[index].replaceChildren(badge);
-      cells[index].dataset.lqePriorityLabel = info.label;
+      const headers = [...row.querySelectorAll('[role="columnheader"]')];
+      const index = headers.findIndex(cell => /prioridade/i.test(tidy(cell.textContent)));
+      if (index >= 0 && cells[index]) paintValue(cells[index]);
+    });
+
+    host.querySelectorAll('[data-priority],[class*="priority"],[class*="prioridade"]').forEach(node => {
+      if (node.children.length === 0) paintValue(node);
+    });
+
+    host.querySelectorAll('label,span,small,strong,dt,p').forEach(label => {
+      if (!/^prioridade\s*:?\s*$/i.test(tidy(label.textContent))) return;
+      const next = label.nextElementSibling;
+      if (next && /^[1-5]$/.test(tidy(next.textContent))) paintValue(next);
+      else if (label.parentElement) {
+        const value = [...label.parentElement.children].find(child => child !== label && /^[1-5]$/.test(tidy(child.textContent)));
+        if (value) paintValue(value);
+      }
     });
   }
 
-  function stylePriorityField(host) {
-    const inputs = [...host.querySelectorAll('input[type="number"]')];
-    inputs.forEach(input => {
-      if (input.dataset.lqePriorityEnhanced === 'true') return;
-      const wrap = input.closest('.field') || input.closest('label') || input.parentElement;
-      if (!wrap || !/prioridade/i.test(wrap.textContent || '')) return;
+  function controlContext(control) {
+    const pieces = [
+      control.getAttribute('aria-label'),
+      control.getAttribute('name'),
+      control.getAttribute('id'),
+      control.labels ? [...control.labels].map(label => label.textContent).join(' ') : ''
+    ];
+    let parent = control.parentElement;
+    for (let depth = 0; parent && depth < 5; depth++, parent = parent.parentElement) {
+      pieces.push(parent.innerText || parent.textContent || '');
+      if (parent === root()) break;
+    }
+    return tidy(pieces.join(' '));
+  }
 
-      const current = priorityInfo(input.value);
-      const selectedValue = current ? current.value : '2';
+  function renderPriorityControls(host) {
+    host.querySelectorAll('select').forEach(select => {
+      if (select.dataset.lqePriorityEnhanced === 'true' || !/prioridade/i.test(controlContext(select))) return;
+      const numeric = [...select.options].filter(option => /^[1-5]$/.test(option.value));
+      if (numeric.length < 2) return;
+      numeric.forEach(option => {
+        const info = priorityInfo(option.value);
+        if (info) option.textContent = info.label;
+      });
+      select.classList.add('lqe-priority-select');
+      select.dataset.lqePriorityEnhanced = 'true';
+    });
+
+    host.querySelectorAll('input[type="number"],input[type="text"]').forEach(input => {
+      if (input.dataset.lqePriorityEnhanced === 'true' || !/prioridade/i.test(controlContext(input))) return;
+      const current = /^\d+$/.test(input.value) && Number(input.value) >= 1 && Number(input.value) <= 5 ? input.value : '3';
       const select = document.createElement('select');
       select.className = (input.className || '') + ' lqe-priority-select';
       select.setAttribute('aria-label', 'Prioridade');
       select.innerHTML = '<option value="1">Baixa</option><option value="2">Baixa</option><option value="3">Média</option><option value="4">Alta</option><option value="5">Alta</option>';
-      select.value = selectedValue;
-
-      // Mantém o campo original oculto e sincronizado para preservar o salvamento existente.
-      input.type = 'hidden';
-      input.required = false;
-      input.value = selectedValue;
+      select.value = current;
+      input.style.display = 'none';
+      input.setAttribute('aria-hidden', 'true');
+      input.tabIndex = -1;
       input.dataset.lqePriorityEnhanced = 'true';
-      select.addEventListener('change', () => { input.value = select.value; });
+      const sync = () => {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
+        if (setter) setter.call(input, select.value);
+        else input.value = select.value;
+        input.dispatchEvent(new Event('input', {bubbles:true}));
+        input.dispatchEvent(new Event('change', {bubbles:true}));
+      };
+      select.addEventListener('change', sync);
       input.insertAdjacentElement('afterend', select);
-    });
-
-    host.querySelectorAll('select').forEach(select => {
-      if (select.dataset.lqePriorityEnhanced === 'true') return;
-      const wrap = select.closest('.field') || select.closest('label') || select.parentElement;
-      if (!wrap || !/prioridade/i.test(wrap.textContent || '')) return;
-      const options = [...select.options];
-      const numericOptions = options.filter(option => /^-?\d+$/.test(option.value));
-      if (numericOptions.length < 2) return;
-      numericOptions.forEach(option => {
-        const info = priorityInfo(option.value);
-        if (info) option.textContent = info.label;
-      });
-      select.dataset.lqePriorityEnhanced = 'true';
-      select.classList.add('lqe-priority-select');
+      sync();
     });
   }
 
   function styleStatuses(host) {
     host.querySelectorAll('button,.status-badge,[data-status],.kind-tag').forEach(node => {
-      const label = clean(node.textContent);
+      const label = tidy(node.textContent).toLocaleLowerCase('pt-BR');
       if (label === 'convertido em aluno' || label === 'aguardando aluno' || label === 'aguardando') {
         node.classList.add('lqe-waitlist-status-prominent');
       }
@@ -7614,11 +7647,12 @@ function lqeRenderClinicBirthdays() {
   }
 
   function refresh() {
-    if (!active()) return;
     const host = root();
     if (!host) return;
-    stylePriorityRows(host);
-    stylePriorityField(host);
+    const looksLikeWaitlist = /fila de espera|aguardando aluno|convertido em aluno|prioridade/i.test(tidy(host.innerText));
+    if (!looksLikeWaitlist) return;
+    renderTablePriorities(host);
+    renderPriorityControls(host);
     styleStatuses(host);
   }
 
@@ -7648,44 +7682,76 @@ function lqeRenderClinicBirthdays() {
   document.addEventListener('click', event => {
     if (event.target.closest('#sidebar .nav-item[data-page="waitlist"]')) {
       window.setTimeout(observeRoot, 60);
-      window.setTimeout(refresh, 160);
-      window.setTimeout(refresh, 420);
+      window.setTimeout(refresh, 180);
+      window.setTimeout(refresh, 450);
     }
   });
   window.setInterval(() => { observeRoot(); refresh(); }, 1000);
-  window.setTimeout(refresh, 300);
+  window.setTimeout(refresh, 350);
 })();
 
-
-/* __LQE_STUDENT_FORM_PLACEHOLDERS_V1__ */
+/* __LQE_STUDENT_FORM_PLACEHOLDERS_V2__ */
 (() => {
   const root = () => document.getElementById('page-content');
-  const hints = [
+  const samples = [
     [/queixa principal|motivo do acompanhamento/i, 'Ex.: Apresenta dificuldade na leitura e na escrita, com trocas de letras e insegurança para realizar atividades escolares.'],
-    [/hist[oó]rico escolar/i, 'Ex.: Iniciou a alfabetização aos 6 anos; atualmente está no 3º ano e apresenta dificuldade para acompanhar algumas atividades.'],
-    [/desenvolvimento/i, 'Ex.: Sentou, engatinhou e caminhou dentro do período esperado; descreva observações relevantes da família.'],
-    [/sa[uú]de|hist[oó]rico m[eé]dico/i, 'Ex.: Informações de saúde relatadas pela família, acompanhamentos e observações importantes.'],
+    [/hist[oó]rico escolar/i, 'Ex.: Está no 3º ano e apresenta dificuldade para acompanhar atividades de leitura e escrita.'],
+    [/desenvolvimento/i, 'Ex.: A família relata que o desenvolvimento ocorreu dentro do esperado, com algumas observações importantes.'],
+    [/sa[uú]de|hist[oó]rico m[eé]dico/i, 'Ex.: Registre informações de saúde relatadas pela família e acompanhamentos atuais.'],
     [/expectativa.*fam[ií]lia|objetivo.*fam[ií]lia/i, 'Ex.: A família espera fortalecer a leitura, a escrita e a autonomia nas tarefas escolares.'],
-    [/observa[cç][aã]o|informa[cç][oõ]es complementares/i, 'Ex.: Registre informações importantes que ajudem a compreender o aluno e seu contexto.']
+    [/observa[cç][aã]o|informa[cç][oõ]es complementares/i, 'Ex.: Acrescente informações que ajudem a compreender o aluno e seu contexto.']
   ];
-  const apply = () => {
+  const tidy = value => String(value || '').replace(/\s+/g, ' ').trim();
+
+  function fieldContext(field, host) {
+    const pieces = [
+      field.getAttribute('aria-label'),
+      field.getAttribute('name'),
+      field.getAttribute('id'),
+      field.labels ? [...field.labels].map(label => label.textContent).join(' ') : '',
+      field.previousElementSibling ? field.previousElementSibling.textContent : ''
+    ];
+    let parent = field.parentElement;
+    for (let depth = 0; parent && depth < 5; depth++, parent = parent.parentElement) {
+      const ownLabels = [...parent.querySelectorAll(':scope > label,:scope > .field-label,:scope > .form-label,:scope > span')];
+      if (ownLabels.length) pieces.push(ownLabels.map(node => node.textContent).join(' '));
+      pieces.push(parent.innerText || parent.textContent || '');
+      if (parent === host) break;
+    }
+    return tidy(pieces.join(' '));
+  }
+
+  function apply() {
     const host = root();
     if (!host) return;
     host.querySelectorAll('textarea,input:not([type]),input[type="text"]').forEach(field => {
-      if (field.placeholder) return;
-      const wrap = field.closest('.field') || field.closest('label') || field.parentElement;
-      const label = (wrap?.innerText || wrap?.textContent || '').replace(/\\s+/g, ' ').trim();
-      const hint = hints.find(([pattern]) => pattern.test(label));
-      if (hint) field.placeholder = hint[1];
+      const context = fieldContext(field, host);
+      const match = samples.find(([pattern]) => pattern.test(context));
+      if (!match) return;
+      const sample = match[1];
+      if (field.getAttribute('placeholder') !== sample) field.setAttribute('placeholder', sample);
+      field.classList.add('lqe-student-example-placeholder');
     });
-  };
-  const host = root();
-  if (host) new MutationObserver(apply).observe(host,{childList:true,subtree:true});
-  document.addEventListener('click',event=>{if(event.target.closest('#sidebar .nav-item[data-page="students"],#sidebar .nav-item[data-page="alunos"]'))window.setTimeout(apply,250);});
-  window.setInterval(apply,1200);
-  window.setTimeout(apply,400);
-})();
+  }
 
+  if (!document.getElementById('lqe-student-example-placeholder-style')) {
+    const style = document.createElement('style');
+    style.id = 'lqe-student-example-placeholder-style';
+    style.textContent = '#workspace #page-content .lqe-student-example-placeholder::placeholder{color:#a3a3a3!important;opacity:1!important;font-size:12px!important;font-weight:400!important}';
+    document.head.appendChild(style);
+  }
+
+  const host = root();
+  if (host) new MutationObserver(apply).observe(host, {childList:true,subtree:true,attributes:true,attributeFilter:['placeholder']});
+  document.addEventListener('click', event => {
+    if (event.target.closest('#sidebar .nav-item[data-page="students"],#sidebar .nav-item[data-page="alunos"]')) {
+      window.setTimeout(apply, 250);
+      window.setTimeout(apply, 600);
+    }
+  });
+  window.setInterval(apply, 900);
+  window.setTimeout(apply, 350);
+})();
 try {
   const entry = await buildModule('main.js');
   await import(entry);
