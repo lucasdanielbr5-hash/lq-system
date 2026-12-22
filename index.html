@@ -8698,6 +8698,8 @@ try {
     }
     const items = [...nav.querySelectorAll(".finance-nav-item")].filter((item) => item.textContent.trim());
     if (!items.length) return;
+    const signature = items.map((item) => item.textContent.trim()).join("¦");
+    if (hub.dataset.itemsSignature === signature) return;
     hub.replaceChildren();
     const intro = document.createElement("div");
     intro.className = "finance-home-intro";
@@ -8733,6 +8735,7 @@ try {
       grid.appendChild(card);
     });
     hub.append(intro, grid);
+    hub.dataset.itemsSignature = signature;
     if (!header.querySelector(".finance-home-return")) {
       const back = document.createElement("button");
       back.type = "button";
