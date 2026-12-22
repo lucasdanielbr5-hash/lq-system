@@ -7510,6 +7510,136 @@ function lqeRenderClinicBirthdays() {
   }
 })();
 
+/* __LQE_WAITLIST_STATUS_PRIORITY_UI_V1__ */
+(() => {
+  const root = () => document.getElementById('page-content');
+  const active = () => !!document.querySelector('#sidebar .nav-item.is-active[data-page="waitlist"]');
+  const clean = value => String(value || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('pt-BR');
+
+  const priorityInfo = value => {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return null;
+    if (n <= 1) return {label:'Baixa', value:'1', tone:'low'};
+    if (n === 2) return {label:'Média', value:'2', tone:'medium'};
+    return {label:'Alta', value:'3', tone:'high'};
+  };
+
+  function stylePriorityRows(host) {
+    host.querySelectorAll('table').forEach(table => {
+      const headerRows = [...table.querySelectorAll('thead tr')];
+      headerRows.forEach(headerRow => {
+        const headers = [...headerRow.children];
+        const index = headers.findIndex(cell => /prioridade/i.test(cell.textContent || ''));
+        if (index < 0) return;
+        table.querySelectorAll('tbody tr').forEach(row => {
+          const cell = row.children[index];
+          if (!cell) return;
+          const raw = (cell.textContent || '').trim();
+          const info = priorityInfo(raw);
+          if (!info) return;
+          if (cell.dataset.lqePriorityLabel === info.label) return;
+          const badge = document.createElement('span');
+          badge.className = 'lqe-priority-label lqe-priority-' + info.tone;
+          badge.textContent = info.label;
+          cell.replaceChildren(badge);
+          cell.dataset.lqePriorityLabel = info.label;
+        });
+      });
+    });
+  }
+
+  function stylePriorityField(host) {
+    const inputs = [...host.querySelectorAll('input[type="number"]')];
+    inputs.forEach(input => {
+      if (input.dataset.lqePriorityEnhanced === 'true') return;
+      const wrap = input.closest('.field') || input.closest('label') || input.parentElement;
+      if (!wrap || !/prioridade/i.test(wrap.textContent || '')) return;
+
+      const current = priorityInfo(input.value);
+      const selectedValue = current ? current.value : '2';
+      const select = document.createElement('select');
+      select.className = (input.className || '') + ' lqe-priority-select';
+      select.setAttribute('aria-label', 'Prioridade');
+      select.innerHTML = '<option value="1">Baixa</option><option value="2">Média</option><option value="3">Alta</option>';
+      select.value = selectedValue;
+
+      // Mantém o campo original oculto e sincronizado para preservar o salvamento existente.
+      input.type = 'hidden';
+      input.required = false;
+      input.value = selectedValue;
+      input.dataset.lqePriorityEnhanced = 'true';
+      select.addEventListener('change', () => { input.value = select.value; });
+      input.insertAdjacentElement('afterend', select);
+    });
+
+    host.querySelectorAll('select').forEach(select => {
+      if (select.dataset.lqePriorityEnhanced === 'true') return;
+      const wrap = select.closest('.field') || select.closest('label') || select.parentElement;
+      if (!wrap || !/prioridade/i.test(wrap.textContent || '')) return;
+      const options = [...select.options];
+      const numericOptions = options.filter(option => /^-?\d+$/.test(option.value));
+      if (numericOptions.length < 2) return;
+      numericOptions.forEach(option => {
+        const info = priorityInfo(option.value);
+        if (info) option.textContent = info.label;
+      });
+      select.dataset.lqePriorityEnhanced = 'true';
+      select.classList.add('lqe-priority-select');
+    });
+  }
+
+  function styleStatuses(host) {
+    host.querySelectorAll('button,.status-badge,[data-status],.kind-tag').forEach(node => {
+      const label = clean(node.textContent);
+      if (label === 'convertido em aluno' || label === 'aguardando aluno' || label === 'aguardando') {
+        node.classList.add('lqe-waitlist-status-prominent');
+      }
+    });
+  }
+
+  function refresh() {
+    if (!active()) return;
+    const host = root();
+    if (!host) return;
+    stylePriorityRows(host);
+    stylePriorityField(host);
+    styleStatuses(host);
+  }
+
+  if (!document.getElementById('lqe-waitlist-status-priority-styles')) {
+    const style = document.createElement('style');
+    style.id = 'lqe-waitlist-status-priority-styles';
+    style.textContent = [
+      '#workspace #page-content .lqe-waitlist-status-prominent{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:34px!important;padding:7px 12px!important;border-radius:7px!important;font-size:10px!important;font-weight:700!important;line-height:1.35!important;white-space:nowrap!important}',
+      '#workspace #page-content .lqe-priority-select{min-height:38px!important;padding:8px 11px!important;font-size:12px!important}',
+      '#workspace #page-content .lqe-priority-label{display:inline-flex;align-items:center;justify-content:center;min-width:66px;padding:6px 10px;border-radius:7px;font-size:10px;font-weight:700;line-height:1.2;white-space:nowrap}',
+      '#workspace #page-content .lqe-priority-low{background:#eef2ef;color:#64736a}',
+      '#workspace #page-content .lqe-priority-medium{background:#fff4df;color:#98702a}',
+      '#workspace #page-content .lqe-priority-high{background:#fbe9e6;color:#a34f45}'
+    ].join('\n');
+    document.head.appendChild(style);
+  }
+
+  const observer = new MutationObserver(refresh);
+  const observeRoot = () => {
+    const host = root();
+    if (host && !host.dataset.lqeWaitlistObserver) {
+      observer.observe(host, {childList:true,subtree:true});
+      host.dataset.lqeWaitlistObserver = 'true';
+    }
+  };
+  observeRoot();
+  document.addEventListener('click', event => {
+    if (event.target.closest('#sidebar .nav-item[data-page="waitlist"]')) {
+      window.setTimeout(observeRoot, 60);
+      window.setTimeout(refresh, 160);
+      window.setTimeout(refresh, 420);
+    }
+  });
+  window.setInterval(() => { observeRoot(); refresh(); }, 1000);
+  window.setTimeout(refresh, 300);
+})();
+
 try {
   const entry = await buildModule('main.js');
   await import(entry);
