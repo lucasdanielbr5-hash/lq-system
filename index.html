@@ -7446,7 +7446,7 @@ function lqeRenderClinicBirthdays() {
   const pageRoot = () => document.getElementById('page-content');
   const activePage = name => !!document.querySelector('#sidebar .nav-item.is-active[data-page="' + name + '"]');
 
-  // Aniversariante selecionado: abre a área Muralia pelo próprio menu do sistema.
+  // Um clique no aniversariante abre a Muralia pelo menu nativo.
   document.addEventListener('click', event => {
     const birthday = event.target.closest('.lqe-birthday-student');
     if (!birthday) return;
@@ -7459,21 +7459,19 @@ function lqeRenderClinicBirthdays() {
   const refresh = () => {
     const root = pageRoot();
     if (!root) return;
-
-    // Reproduz o tamanho de leitura da tabela de alunos apenas na Fila de espera.
     root.classList.toggle('lqe-waitlist-readable', activePage('waitlist'));
 
-    // Padroniza o CTA "Preencher documentos" com o botão usado nos cards de notícias.
+    // Padroniza o botão com o mesmo tratamento visual dos CTAs de notícias.
     root.querySelectorAll('button,a,[role="button"],.document-template-cta').forEach(node => {
-      const label = String(node.innerText || node.textContent || '').replace(/\\s+/g, ' ').trim();
-      if (!/preencher\\s+documentos?/i.test(label)) return;
+      const label = String(node.innerText || node.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!/preencher\s+documentos?/i.test(label)) return;
       node.classList.add('lqe-document-fill-standard');
       node.querySelectorAll(':scope > svg,:scope > i,:scope > [data-lucide],:scope > span > svg,:scope > span > i').forEach(icon => {
         const iconName = String(icon.getAttribute('data-lucide') || icon.getAttribute('name') || '').toLowerCase();
         if (!iconName || /arrow|chevron|caret|move-right|external-link/.test(iconName)) icon.remove();
       });
       node.querySelectorAll(':scope > span,:scope > strong').forEach(child => {
-        if (/^[\\s→➜➝➞›»]+$/.test(child.textContent || '')) child.remove();
+        if (/^[\s→➜➝➞›»]+$/.test(child.textContent || '')) child.remove();
       });
     });
   };
@@ -7487,39 +7485,30 @@ function lqeRenderClinicBirthdays() {
   });
   window.setInterval(refresh, 900);
   window.setTimeout(refresh, 250);
-})();
 
-<style id="lqe-waitlist-documents-readability">
-#workspace #page-content.lqe-waitlist-readable tbody td,
-#workspace #page-content.lqe-waitlist-readable .data-table tbody td,
-#workspace #page-content.lqe-waitlist-readable .waitlist-table tbody td {
-  padding-top:16px!important;padding-bottom:16px!important;font-size:12px!important;vertical-align:middle!important
-}
-#workspace #page-content.lqe-waitlist-readable .student-ident{gap:11px!important;min-height:42px!important}
-#workspace #page-content.lqe-waitlist-readable .student-ident strong,
-#workspace #page-content.lqe-waitlist-readable [class*="waitlist"] strong{font-size:12px!important}
-#workspace #page-content.lqe-waitlist-readable .student-ident small,
-#workspace #page-content.lqe-waitlist-readable [class*="waitlist"] small{font-size:10px!important}
-#workspace #page-content.lqe-waitlist-readable .student-table-avatar,
-#workspace #page-content.lqe-waitlist-readable .avatar-student{width:42px!important;height:42px!important;min-width:42px!important;flex-basis:42px!important;font-size:11px!important}
-#workspace #page-content.lqe-waitlist-readable .status-badge{padding:7px 12px!important;border-radius:7px!important;font-size:10px!important;font-weight:700!important;line-height:1.35!important}
-#workspace #page-content.lqe-waitlist-readable .waitlist-intro strong{font-size:12px!important}
-#workspace #page-content.lqe-waitlist-readable .waitlist-intro p{font-size:11px!important}
-#workspace #page-content .lqe-document-fill-standard{
- display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:flex-start!important;
- margin-top:12px!important;padding:9px 16px!important;border:1px solid #e2e5e3!important;border-radius:8px!important;
- background:#f3f4f3!important;color:#46534b!important;font-size:11px!important;font-weight:750!important;
- letter-spacing:.15px!important;line-height:1!important;text-decoration:none!important;box-shadow:0 1px 3px rgba(25,45,35,.06)!important;
- transition:background .18s ease,transform .18s ease,border-color .18s ease!important
-}
-#workspace #page-content .lqe-document-fill-standard:hover{background:#e9ecea!important;border-color:#d5dbd7!important;transform:translateY(-1px)!important}
-#workspace #page-content .lqe-document-fill-standard::before,
-#workspace #page-content .lqe-document-fill-standard::after{content:none!important;display:none!important}
-#workspace #page-content .lqe-document-fill-standard>svg,
-#workspace #page-content .lqe-document-fill-standard>i,
-#workspace #page-content .lqe-document-fill-standard>[data-lucide]{display:none!important}
-.lqe-birthday-student:focus-visible{outline:2px solid #91ad99;outline-offset:2px}
-</style>
+  if (!document.getElementById('lqe-waitlist-documents-readability')) {
+    const style = document.createElement('style');
+    style.id = 'lqe-waitlist-documents-readability';
+    style.textContent = [
+      '#workspace #page-content.lqe-waitlist-readable tbody td,',
+      '#workspace #page-content.lqe-waitlist-readable .data-table tbody td,',
+      '#workspace #page-content.lqe-waitlist-readable .waitlist-table tbody td{padding-top:16px!important;padding-bottom:16px!important;font-size:12px!important;vertical-align:middle!important}',
+      '#workspace #page-content.lqe-waitlist-readable .student-ident{gap:11px!important;min-height:42px!important}',
+      '#workspace #page-content.lqe-waitlist-readable .student-ident strong,#workspace #page-content.lqe-waitlist-readable [class*="waitlist"] strong{font-size:12px!important}',
+      '#workspace #page-content.lqe-waitlist-readable .student-ident small,#workspace #page-content.lqe-waitlist-readable [class*="waitlist"] small{font-size:10px!important}',
+      '#workspace #page-content.lqe-waitlist-readable .student-table-avatar,#workspace #page-content.lqe-waitlist-readable .avatar-student{width:42px!important;height:42px!important;min-width:42px!important;flex-basis:42px!important;font-size:11px!important}',
+      '#workspace #page-content.lqe-waitlist-readable .status-badge{padding:7px 12px!important;border-radius:7px!important;font-size:10px!important;font-weight:700!important;line-height:1.35!important}',
+      '#workspace #page-content.lqe-waitlist-readable .waitlist-intro strong{font-size:12px!important}',
+      '#workspace #page-content.lqe-waitlist-readable .waitlist-intro p{font-size:11px!important}',
+      '#workspace #page-content .lqe-document-fill-standard{display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:flex-start!important;margin-top:12px!important;padding:9px 16px!important;border:1px solid #e2e5e3!important;border-radius:8px!important;background:#f3f4f3!important;color:#46534b!important;font-size:11px!important;font-weight:750!important;letter-spacing:.15px!important;line-height:1!important;text-decoration:none!important;box-shadow:0 1px 3px rgba(25,45,35,.06)!important;transition:background .18s ease,transform .18s ease,border-color .18s ease!important}',
+      '#workspace #page-content .lqe-document-fill-standard:hover{background:#e9ecea!important;border-color:#d5dbd7!important;transform:translateY(-1px)!important}',
+      '#workspace #page-content .lqe-document-fill-standard::before,#workspace #page-content .lqe-document-fill-standard::after{content:none!important;display:none!important}',
+      '#workspace #page-content .lqe-document-fill-standard>svg,#workspace #page-content .lqe-document-fill-standard>i,#workspace #page-content .lqe-document-fill-standard>[data-lucide]{display:none!important}',
+      '.lqe-birthday-student:focus-visible{outline:2px solid #91ad99;outline-offset:2px}'
+    ].join('\n');
+    document.head.appendChild(style);
+  }
+})();
 
 try {
   const entry = await buildModule('main.js');
