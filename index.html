@@ -7363,26 +7363,7 @@ async function buildModule(path) {
 })();
 /* __LQE_STUDENT_CONTEXT_READ_PATCH_V1_END */
 
-try {
-  const entry = await buildModule('main.js');
-  await import(entry);
-} catch (error) {
-  console.error('[Prisma arquivo único]', error);
-  const root = document.getElementById('app-root');
-  if (root) {
-    const box = document.createElement('div');
-    box.style.cssText = 'position:fixed;bottom:16px;left:16px;right:16px;padding:16px;background:#fff1f0;color:#7f1d1d;border:1px solid #fecaca;border-radius:12px;z-index:99999;white-space:pre-wrap';
-    const title = document.createElement('strong');
-    title.textContent = 'Não foi possível iniciar a aplicação.';
-    const detail = document.createElement('p');
-    detail.style.cssText = 'margin:8px 0 0;font-size:12px';
-    detail.textContent = String(error?.message || error || 'Erro desconhecido').slice(0, 700);
-    box.append(title, detail);
-    root.append(box);
-  }
-}
-
-/* __LQE_CLINIC_BIRTHDAYS_SOURCE_V2__ */
+/* __LQE_CLINIC_BIRTHDAYS_SOURCE_V3__ */
 (() => {
   const path = 'main.js';
   let source = SOURCES[path];
@@ -7400,6 +7381,13 @@ function lqeRenderClinicBirthdays() {
   }).filter(item => item && item.month === month && item.student.active !== false && item.student.status !== 'inactive')
     .sort((a,b) => a.day - b.day);
   let section = root.querySelector('.lqe-clinic-birthdays');
+  const signature = JSON.stringify(birthdays.map(({student,day}) => ({
+    id: student.id || student.student_id || '',
+    name: typeof studentName === 'function' ? studentName(student) : (student.name || student.full_name || student.student_name || 'Aluno'),
+    photo: student.photo_url || '',
+    day
+  })));
+  if (section && section.dataset.signature === signature) return;
   if (!section) {
     section = document.createElement('section');
     section.className = 'lqe-clinic-birthdays';
@@ -7411,6 +7399,7 @@ function lqeRenderClinicBirthdays() {
   }
   const monthName = new Intl.DateTimeFormat('pt-BR',{month:'long'}).format(new Date());
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  section.dataset.signature = signature;
   section.innerHTML = '<div class="lqe-birthday-heading"><div><span>CALENDÁRIO DA TURMA</span><h2>Aniversariantes do mês</h2><p>Alunos que fazem aniversário em ' + esc(monthName) + '.</p></div><b>' + birthdays.length + '</b></div>' +
     (birthdays.length ? '<div class="lqe-birthday-grid">' + birthdays.map(({student,day}) => {
       const name = typeof studentName === 'function' ? studentName(student) : (student.name || student.full_name || student.student_name || 'Aluno');
@@ -7430,13 +7419,35 @@ function lqeRenderClinicBirthdays() {
   const root = document.querySelector('#page-content');
   if (!root) return;
   const update = () => { try { lqeRenderClinicBirthdays(); } catch(error) { console.warn('[Legado] Aniversariantes:',error); } };
-  new MutationObserver(update).observe(root,{childList:true,subtree:true});\n  window.setInterval(update, 1500);
+  new MutationObserver(update).observe(root,{childList:true,subtree:true});
+  window.setInterval(update, 1500);
   document.addEventListener('click',event=>{if(event.target.closest('.nav-item[data-page="dashboard"]'))window.setTimeout(update,160);});
   window.setTimeout(update,500);
 })();
 `;
   SOURCES[path] = source;
 })();
+
+
+try {
+  const entry = await buildModule('main.js');
+  await import(entry);
+} catch (error) {
+  console.error('[Prisma arquivo único]', error);
+  const root = document.getElementById('app-root');
+  if (root) {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;bottom:16px;left:16px;right:16px;padding:16px;background:#fff1f0;color:#7f1d1d;border:1px solid #fecaca;border-radius:12px;z-index:99999;white-space:pre-wrap';
+    const title = document.createElement('strong');
+    title.textContent = 'Não foi possível iniciar a aplicação.';
+    const detail = document.createElement('p');
+    detail.style.cssText = 'margin:8px 0 0;font-size:12px';
+    detail.textContent = String(error?.message || error || 'Erro desconhecido').slice(0, 700);
+    box.append(title, detail);
+    root.append(box);
+  }
+}
+
 </script>
 <style id="lqe-v235-finance-cleanup">
 /* Financeiro: menos blocos, menos repetição e leitura direta dos lançamentos. */
