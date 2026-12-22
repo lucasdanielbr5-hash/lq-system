@@ -8792,5 +8792,41 @@ try {
 }
 </style>
 
+
+<style id="lqe-finance-shell-integration-fix">
+/* Correção estrutural: Financeiro volta a usar o shell compartilhado do sistema. */
+.workspace.finance-mode{display:flex!important;min-height:100vh!important;flex-direction:column!important;overflow-x:hidden!important;background:var(--page-bg,#f7f8fa)!important}
+.workspace.finance-mode .sidebar{display:grid!important;visibility:visible!important;position:sticky!important;inset:0 0 auto 0!important;width:100%!important;max-width:none!important;transform:none!important}
+.workspace.finance-mode .sidebar-backdrop{display:none!important}
+.workspace.finance-mode .topbar{display:flex!important;visibility:visible!important}
+.workspace.finance-mode .app-footer{display:block!important;visibility:visible!important}
+.workspace.finance-mode #platform-announcement-host{display:block!important}
+.workspace.finance-mode .main-area{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important}
+.workspace.finance-mode #page-content,
+.workspace.finance-mode .page-content{display:block!important;flex:1 1 auto!important;width:100%!important;max-width:1180px!important;min-height:0!important;margin:0 auto!important;padding:clamp(16px,3vw,36px)!important;overflow:visible!important}
+.workspace.finance-mode .nested-page{width:100%!important;max-width:1180px!important;min-height:0!important;margin:0 auto!important;padding:0!important}
+.workspace.finance-mode .finance-experience{display:block!important;width:100%!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--text-primary,#40384a)!important;font-family:inherit!important}
+.workspace.finance-mode .finance-experience-inner{width:100%!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;gap:16px!important}
+/* Cabeçalho exclusivo deixa de competir com o cabeçalho global; abas ficam como subnavegação. */
+.workspace.finance-mode .finance-app-header{display:flex!important;position:static!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;min-height:0!important;margin:0 0 18px!important;padding:0 0 12px!important;border:0!important;border-bottom:1px solid var(--border,#e8e3ed)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.workspace.finance-mode .finance-app-header:before,
+.workspace.finance-mode .finance-header-brand,
+.workspace.finance-mode .finance-header-top,
+.workspace.finance-mode .finance-back-system,
+.workspace.finance-mode .finance-brand-separator,
+.workspace.finance-mode .finance-brand-copy,
+.workspace.finance-mode .finance-environment-flag{display:none!important;content:none!important}
+.workspace.finance-mode .finance-main-nav{display:flex!important;flex:1 1 auto!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:5px!important;min-width:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:transparent!important;border:0!important}
+.workspace.finance-mode .finance-header-actions{display:flex!important;margin-left:auto!important}
+.workspace.finance-mode .finance-welcome-row,
+.workspace.finance-mode .finance-greeting-row,
+.workspace.finance-mode .finance-page-heading{margin-top:0!important}
+@media(max-width:760px){
+ .workspace.finance-mode #page-content,.workspace.finance-mode .page-content{padding:16px 12px!important}
+ .workspace.finance-mode .finance-main-nav{flex-wrap:nowrap!important;overflow-x:auto!important}
+ .workspace.finance-mode .finance-header-actions{margin-left:0!important}
+}
+</style>
+
 </body>
 </html>
