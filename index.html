@@ -7222,6 +7222,23 @@ async function buildModule(path) {
   }
 })();
 
+
+/* __LQE_ACCESS_LOG_REPOSITORY_PATCH__ */
+(() => {
+ const path='core/repository.js'; let source=SOURCES[path];
+ const oldCurrent="export async function getCurrentUser() {\n  const { data, error } = await supabase.auth.getUser();\n  if (error) throw error;\n  return data.user || null;\n}";
+ const newCurrent="async function ensureAccessLog(user) {\n  if (!user?.id) return;\n  const storageKey = 'lqe-access-log-session-key';\n  try { if (window.sessionStorage.getItem(storageKey)) return; } catch (_) {}\n  try {\n    const sessionKey = window.crypto?.randomUUID ? window.crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });\n    const result = await supabase.from('access_logs').insert({ user_id: user.id, email: user.email || '', session_key: sessionKey });\n    if (result.error) { console.warn('[Legado segurança] Não foi possível registrar a entrada:', result.error.message); return; }\n    try { window.sessionStorage.setItem(storageKey, sessionKey); } catch (_) {}\n  } catch (error) { console.warn('[Legado segurança] Registro de entrada indisponível:', error?.message || error); }\n}\n\nexport async function getCurrentUser() {\n  const { data, error } = await supabase.auth.getUser();\n  if (error) throw error;\n  if (data.user) await ensureAccessLog(data.user);\n  return data.user || null;\n}";
+ if(source.includes(oldCurrent)) source=source.replace(oldCurrent,newCurrent);
+ else if(!source.includes('async function ensureAccessLog(user)')) throw new Error('Função getCurrentUser não localizada.');
+ const oldIn="export async function signIn(email, password) {\n  const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });\n  if (error) throw error;\n  return data.user;\n}";
+ const newIn="export async function signIn(email, password) {\n  const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });\n  if (error) throw error;\n  await ensureAccessLog(data.user);\n  return data.user;\n}";
+ if(source.includes(oldIn)) source=source.replace(oldIn,newIn);
+ const oldOut="export async function signOut() {\n  const { error } = await supabase.auth.signOut();\n  if (error) throw error;\n}";
+ const newOut="export async function signOut() {\n  try {\n    const current = await supabase.auth.getUser();\n    const userId = current.data?.user?.id;\n    const sessionKey = window.sessionStorage.getItem('lqe-access-log-session-key');\n    if (userId && sessionKey) {\n      const closed = await supabase.from('access_logs').update({ ended_at: new Date().toISOString(), exit_method: 'manual' }).eq('user_id', userId).eq('session_key', sessionKey);\n      if (closed.error) console.warn('[Legado segurança] Não foi possível registrar a saída:', closed.error.message);\n    }\n    window.sessionStorage.removeItem('lqe-access-log-session-key');\n  } catch (auditError) { console.warn('[Legado segurança] Registro de saída indisponível:', auditError?.message || auditError); }\n  const { error } = await supabase.auth.signOut();\n  if (error) throw error;\n}";
+ if(source.includes(oldOut)) source=source.replace(oldOut,newOut);
+ SOURCES[path]=source;
+})();
+
 try {
   const entry = await buildModule('main.js');
   await import(entry);
