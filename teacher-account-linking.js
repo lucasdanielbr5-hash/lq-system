@@ -288,16 +288,48 @@ function attachPanel(root) {
   loadLinks();
 }
 
-async function boot() {
-  isMaster = await checkMaster();
-  if (!isMaster) return;
-  const observer = new MutationObserver(() => {
-    const root = document.getElementById("master-teachers-root");
-    if (root && !document.getElementById(PANEL_ID)) attachPanel(root);
-  });
-  observer.observe(document.documentElement, { childList: true, subtree: true });
+let masterObserver = null;
+
+async function refreshMasterState() {
+  const nextMaster = await checkMaster();
+  if (!nextMaster) {
+    isMaster = false;
+    if (masterObserver) {
+      masterObserver.disconnect();
+      masterObserver = null;
+    }
+    document.getElementById(PANEL_ID)?.remove();
+    return;
+  }
+
+  isMaster = true;
+  if (!masterObserver) {
+    masterObserver = new MutationObserver(() => {
+      const root = document.getElementById("master-teachers-root");
+      if (root && !document.getElementById(PANEL_ID)) attachPanel(root);
+    });
+    masterObserver.observe(document.documentElement, { childList: true, subtree: true });
+  }
   const root = document.getElementById("master-teachers-root");
-  if (root) attachPanel(root);
+  if (root && !document.getElementById(PANEL_ID)) attachPanel(root);
+}
+
+async function boot() {
+  supabase.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") {
+      isMaster = false;
+      if (masterObserver) {
+        masterObserver.disconnect();
+        masterObserver = null;
+      }
+      document.getElementById(PANEL_ID)?.remove();
+      return;
+    }
+    window.setTimeout(() => {
+      refreshMasterState().catch((error) => console.error("[Vínculo de professores]", error));
+    }, 0);
+  });
+  await refreshMasterState();
 }
 
 boot().catch((error) => console.error("[Vínculo de professores]", error));
