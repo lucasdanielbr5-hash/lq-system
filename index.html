@@ -7182,6 +7182,46 @@ async function buildModule(path) {
   pending.set(path, task);
   return task;
 }
+
+/* __LQE_20261222_PATCH_1 */
+(() => {
+  const replaceFunction = (code, name, replacement) => {
+    const start = code.indexOf('function ' + name + '(');
+    const end = code.indexOf('\nfunction ', start + 1);
+    if (start < 0 || end < 0) throw new Error('[Legado] Função não localizada: ' + name);
+    return code.slice(0, start) + replacement + code.slice(end);
+  };
+  {
+    const path = 'pages/finance.js';
+    let source = SOURCES[path];
+    if (!source.includes('function sessionsView(sessions)')) throw new Error('[Legado] Tela de sessões não localizada.');
+    if (!source.includes('let completedSessionsPage = 1;')) source = source.replace('function completedSessions(month', 'let completedSessionsPage = 1;\nfunction completedSessions(month');
+    source = replaceFunction(source, 'sessionsView', "function sessionsView(sessions) {\n  const noValue = sessions.filter(({ appointment }) => !financeEntryForAppointment(appointment)).length;\n  const pageSize = 10;\n  const totalPages = Math.max(1, Math.ceil(sessions.length / pageSize));\n  completedSessionsPage = Math.min(Math.max(1, completedSessionsPage), totalPages);\n  const start = (completedSessionsPage - 1) * pageSize;\n  const visible = sessions.slice(start, start + pageSize);\n  let pagination = '';\n  if (totalPages > 1) {\n    const pages = [];\n    for (let page = 1; page <= totalPages; page += 1) if (totalPages <= 8 || page === 1 || page === totalPages || Math.abs(page - completedSessionsPage) <= 1) pages.push(page);\n    const buttons = [];\n    let previous = 0;\n    for (const page of pages) {\n      if (previous && page - previous > 1) buttons.push('<span class=\"pagination-ellipsis\" aria-hidden=\"true\">…</span>');\n      buttons.push('<button type=\"button\" class=\"pagination-button' + (page === completedSessionsPage ? ' is-current' : '') + '\" data-action=\"finance-completed-sessions-page\" data-page=\"' + page + '\"' + (page === completedSessionsPage ? ' aria-current=\"page\"' : '') + '>' + page + '</button>');\n      previous = page;\n    }\n    pagination = '<nav class=\"pagination-controls\" aria-label=\"Paginação das sessões concluídas\"><button type=\"button\" class=\"pagination-button\" data-action=\"finance-completed-sessions-page\" data-page=\"' + (completedSessionsPage - 1) + '\"' + (completedSessionsPage <= 1 ? ' disabled' : '') + '>Anterior</button>' + buttons.join('') + '<button type=\"button\" class=\"pagination-button\" data-action=\"finance-completed-sessions-page\" data-page=\"' + (completedSessionsPage + 1) + '\"' + (completedSessionsPage >= totalPages ? ' disabled' : '') + '>Próxima</button></nav>';\n  }\n  const range = sessions.length ? 'Exibindo ' + (start + 1) + '–' + Math.min(start + visible.length, sessions.length) + ' de ' + sessions.length + ' sessões' : 'Nenhuma sessão neste período';\n  return '<section class=\"finance-page-heading\"><div><span class=\"finance-eyebrow\">DADOS VINDOS DA AGENDA E DO PRONTUÁRIO</span><h1>Atendimentos</h1><p>As sessões concluídas são carregadas automaticamente. Informe o valor apenas quando ainda não houver lançamento financeiro vinculado.</p></div><span class=\"finance-session-count-chip\">' + sessions.length + ' sessões · ' + noValue + ' sem valor</span></section><section class=\"finance-sessions-panel\"><div class=\"finance-sessions-panel-head\"><div><h2>Sessões concluídas</h2><p>' + escapeHTML(monthLabel()) + '</p></div>' + financeMonthControl() + '</div><div class=\"finance-sessions-range\">' + range + '</div>' + (visible.length ? '<div class=\"finance-sessions-list\">' + visible.map(financeSessionCard).join('') + '</div>' : emptyState({ icon: 'calendar-check', title: 'Nenhuma sessão concluída', message: 'Os atendimentos concluídos deste mês aparecerão aqui.' })) + pagination + '</section>';\n}\n");
+    if (!source.includes('export function setCompletedSessionsPage(')) source += "\nexport function setCompletedSessionsPage(value) { completedSessionsPage = Math.max(1, Math.floor(Number(value) || 1)); }\n";
+    SOURCES[path] = source;
+  }
+  {
+    const path = 'pages/profile.js';
+    let source = SOURCES[path];
+    const anchor = "})}\${panel({ title: 'Termos e Condições de Uso'";
+    const addition = "})}\${panel({ title: 'Planilhas e arquivos CSV', subtitle: 'Exporte seus registros em CSV, compatível com Excel e Google Planilhas, ou importe uma lista de alunos.', icon: 'file-spreadsheet', content: '<div class=\"account-backup-actions\"><button type=\"button\" class=\"button button-secondary button-wide\" data-action=\"csv-export\" data-dataset=\"students\"><i data-lucide=\"download\"></i>Exportar alunos (CSV)</button><button type=\"button\" class=\"button button-secondary button-wide\" data-action=\"csv-export\" data-dataset=\"appointments\"><i data-lucide=\"download\"></i>Exportar agenda e sessões (CSV)</button><button type=\"button\" class=\"button button-secondary button-wide\" data-action=\"csv-export\" data-dataset=\"evaluations\"><i data-lucide=\"download\"></i>Exportar avaliações (CSV)</button><button type=\"button\" class=\"button button-secondary button-wide\" data-action=\"csv-export\" data-dataset=\"finance\"><i data-lucide=\"download\"></i>Exportar financeiro (CSV)</button><button type=\"button\" class=\"button button-primary button-wide\" data-action=\"csv-import-students\"><i data-lucide=\"upload\"></i>Importar alunos por CSV</button><input type=\"file\" id=\"csv-import-students-file\" accept=\".csv,text/csv\" hidden><div class=\"account-backup-note\"><i data-lucide=\"shield-check\"></i><span>A importação mostra uma prévia antes de gravar. Cadastros repetidos são ignorados; nenhum aluno existente será sobrescrito. O arquivo deve conter uma coluna <strong>nome</strong>.</span></div></div>' })}\${panel({ title: 'Termos e Condições de Uso'";
+    if (!source.includes(anchor)) throw new Error('[Legado] Ponto do perfil não localizado.');
+    source = source.replace(anchor, addition);
+    SOURCES[path] = source;
+  }
+  {
+    const path = 'main.js';
+    let source = SOURCES[path];
+    const importLine = "import { renderFinance, setFinanceListPage, setFinanceView, setFinanceMonth, getFinanceView, getFinanceMonth } from './pages/finance.js';";
+    if (!source.includes(importLine)) throw new Error('[Legado] Importação do Financeiro não localizada.');
+    source = source.replace(importLine, "import { renderFinance, setFinanceListPage, setFinanceView, setFinanceMonth, getFinanceView, getFinanceMonth, setCompletedSessionsPage } from './pages/finance.js';");
+    const oldButton = '<button class=\"button button-secondary\" data-action=\"master-open-activities\"><i data-lucide=\"library\"></i>Biblioteca de atividades por link</button>';
+    if (!source.includes(oldButton)) throw new Error('[Legado] Atalho da biblioteca não localizado.');
+    source = source.replace(oldButton, '');
+    SOURCES[path] = source;
+  }
+})();
+
 try {
   const entry = await buildModule('main.js');
   await import(entry);
