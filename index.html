@@ -7593,7 +7593,8 @@ function lqeRenderClinicBirthdays() {
     ];
     let parent = control.parentElement;
     for (let depth = 0; parent && depth < 5; depth++, parent = parent.parentElement) {
-      pieces.push(parent.innerText || parent.textContent || '');
+      const parentText = parent.innerText || parent.textContent || '';
+      if (parent !== root() && parentText.length <= 260) pieces.push(parentText);
       if (parent === root()) break;
     }
     return tidy(pieces.join(' '));
@@ -7715,7 +7716,8 @@ function lqeRenderClinicBirthdays() {
     for (let depth = 0; parent && depth < 5; depth++, parent = parent.parentElement) {
       const ownLabels = [...parent.querySelectorAll(':scope > label,:scope > .field-label,:scope > .form-label,:scope > span')];
       if (ownLabels.length) pieces.push(ownLabels.map(node => node.textContent).join(' '));
-      pieces.push(parent.innerText || parent.textContent || '');
+      const parentText = parent.innerText || parent.textContent || '';
+      if (parent !== host && parentText.length <= 260) pieces.push(parentText);
       if (parent === host) break;
     }
     return tidy(pieces.join(' '));
