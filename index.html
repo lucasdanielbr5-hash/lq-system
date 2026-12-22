@@ -6778,6 +6778,14 @@ body{top:0!important}
 
 
 
+
+<style id="legado-system-language-picker">
+.system-language-picker{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.system-language-option{display:grid;place-items:center;width:30px;height:27px;padding:3px;border:1px solid #e3e9e5;border-radius:6px;background:#fff;cursor:pointer;transition:background .15s,border-color .15s}
+.system-language-option img{display:block;width:20px;height:14px;object-fit:cover;border-radius:2px}
+.system-language-option:hover,.system-language-option:focus-visible{background:#f1f6f2;border-color:#9ab7a4;outline:2px solid #9ab7a455;outline-offset:1px}
+@media(max-width:600px){.topbar-actions{gap:8px}.system-language-option{width:27px;height:25px}.system-language-option img{width:18px;height:13px}}
+</style>
 </head>
 <body>
   <div id="app-root">
@@ -6891,7 +6899,7 @@ body{top:0!important}
       <main class="main-area">
         <header class="topbar">
           <div class="topbar-left"><button class="icon-button mobile-menu-button" id="mobile-menu" aria-label="Abrir menu"><i data-lucide="menu"></i></button><div><div class="topbar-context">ESPAÇO DE TRABALHO</div><h2 id="page-title">Visão clínica</h2></div></div>
-          <div class="topbar-actions"><span id="topbar-date" class="topbar-date"></span><span class="topbar-divider"></span><button class="icon-button topbar-profile" id="topbar-profile" aria-label="Meu perfil"><i data-lucide="user-round"></i></button></div>
+          <div class="topbar-actions"><span id="topbar-date" class="topbar-date"></span><span class="topbar-divider"></span><div class="system-language-picker" id="system-language-picker" aria-label="Idioma do sistema"><button type="button" class="system-language-option" data-lang="pt" aria-label="Português" title="Português"><img src="https://flagcdn.com/w40/br.png" alt="PT"></button><button type="button" class="system-language-option" data-lang="en" aria-label="English" title="English"><img src="https://flagcdn.com/w40/us.png" alt="EN"></button><button type="button" class="system-language-option" data-lang="es" aria-label="Español" title="Español"><img src="https://flagcdn.com/w40/es.png" alt="ES"></button></div><button class="icon-button topbar-profile" id="topbar-profile" aria-label="Meu perfil"><i data-lucide="user-round"></i></button></div>
         </header>
         <div id="platform-announcement-host" aria-live="polite"></div>
         <div id="page-content" class="page-content" tabindex="-1"></div>
@@ -6914,7 +6922,7 @@ function chooseAuthLanguage(lang){
   if(combo){combo.value=lang;combo.dispatchEvent(new Event('change'));}
   else{location.reload();}
 }
-document.querySelectorAll('.auth-language-option').forEach(button=>{
+document.querySelectorAll('.auth-language-option, .system-language-option').forEach(button=>{
   button.addEventListener('click',()=>chooseAuthLanguage(button.dataset.lang));
 });
 </script>
