@@ -8980,24 +8980,35 @@ try {
 @media(max-width:760px){.clinic-news-grid{grid-template-columns:1fr;gap:11px}.clinic-news-card{display:grid;grid-template-columns:42% 1fr}.clinic-news-image{min-height:150px;padding:12px}.clinic-news-image strong{font-size:14px}.clinic-news-copy{display:flex;flex-direction:column;justify-content:center;padding:12px}.clinic-news-copy p{min-height:0}.clinic-news-detail-hero{min-height:220px;padding:20px}}
 </style>
 <style id="lqe-consistent-system-buttons">
-/* Padronização global dos controles do sistema, preservando ações semânticas. */
+/* Botões de ação padronizados; elementos de conteúdo e identificação permanecem intactos. */
 #workspace button.button,
 #workspace button.button-primary,
 #workspace button.button-secondary,
 #workspace button.button-success,
 #workspace button.button-quiet,
-#workspace button:not(.nav-item):not(.sidebar-logout):not(.icon-button):not(.icon-button-dark):not(.button-danger):not(.clinic-news-category):not(.attendance-step):not(.attendance-step-back):not(.attendance-step-next):not(.system-language-option):not(.auth-language-option):not(.modal-close):not(.calendar-nav):not(.calendar-day):not(.tab-button):not(.segmented-option):not(.toggle-switch):not(.switch):not([role="switch"]):not([data-semantic-color]):not([class*="danger"]):not([class*="delete"]):not([class*="remove"]):not([class*="cancel"]):not([class*="logout"]):not([class*="back"]):not([class*="close"]) {
+#workspace button:not(.nav-item):not(.sidebar-logout):not(.icon-button):not(.icon-button-dark):not(.button-danger):not(.clinic-news-card):not(.attendance-step):not(.attendance-step-back):not(.attendance-step-next):not(.system-language-option):not(.auth-language-option):not(.modal-close):not(.calendar-nav):not(.calendar-day):not(.tab-button):not(.segmented-option):not(.toggle-switch):not(.switch):not([role="switch"]):not([data-semantic-color]):not([class*="danger"]):not([class*="delete"]):not([class*="remove"]):not([class*="cancel"]):not([class*="logout"]):not([class*="back"]):not([class*="close"]):not(.attendance-student-banner button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 31px;
+  padding: 9px 16px;
+  border: 1px solid #e1e4e2;
+  border-radius: 8px;
   background: #f3f4f3;
   color: #46534b;
-  border: 1px solid #e1e4e2;
-  box-shadow: 0 1px 2px rgb(28 39 32 / 5%);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .15px;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgba(25,45,35,.06);
 }
 #workspace button.button:hover:not(:disabled),
 #workspace button.button-primary:hover:not(:disabled),
 #workspace button.button-secondary:hover:not(:disabled),
 #workspace button.button-success:hover:not(:disabled),
 #workspace button.button-quiet:hover:not(:disabled),
-#workspace button:not(.nav-item):not(.sidebar-logout):not(.icon-button):not(.icon-button-dark):not(.button-danger):not(.clinic-news-category):not(.attendance-step):not(.attendance-step-back):not(.attendance-step-next):not(.system-language-option):not(.auth-language-option):not(.modal-close):not(.calendar-nav):not(.calendar-day):not(.tab-button):not(.segmented-option):not(.toggle-switch):not(.switch):not([role="switch"]):not([data-semantic-color]):not([class*="danger"]):not([class*="delete"]):not([class*="remove"]):not([class*="cancel"]):not([class*="logout"]):not([class*="back"]):not([class*="close"]):hover:not(:disabled) {
+#workspace button:not(.nav-item):not(.sidebar-logout):not(.icon-button):not(.icon-button-dark):not(.button-danger):not(.clinic-news-card):not(.attendance-step):not(.attendance-step-back):not(.attendance-step-next):not(.system-language-option):not(.auth-language-option):not(.modal-close):not(.calendar-nav):not(.calendar-day):not(.tab-button):not(.segmented-option):not(.toggle-switch):not(.switch):not([role="switch"]):not([data-semantic-color]):not([class*="danger"]):not([class*="delete"]):not([class*="remove"]):not([class*="cancel"]):not([class*="logout"]):not([class*="back"]):not([class*="close"]):not(.attendance-student-banner button):hover:not(:disabled) {
   background: #e9ecea;
   border-color: #d5dbd7;
   color: #35443b;
@@ -9011,7 +9022,7 @@ try {
   color: #b42318;
   border-color: #f2d2cf;
 }
-#workspace button svg,
+#workspace button:not(.nav-item):not(.icon-button):not(.icon-button-dark):not(.clinic-news-card) svg,
 #workspace .button svg,
 #workspace .icon-button svg,
 #workspace .icon-button-dark svg,
@@ -9022,9 +9033,6 @@ try {
   min-width: 16px;
   min-height: 16px;
   flex: 0 0 16px;
-}
-#workspace button:not(.nav-item):not(.icon-button):not(.icon-button-dark) svg {
-  flex-shrink: 0;
 }
 </style>
 <script>
