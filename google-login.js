@@ -42,20 +42,26 @@ if (form && submit && !document.getElementById("login-google")) {
   });
 }
 
-// Bloqueia a entrada na interface quando a autenticação ocorreu, mas o
-// administrador ainda não aprovou o acesso ao sistema.
+// Contas novas aguardam a aprovação do pagamento antes de entrar no sistema.
+// A validação também roda ao restaurar uma sessão já existente (INITIAL_SESSION),
+// para que uma conta pendente não continue usando uma sessão antiga.
 const pendingNoticeKey = "lq_access_pending_notice";
 if (sessionStorage.getItem(pendingNoticeKey) === "1") {
   sessionStorage.removeItem(pendingNoticeKey);
   const status = document.getElementById("lq-turnstile-status");
-  if (status) status.textContent = "Sua conta foi autenticada, mas o acesso ao sistema ainda aguarda aprovação do administrador.";
+  if (status) status.textContent = "Cadastro recebido! Seu acesso será liberado após a confirmação do pagamento pelo administrador.";
 }
 
+const checkedAuthUsers = new Set();
 supabase.auth.onAuthStateChange((event, session) => {
-  if (event !== "SIGNED_IN" || !session) return;
-  // A conta master é autorizada pela identidade verificada no Supabase e não deve
-  // ser enviada ao fluxo de aprovação de professores.
+  if (!["SIGNED_IN", "INITIAL_SESSION"].includes(event) || !session) return;
+  const userId = String(session.user?.id || "");
+  if (userId && checkedAuthUsers.has(userId)) return;
+  if (userId) checkedAuthUsers.add(userId);
+
+  // A conta master nunca passa pela fila de aprovação.
   if (String(session.user?.email || "").trim().toLowerCase() === "contato@legadoqueensina.com.br") return;
+
   window.setTimeout(async () => {
     try {
       const { data: allowed, error } = await supabase.rpc("professor_pode_acessar_sistema");
@@ -63,7 +69,7 @@ supabase.auth.onAuthStateChange((event, session) => {
         console.error("Não foi possível validar a aprovação da conta:", error);
         return;
       }
-      if (allowed === false) {
+      if (allowed !== true) {
         sessionStorage.setItem(pendingNoticeKey, "1");
         await supabase.auth.signOut();
         window.location.replace("/");
