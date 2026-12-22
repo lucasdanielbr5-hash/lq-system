@@ -7111,6 +7111,17 @@ const SOURCES = await (async () => {
   SOURCES[path] = source;
 })();
 
+/* __LQE_FINANCE_ORDER_V5: título, indicadores, abas e tabela na ordem do painel de referência. */
+(() => {
+  const path = 'pages/finance.js';
+  let source = SOURCES[path];
+  if (typeof source !== 'string') throw new Error('[Legado] Módulo financeiro não encontrado.');
+  const start = source.indexOf('export function renderFinance(');
+  if (start < 0) throw new Error('[Legado] Renderizador do Financeiro não encontrado.');
+  source = source.slice(0, start) + "export function renderFinance(query = '', kindFilter = 'all') {\n  const entries = monthEntries();\n  const totals = financeTotals(entries);\n  const sessions = completedSessions();\n  let content = '';\n  if (financeView === 'overview') content = overviewView(totals, entries, sessions, query, kindFilter);\n  else if (financeView === 'sessions') content = sessionsView(sessions);\n  else if (financeView === 'reports') content = reportsView(totals, entries, sessions);\n  else content = detailView(financeView, totals, entries, query, kindFilter);\n\n  const pageActions = '<div class=\"finance-reference-page-actions\">' +\n    financeMonthControl() +\n    '<button type=\"button\" class=\"finance-new-entry\" data-action=\"new-finance\"><i data-lucide=\"plus\"></i><span>Novo lançamento</span></button>' +\n    '</div>';\n  const headingEnd = content.indexOf('</section>');\n  if (headingEnd >= 0) content = content.slice(0, headingEnd) + pageActions + content.slice(headingEnd);\n\n  const kpiStart = content.indexOf('<section class=\"finance-reference-kpis\"');\n  const nav = '<nav class=\"finance-main-nav finance-reference-nav\" aria-label=\"Navegação financeira\">' +\n    financeNavButton('transactions', 'Movimentações') +\n    financeNavButton('received', 'Recebimentos') +\n    financeNavButton('receivable', 'A receber') +\n    financeNavButton('expenses', 'Despesas') +\n    financeNavButton('sessions', 'Atendimentos') +\n    financeNavButton('reports', 'Relatórios') +\n    '</nav>';\n  if (kpiStart >= 0) {\n    const kpiEnd = content.indexOf('</section>', kpiStart);\n    if (kpiEnd >= 0) content = content.slice(0, kpiEnd + 10) + nav + content.slice(kpiEnd + 10);\n  } else if (headingEnd >= 0) {\n    const refreshedHeadingEnd = content.indexOf('</section>');\n    content = content.slice(0, refreshedHeadingEnd + 10) + nav + content.slice(refreshedHeadingEnd + 10);\n  }\n\n  return `<section class=\"finance-experience\" aria-label=\"Financeiro\"><div class=\"finance-experience-inner\"><div class=\"finance-workspace-content\">${pendingReceiptNotice()}${content}<footer class=\"finance-experience-footer\"><span>LEGADO QUE ENSINA · FINANCEIRO</span><span>Período: ${escapeHTML(monthLabel())}</span></footer></div></div></section>`;\n}" + '\n';
+  SOURCES[path] = source;
+})();
+
 const urls = new Map();
 const pending = new Map();
 function resolvePath(from, spec) {
@@ -8593,5 +8604,59 @@ try {
 
 
 
+<style id="lqe-finance-order-v5">
+.workspace.finance-mode .finance-app-header{display:none!important}
+.workspace.finance-mode .finance-reference-heading,
+.workspace.finance-mode .finance-page-heading{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;
+ flex-wrap:wrap!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important
+}
+.workspace.finance-mode .finance-reference-heading>div:first-child,
+.workspace.finance-mode .finance-page-heading>div:first-child{min-width:0!important;flex:1 1 320px!important}
+.workspace.finance-mode .finance-reference-heading h1,
+.workspace.finance-mode .finance-page-heading h1{
+ margin:0!important;color:#37313f!important;font-family:inherit!important;
+ font-size:clamp(22px,2vw,27px)!important;font-weight:750!important;line-height:1.2!important;letter-spacing:-.035em!important
+}
+.workspace.finance-mode .finance-reference-heading p,
+.workspace.finance-mode .finance-page-heading p{
+ margin:5px 0 0!important;color:#827c89!important;font-size:11px!important;line-height:1.5!important
+}
+.workspace.finance-mode .finance-reference-page-actions{
+ display:flex!important;align-items:flex-end!important;justify-content:flex-end!important;gap:9px!important;flex:0 0 auto!important
+}
+.workspace.finance-mode .finance-reference-page-actions .finance-month-control{display:flex!important;flex-direction:column!important;gap:3px!important;width:145px!important}
+.workspace.finance-mode .finance-reference-page-actions .finance-month-control>span{color:#77717f!important;font-size:10px!important;font-weight:600!important}
+.workspace.finance-mode .finance-reference-page-actions .finance-month-control input{width:100%!important;height:35px!important;min-height:35px!important;padding:6px 9px!important;border:1px solid #dcd9e1!important;border-radius:7px!important;background:#fff!important;color:#47414f!important;font-size:11px!important;box-shadow:none!important}
+.workspace.finance-mode .finance-reference-page-actions .finance-new-entry{min-height:36px!important;padding:8px 13px!important}
+.workspace.finance-mode .finance-reference-period{display:none!important}
+.workspace.finance-mode .finance-reference-nav{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:wrap!important;
+ gap:5px!important;width:100%!important;min-width:0!important;margin:0!important;padding:0 0 10px!important;
+ border-bottom:1px solid #e8e5ec!important;background:transparent!important;overflow:visible!important
+}
+.workspace.finance-mode .finance-reference-nav .finance-nav-item{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:34px!important;
+ padding:7px 13px!important;border:1px solid transparent!important;border-radius:7px!important;
+ background:transparent!important;color:#716b79!important;font-family:inherit!important;font-size:11px!important;
+ font-weight:650!important;white-space:nowrap!important;box-shadow:none!important
+}
+.workspace.finance-mode .finance-reference-nav .finance-nav-item:hover{border-color:#e7e1ed!important;background:#faf8fc!important;color:#624184!important}
+.workspace.finance-mode .finance-reference-nav .finance-nav-item.is-active,
+.workspace.finance-mode .finance-reference-nav .finance-nav-item.active,
+.workspace.finance-mode .finance-reference-nav .finance-nav-item[aria-current="page"]{
+ border-color:#e3d8ed!important;background:#eee8f5!important;color:#604184!important
+}
+.workspace.finance-mode .finance-reference-kpis{margin-top:0!important}
+.workspace.finance-mode .finance-sessions-panel-head .finance-month-control{display:none!important}
+@media(max-width:760px){
+ .workspace.finance-mode .finance-reference-heading,
+ .workspace.finance-mode .finance-page-heading{align-items:flex-start!important;flex-direction:column!important}
+ .workspace.finance-mode .finance-reference-page-actions{width:100%!important;justify-content:flex-start!important}
+ .workspace.finance-mode .finance-reference-page-actions .finance-month-control{width:140px!important}
+ .workspace.finance-mode .finance-reference-nav{flex-wrap:nowrap!important;overflow-x:auto!important}
+ .workspace.finance-mode .finance-reference-nav .finance-nav-item{flex:0 0 auto!important}
+}
+</style>
 </body>
 </html>
