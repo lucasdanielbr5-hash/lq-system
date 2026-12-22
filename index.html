@@ -6839,7 +6839,7 @@ body{top:0!important}
       <div class="lq-access-mark">LQ</div>
       <h2 id="lq-access-gate-title">Verificando seu acesso</h2>
       <p id="lq-access-gate-message">Estamos confirmando a situação da sua conta.</p>
-      <button id="lq-access-gate-recheck" type="button" hidden>Verificar aprovação</button>
+      <button id="lq-access-gate-recheck" type="button" hidden>Verificar vínculo</button>
       <button id="lq-access-gate-action" type="button" hidden>Sair</button>
     </div>
   </div>
@@ -7106,16 +7106,16 @@ document.querySelectorAll('.auth-language-option').forEach(button=>{
     gate.hidden = false;
   };
   const hide = () => { gate.hidden = true; };
-  const showPending = () => show(
-    "Cadastro aguardando aprovação",
-    "Seu cadastro foi recebido. O acesso ao sistema será liberado depois que o administrador confirmar o pagamento.",
+  const showUnlinked = () => show(
+    "Conta sem vínculo com professor",
+    "Esta conta ainda não está vinculada a um cadastro de professor ativo. Solicite ao administrador que associe esta conta ao perfil do professor.",
     true
   );
 
   async function verifySession(session) {
     currentSession = session || null;
     if (!session?.user) {
-      if (denied && !manualLogout) showPending();
+      if (denied && !manualLogout) showUnlinked();
       else hide();
       return;
     }
@@ -7129,7 +7129,7 @@ document.querySelectorAll('.auth-language-option').forEach(button=>{
     }
 
     if (checkInFlight) return checkInFlight;
-    show("Verificando seu acesso", "Estamos confirmando se o pagamento da sua conta foi aprovado.");
+    show("Verificando vínculo", "Estamos conferindo se esta conta está vinculada a um perfil de professor ativo.");
 
     checkInFlight = (async () => {
       try {
@@ -7143,13 +7143,13 @@ document.querySelectorAll('.auth-language-option').forEach(button=>{
         }
 
         denied = true;
-        showPending();
+        showUnlinked();
       } catch (error) {
-        console.error("Falha ao validar o acesso pago:", error);
+        console.error("Falha ao validar o vínculo do professor:", error);
         denied = true;
         show(
-          "Acesso ainda não confirmado",
-          "Não foi possível validar o pagamento agora. Por segurança, o sistema permanece bloqueado. Tente verificar novamente.",
+          "Não foi possível confirmar o vínculo",
+          "Não foi possível consultar o perfil do professor agora. Por segurança, o sistema permanece bloqueado. Tente novamente.",
           true
         );
       } finally {
@@ -7168,13 +7168,13 @@ document.querySelectorAll('.auth-language-option').forEach(button=>{
       const session = data?.session || currentSession;
       if (session) await verifySession(session);
       else show(
-        "Cadastro aguardando aprovação",
-        "Sua sessão foi encerrada. Saia desta tela e entre novamente após a aprovação do pagamento.",
+        "Conta sem vínculo com professor",
+        "Não há sessão ativa. Entre novamente depois que o administrador vincular esta conta ao perfil do professor.",
         true
       );
     } catch (error) {
-      console.error("Falha ao revalidar o acesso:", error);
-      show("Acesso ainda não confirmado", "Não foi possível consultar a aprovação agora. O sistema continua bloqueado.", true);
+      console.error("Falha ao revalidar o vínculo:", error);
+      show("Vínculo não confirmado", "Não foi possível consultar o vínculo agora. O sistema continua bloqueado.", true);
     }
   });
 
@@ -8374,7 +8374,7 @@ try {
 })();
 </script>
 <script type="module" src="./phone-login.js"></script>
-<script type="module" src="./google-login.js?v=20261222-payment-gate-v3"></script>
+<script type="module" src="./google-login.js?v=20261222-professor-link-v1"></script>
 <script src="./attendance-activity-popups.js" defer></script>
 <style id="lq-auth-workspace-visibility-fix">
   #auth-view.is-hidden, #auth-view[hidden] { display: none !important; }
