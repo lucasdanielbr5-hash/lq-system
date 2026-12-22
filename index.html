@@ -7320,6 +7320,39 @@ async function buildModule(path) {
  SOURCES[path]=source;
 })();
 
+
+/* __LQE_STUDENT_CONTEXT_READ_PATCH_V1: ficha, edição e relatório usam o contexto persistido do aluno. */
+(() => {
+  let source = SOURCES['main.js'];
+  if (typeof source !== 'string') throw new Error('[Legado] Módulo principal não encontrado para integrar o contexto do aluno.');
+  const replaceOnce = (before, after, label) => {
+    const count = source.split(before).length - 1;
+    if (count !== 1) throw new Error('[Legado] Não foi possível aplicar a integração com segurança: ' + label + ' (ocorrências: ' + count + ').');
+    source = source.replace(before, after);
+  };
+
+  replaceOnce(
+    "  const student = studentById(requestedId) || (activeStudentDetailId ? studentById(activeStudentDetailId) : null) || null;\n  if (!student) return toast('Aluno não encontrado', 'error', 'Abra o prontuário pela lista de alunos e tente novamente.');\n  const studentId = String(student.id);",
+    "  const baseStudent = studentById(requestedId) || (activeStudentDetailId ? studentById(activeStudentDetailId) : null) || null;\n  if (!baseStudent) return toast('Aluno não encontrado', 'error', 'Abra o prontuário pela lista de alunos e tente novamente.');\n  const studentId = String(baseStudent.id);\n  const savedContext = state.activeStudentContext && String(state.activeStudentContext.student_id || '') === studentId ? state.activeStudentContext : {};\n  const student = { ...baseStudent, ...savedContext, id: baseStudent.id, student_id: baseStudent.id };",
+    'aba de contexto'
+  );
+
+  replaceOnce(
+    "function editStudent(id) { const student = studentById(id); if (student) showStudentForm(student); }",
+    "function editStudent(id) {\n  const student = studentById(id);\n  if (!student) return;\n  const context = state.activeStudentContext && String(state.activeStudentContext.student_id || '') === String(id) ? state.activeStudentContext : {};\n  showStudentForm({ ...student, ...context, id: student.id });\n}",
+    'edição do cadastro'
+  );
+
+  replaceOnce(
+    "value=\"\${escapeHTML(student.school || '')}\"></label><label class=\"field\" for=\"report-grade\"><span>Turma / ano escolar</span><input id=\"report-grade\" data-report-field=\"grade\" value=\"\${escapeHTML(student.grade || student.school_year || '')}\">",
+    "value=\"\${escapeHTML(context.school || context.school_name || student.school || '')}\"></label><label class=\"field\" for=\"report-grade\"><span>Turma / ano escolar</span><input id=\"report-grade\" data-report-field=\"grade\" value=\"\${escapeHTML(context.grade || context.school_grade || context.school_year || student.grade || student.school_year || '')}\">",
+    'relatório escolar'
+  );
+
+  SOURCES['main.js'] = source;
+})();
+/* __LQE_STUDENT_CONTEXT_READ_PATCH_V1_END */
+
 try {
   const entry = await buildModule('main.js');
   await import(entry);
