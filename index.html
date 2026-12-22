@@ -526,6 +526,10 @@ small {
   color: #c1e1cd;
 }
 
+ .system-language-picker{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:0 0 12px;color:#9fbbaa;font-size:10px;font-weight:600}
+.system-language-picker .auth-language-option{display:grid;place-items:center;width:32px;height:27px;padding:3px;border:1px solid #35166f;border-radius:4px;background:#35166f;cursor:pointer}
+.system-language-picker .auth-language-option img{display:block;width:22px;height:16px;object-fit:cover;border-radius:2px}
+.system-language-picker .auth-language-option:hover,.system-language-picker .auth-language-option:focus-visible{background:#5425a8;border-color:#5425a8;outline:2px solid #ffffff88;outline-offset:2px}
 .sidebar-footer {
   padding: 15px 5px 0;
   border-top: 1px solid rgb(255 255 255 / 13%);
@@ -6879,6 +6883,12 @@ body{top:0!important}
           </details>
         </div>
         <div class="sidebar-footer">
+          <div class="system-language-picker" aria-label="Idioma do sistema">
+            <span>Idioma</span>
+            <button type="button" class="auth-language-option" data-lang="pt" aria-label="Português" title="Português"><img src="https://flagcdn.com/w40/br.png" alt="Português"></button>
+            <button type="button" class="auth-language-option" data-lang="en" aria-label="English" title="English"><img src="https://flagcdn.com/w40/us.png" alt="English"></button>
+            <button type="button" class="auth-language-option" data-lang="es" aria-label="Español" title="Español"><img src="https://flagcdn.com/w40/es.png" alt="Español"></button>
+          </div>
           <div class="sidebar-person">
             <span id="sidebar-avatar" class="avatar">P</span>
             <span class="sidebar-person-copy"><strong id="sidebar-name">Profissional</strong><small id="sidebar-role">Área profissional</small></span>
