@@ -8966,7 +8966,7 @@ try {
 .clinic-news-image strong{position:relative;z-index:1;max-width:290px;color:#fff;font-size:17px;line-height:1.2;font-weight:700;letter-spacing:-.25px;text-shadow:0 1px 8px rgba(0,0,0,.18)}
 .clinic-news-copy{padding:12px 14px 14px}
 .clinic-news-copy p{margin:0;color:#68786f;font-size:12px;line-height:1.55;min-height:38px}
-.clinic-news-open{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:#356d51;font-size:11px;font-weight:700}
+.clinic-news-open{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:12px;padding:9px 16px;border:0;border-radius:8px;background:#176b45;color:#fff;font-size:11px;font-weight:750;letter-spacing:.15px;line-height:1;box-shadow:0 3px 8px rgba(23,107,69,.2);transition:background .18s ease,transform .18s ease,box-shadow .18s ease}.clinic-news-card:hover .clinic-news-open{background:#105638;transform:translateY(-1px);box-shadow:0 5px 12px rgba(23,107,69,.26)}
 .clinic-news-detail{max-width:920px;margin:0 auto;padding:4px 0 26px}
 .clinic-news-back{display:inline-flex;align-items:center;gap:7px;margin:4px 0 18px;padding:8px 12px;border:1px solid #e1e9e3;border-radius:9px;background:#fff;color:#456153;font-size:12px;font-weight:600;cursor:pointer}
 .clinic-news-detail-hero{position:relative;display:flex;align-items:flex-end;min-height:260px;padding:28px;border-radius:18px;overflow:hidden;background-size:cover;background-position:center}
@@ -8994,7 +8994,7 @@ try {
     if(!root.querySelector('.dashboard-layout')||root.querySelector('.clinic-news-section'))return;
     const section=document.createElement('section');
     section.className='clinic-news-section';
-    section.innerHTML='<div class="clinic-news-heading"><div><h2>Novidades e oportunidades</h2><p>Conteúdos e soluções para apoiar sua atuação profissional.</p></div></div><div class="clinic-news-grid">'+items.map((item,i)=>'<button type="button" class="clinic-news-card" data-clinic-news="'+i+'"><div class="clinic-news-image" style="background-image:url(&quot;'+item.image+'&quot;)"><span class="clinic-news-category">'+item.category+'</span><strong>'+item.title+'</strong></div><div class="clinic-news-copy"><p>'+item.subtitle+'</p><span class="clinic-news-open">Abrir <span aria-hidden="true">→</span></span></div></button>').join('')+'</div>';
+    section.innerHTML='<div class="clinic-news-heading"><div><h2>Novidades e oportunidades</h2><p>Conteúdos e soluções para apoiar sua atuação profissional.</p></div></div><div class="clinic-news-grid">'+items.map((item,i)=>'<button type="button" class="clinic-news-card" data-clinic-news="'+i+'"><div class="clinic-news-image" style="background-image:url(&quot;'+item.image+'&quot;)"><span class="clinic-news-category">'+item.category+'</span><strong>'+item.title+'</strong></div><div class="clinic-news-copy"><p>'+item.subtitle+'</p><span class="clinic-news-open">Saiba mais</span></div></button>').join('')+'</div>';
     const greeting=root.querySelector('.dashboard-welcome')||root.querySelector('.welcome-strip');
     const dashboard=root.querySelector('.dashboard-layout');
     if(greeting)greeting.insertAdjacentElement('afterend',section);
