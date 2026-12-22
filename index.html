@@ -7103,6 +7103,7 @@ import { createClient } from "@supabase/supabase-js";
   let currentSession = null;
   let activeToken = "";
   let pendingCheck = null;
+  let deniedSession = false;
 
   const show = (heading, detail, buttonVisible) => {
     if (!gate) return;
@@ -7114,18 +7115,26 @@ import { createClient } from "@supabase/supabase-js";
   const hide = () => {
     if (gate) gate.hidden = true;
   };
+  const showPending = () => show(
+    "Cadastro aguardando aprovação",
+    "Seu cadastro foi recebido. O acesso ao sistema será liberado depois que o administrador confirmar o pagamento.",
+    true
+  );
 
   async function verifySession(session) {
     currentSession = session || null;
     if (!session?.user) {
-      activeToken = "";
-      pendingCheck = null;
-      hide();
+      if (!deniedSession) {
+        activeToken = "";
+        pendingCheck = null;
+        hide();
+      }
       return;
     }
 
     const email = String(session.user.email || "").trim().toLowerCase();
     if (email === "contato@legadoqueensina.com.br") {
+      deniedSession = false;
       hide();
       return;
     }
@@ -7133,6 +7142,7 @@ import { createClient } from "@supabase/supabase-js";
     const token = session.access_token || session.user.id;
     if (token === activeToken && pendingCheck) return pendingCheck;
     activeToken = token;
+    deniedSession = false;
     show("Verificando seu acesso", "Estamos confirmando se o pagamento da sua conta foi aprovado.", false);
 
     pendingCheck = (async () => {
@@ -7141,22 +7151,23 @@ import { createClient } from "@supabase/supabase-js";
         if (error) throw error;
 
         if (allowed !== true) {
+          deniedSession = true;
           sessionStorage.setItem(noticeKey, "1");
-          show(
-            "Cadastro aguardando aprovação",
-            "Seu cadastro foi recebido. O acesso ao sistema será liberado depois que o administrador confirmar o pagamento.",
-            true
-          );
+          showPending();
+          const status = document.getElementById("lq-turnstile-status");
+          if (status) status.textContent = "Cadastro recebido. Seu acesso será liberado após a confirmação do pagamento pelo administrador.";
           await client.auth.signOut();
+          showPending();
           return;
         }
 
+        deniedSession = false;
         hide();
       } catch (error) {
         console.error("Falha ao validar o acesso pago:", error);
         show(
           "Não foi possível confirmar seu acesso",
-          "Por segurança, o sistema permanece bloqueado até a validação. Tente novamente.",
+          "Por segurança, o sistema permanece bloqueado até a validação. Saia e entre novamente para tentar.",
           true
         );
       } finally {
@@ -7168,6 +7179,7 @@ import { createClient } from "@supabase/supabase-js";
   }
 
   action.addEventListener("click", async () => {
+    deniedSession = false;
     try { await client.auth.signOut(); } catch (_) {}
     activeToken = "";
     currentSession = null;
@@ -7180,7 +7192,8 @@ import { createClient } from "@supabase/supabase-js";
       currentSession = null;
       activeToken = "";
       pendingCheck = null;
-      hide();
+      if (deniedSession) showPending();
+      else hide();
       return;
     }
     if (session) {
