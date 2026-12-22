@@ -7272,6 +7272,16 @@ async function buildModule(path) {
  SOURCES[path]=source;
 })();
 
+
+/* __LQE_CSV_RECORDS_BUTTON__ */
+(() => {
+ const path='pages/profile.js'; let source=SOURCES[path];
+ const before='<button type="button" class="button button-secondary button-wide" data-action="csv-export" data-dataset="appointments"><i data-lucide="download"></i>Exportar agenda e sessões (CSV)</button>';
+ const after=before+'<button type="button" class="button button-secondary button-wide" data-action="csv-export" data-dataset="records"><i data-lucide="download"></i>Exportar registros dos atendimentos (CSV)</button>';
+ if(source.includes(before) && !source.includes('data-dataset="records"')) source=source.replace(before,after);
+ SOURCES[path]=source;
+})();
+
 try {
   const entry = await buildModule('main.js');
   await import(entry);
