@@ -42,40 +42,5 @@ if (form && submit && !document.getElementById("login-google")) {
   });
 }
 
-// Contas novas aguardam a aprovação do pagamento antes de entrar no sistema.
-// A validação também roda ao restaurar uma sessão já existente (INITIAL_SESSION),
-// para que uma conta pendente não continue usando uma sessão antiga.
-const pendingNoticeKey = "lq_access_pending_notice";
-if (sessionStorage.getItem(pendingNoticeKey) === "1") {
-  sessionStorage.removeItem(pendingNoticeKey);
-  const status = document.getElementById("lq-turnstile-status");
-  if (status) status.textContent = "Cadastro recebido! Seu acesso será liberado após a confirmação do pagamento pelo administrador.";
-}
-
-const checkedAuthUsers = new Set();
-supabase.auth.onAuthStateChange((event, session) => {
-  if (!["SIGNED_IN", "INITIAL_SESSION"].includes(event) || !session) return;
-  const userId = String(session.user?.id || "");
-  if (userId && checkedAuthUsers.has(userId)) return;
-  if (userId) checkedAuthUsers.add(userId);
-
-  // A conta master nunca passa pela fila de aprovação.
-  if (String(session.user?.email || "").trim().toLowerCase() === "contato@legadoqueensina.com.br") return;
-
-  window.setTimeout(async () => {
-    try {
-      const { data: allowed, error } = await supabase.rpc("professor_pode_acessar_sistema");
-      if (error) {
-        console.error("Não foi possível validar a aprovação da conta:", error);
-        return;
-      }
-      if (allowed !== true) {
-        sessionStorage.setItem(pendingNoticeKey, "1");
-        await supabase.auth.signOut();
-        window.location.replace("/");
-      }
-    } catch (error) {
-      console.error("Falha ao validar o acesso:", error);
-    }
-  }, 0);
-});
+// A aprovação é controlada pelo bloqueio único de inicialização em index.html.
+// Este módulo mantém somente o botão de autenticação Google.
