@@ -7418,14 +7418,14 @@ function lqeRenderClinicBirthdays() {
       const photo = String(student.photo_url || '').trim();
       const safePhoto = /^(https?:\\/\\/|data:image\\/)/i.test(photo) ? photo : '';
       const initials = String(name).trim().split(/\\s+/).slice(0,2).map(part=>part[0]||'').join('').toUpperCase();
-      return '<article class="lqe-birthday-student">' + (safePhoto ? '<img src="' + esc(safePhoto) + '" alt="' + esc(name) + '" loading="lazy">' : '<span class="lqe-birthday-initials">' + esc(initials || 'A') + '</span>') + '<div><strong>' + esc(name) + '</strong><small>Dia ' + String(day).padStart(2,'0') + '</small></div><span class="lqe-birthday-cake">🎂</span></article>';
+      return '<button type="button" class="lqe-birthday-student" aria-label="Abrir Muralia para ' + esc(name) + '">' + (safePhoto ? '<img src="' + esc(safePhoto) + '" alt="" loading="lazy">' : '<span class="lqe-birthday-initials">' + esc(initials || 'A') + '</span>') + '<div><strong>' + esc(name) + '</strong><small>Dia ' + String(day).padStart(2,'0') + '</small></div><span class="lqe-birthday-cake">🎂</span></button>';
     }).join('') + '</div>' : '<p class="lqe-birthday-empty">Nenhum aniversariante cadastrado neste mês.</p>');
 }
 (() => {
   if (!document.getElementById('lqe-birthday-styles')) {
     const style = document.createElement('style');
     style.id = 'lqe-birthday-styles';
-    style.textContent = '.lqe-clinic-birthdays{margin:8px 0 12px;padding:8px 11px;border:1px solid #edf0ed;border-radius:9px;background:#fbfcfb;box-shadow:none}.lqe-birthday-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}.lqe-birthday-heading>div>span{display:none}.lqe-birthday-heading h2{margin:0;color:#647168;font-size:12px;font-weight:600}.lqe-birthday-heading p{display:none}.lqe-birthday-heading>b{display:grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:6px;background:#f0f3f0;color:#66736b;font-size:9px;font-weight:600}.lqe-birthday-grid{display:flex;flex-wrap:wrap;gap:6px}.lqe-birthday-student{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 7px 4px 4px;border:1px solid #eef0ee;border-radius:8px;background:#fff}.lqe-birthday-student img,.lqe-birthday-initials{width:26px;height:26px;flex:0 0 26px;border-radius:50%;object-fit:cover}.lqe-birthday-initials{display:grid;place-items:center;background:#f1f3f1;color:#68766c;font-size:9px;font-weight:700}.lqe-birthday-student>div{display:grid;gap:1px;min-width:0}.lqe-birthday-student strong{overflow:hidden;color:#647168;font-size:9px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}.lqe-birthday-student small{color:#929b94;font-size:8px}.lqe-birthday-cake{margin-left:1px;font-size:11px}.lqe-birthday-empty{margin:0;padding:1px 0;color:#929b94;font-size:9px}@media(max-width:760px){.lqe-clinic-birthdays{padding:7px 9px}.lqe-birthday-grid{gap:5px}}';
+    style.textContent = '.lqe-clinic-birthdays{margin:8px 0 12px;padding:8px 11px;border:1px solid #edf0ed;border-radius:9px;background:#fbfcfb;box-shadow:none}.lqe-birthday-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}.lqe-birthday-heading>div>span{display:none}.lqe-birthday-heading h2{margin:0;color:#647168;font-size:12px;font-weight:600}.lqe-birthday-heading p{display:none}.lqe-birthday-heading>b{display:grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:6px;background:#f0f3f0;color:#66736b;font-size:9px;font-weight:600}.lqe-birthday-grid{display:flex;flex-wrap:wrap;gap:6px}.lqe-birthday-student{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 7px 4px 4px;border:1px solid #eef0ee;border-radius:8px;background:#fff;width:auto;text-align:left;cursor:pointer;font:inherit;transition:background .16s ease,border-color .16s ease}.lqe-birthday-student:hover{background:#f6f8f6;border-color:#dce5dd}.lqe-birthday-student img,.lqe-birthday-initials{width:26px;height:26px;flex:0 0 26px;border-radius:50%;object-fit:cover}.lqe-birthday-initials{display:grid;place-items:center;background:#f1f3f1;color:#68766c;font-size:9px;font-weight:700}.lqe-birthday-student>div{display:grid;gap:1px;min-width:0}.lqe-birthday-student strong{overflow:hidden;color:#647168;font-size:9px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}.lqe-birthday-student small{color:#929b94;font-size:8px}.lqe-birthday-cake{margin-left:1px;font-size:11px}.lqe-birthday-empty{margin:0;padding:1px 0;color:#929b94;font-size:9px}@media(max-width:760px){.lqe-clinic-birthdays{padding:7px 9px}.lqe-birthday-grid{gap:5px}}';
     document.head.appendChild(style);
   }
   const root = document.querySelector('#page-content');
@@ -7440,6 +7440,86 @@ function lqeRenderClinicBirthdays() {
   SOURCES[path] = source;
 })();
 
+
+/* __LQE_BIRTHDAY_MURALIA_WAITLIST_DOCUMENTS_V1__ */
+(() => {
+  const pageRoot = () => document.getElementById('page-content');
+  const activePage = name => !!document.querySelector('#sidebar .nav-item.is-active[data-page="' + name + '"]');
+
+  // Aniversariante selecionado: abre a área Muralia pelo próprio menu do sistema.
+  document.addEventListener('click', event => {
+    const birthday = event.target.closest('.lqe-birthday-student');
+    if (!birthday) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const muralia = document.querySelector('#sidebar .nav-item[data-page="muralia"]');
+    if (muralia) muralia.click();
+  }, true);
+
+  const refresh = () => {
+    const root = pageRoot();
+    if (!root) return;
+
+    // Reproduz o tamanho de leitura da tabela de alunos apenas na Fila de espera.
+    root.classList.toggle('lqe-waitlist-readable', activePage('waitlist'));
+
+    // Padroniza o CTA "Preencher documentos" com o botão usado nos cards de notícias.
+    root.querySelectorAll('button,a,[role="button"],.document-template-cta').forEach(node => {
+      const label = String(node.innerText || node.textContent || '').replace(/\\s+/g, ' ').trim();
+      if (!/preencher\\s+documentos?/i.test(label)) return;
+      node.classList.add('lqe-document-fill-standard');
+      node.querySelectorAll(':scope > svg,:scope > i,:scope > [data-lucide],:scope > span > svg,:scope > span > i').forEach(icon => {
+        const iconName = String(icon.getAttribute('data-lucide') || icon.getAttribute('name') || '').toLowerCase();
+        if (!iconName || /arrow|chevron|caret|move-right|external-link/.test(iconName)) icon.remove();
+      });
+      node.querySelectorAll(':scope > span,:scope > strong').forEach(child => {
+        if (/^[\\s→➜➝➞›»]+$/.test(child.textContent || '')) child.remove();
+      });
+    });
+  };
+
+  if (pageRoot()) new MutationObserver(refresh).observe(pageRoot(), {childList:true,subtree:true});
+  document.addEventListener('click', event => {
+    if (event.target.closest('#sidebar .nav-item[data-page="waitlist"],#sidebar .nav-item[data-page="documents"]')) {
+      window.setTimeout(refresh, 80);
+      window.setTimeout(refresh, 350);
+    }
+  });
+  window.setInterval(refresh, 900);
+  window.setTimeout(refresh, 250);
+})();
+
+<style id="lqe-waitlist-documents-readability">
+#workspace #page-content.lqe-waitlist-readable tbody td,
+#workspace #page-content.lqe-waitlist-readable .data-table tbody td,
+#workspace #page-content.lqe-waitlist-readable .waitlist-table tbody td {
+  padding-top:16px!important;padding-bottom:16px!important;font-size:12px!important;vertical-align:middle!important
+}
+#workspace #page-content.lqe-waitlist-readable .student-ident{gap:11px!important;min-height:42px!important}
+#workspace #page-content.lqe-waitlist-readable .student-ident strong,
+#workspace #page-content.lqe-waitlist-readable [class*="waitlist"] strong{font-size:12px!important}
+#workspace #page-content.lqe-waitlist-readable .student-ident small,
+#workspace #page-content.lqe-waitlist-readable [class*="waitlist"] small{font-size:10px!important}
+#workspace #page-content.lqe-waitlist-readable .student-table-avatar,
+#workspace #page-content.lqe-waitlist-readable .avatar-student{width:42px!important;height:42px!important;min-width:42px!important;flex-basis:42px!important;font-size:11px!important}
+#workspace #page-content.lqe-waitlist-readable .status-badge{padding:7px 12px!important;border-radius:7px!important;font-size:10px!important;font-weight:700!important;line-height:1.35!important}
+#workspace #page-content.lqe-waitlist-readable .waitlist-intro strong{font-size:12px!important}
+#workspace #page-content.lqe-waitlist-readable .waitlist-intro p{font-size:11px!important}
+#workspace #page-content .lqe-document-fill-standard{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:flex-start!important;
+ margin-top:12px!important;padding:9px 16px!important;border:1px solid #e2e5e3!important;border-radius:8px!important;
+ background:#f3f4f3!important;color:#46534b!important;font-size:11px!important;font-weight:750!important;
+ letter-spacing:.15px!important;line-height:1!important;text-decoration:none!important;box-shadow:0 1px 3px rgba(25,45,35,.06)!important;
+ transition:background .18s ease,transform .18s ease,border-color .18s ease!important
+}
+#workspace #page-content .lqe-document-fill-standard:hover{background:#e9ecea!important;border-color:#d5dbd7!important;transform:translateY(-1px)!important}
+#workspace #page-content .lqe-document-fill-standard::before,
+#workspace #page-content .lqe-document-fill-standard::after{content:none!important;display:none!important}
+#workspace #page-content .lqe-document-fill-standard>svg,
+#workspace #page-content .lqe-document-fill-standard>i,
+#workspace #page-content .lqe-document-fill-standard>[data-lucide]{display:none!important}
+.lqe-birthday-student:focus-visible{outline:2px solid #91ad99;outline-offset:2px}
+</style>
 
 try {
   const entry = await buildModule('main.js');
