@@ -8239,105 +8239,97 @@ try {
 <script type="module" src="./teacher-account-linking.js?v=20261222-link-v2"></script>
 
 <style id="lq-system-white-menu">
-/* Navegação principal branca — mantém a estrutura e os módulos do sistema */
-#workspace #sidebar,
-#workspace #sidebar.is-open {
-  background: #fff !important;
-  color: #302744 !important;
-  border-bottom: 1px solid #e9e4ef !important;
-  box-shadow: 0 5px 22px rgba(39, 25, 62, .08) !important;
+/* Navegação de aplicativo: clara, compacta e distinta do site institucional. */
+#workspace #sidebar,#workspace #sidebar.is-open{
+  position:sticky!important;top:0!important;min-height:84px!important;
+  padding:17px clamp(18px,2.8vw,38px) 9px!important;
+  background:#fff!important;color:#303044!important;border:0!important;
+  border-bottom:1px solid #e7e5ed!important;
+  box-shadow:0 2px 10px rgba(28,25,45,.045)!important
 }
-#workspace #sidebar::after {
-  top: 0 !important;
-  bottom: auto !important;
-  height: 11px !important;
+#workspace #sidebar::after{
+  top:0!important;bottom:auto!important;height:10px!important;
+  background:linear-gradient(90deg,#5425a8 0 33.333%,#ffd34e 33.333% 66.666%,#68bd91 66.666% 100%)!important
 }
-#workspace #sidebar .sidebar-brand > span:last-child {
-  color: #302744 !important;
+#workspace #sidebar .sidebar-brand{
+  min-height:43px!important;padding:0 20px 0 0!important;border:0!important;
+  border-right:1px solid #ece9f1!important;gap:9px!important
 }
-#workspace #sidebar .sidebar-brand small {
-  color: #766d83 !important;
+#workspace #sidebar .sidebar-brand .brand-logo-image{
+  width:43px!important;height:42px!important;max-width:46px!important;object-fit:contain!important
 }
-#workspace #sidebar .nav-item,
-#workspace #sidebar .topnav-dropdown > summary {
-  color: #4b4357 !important;
+#workspace #sidebar .sidebar-brand>span:last-child{
+  color:#302744!important;font-size:12px!important;font-weight:750!important;letter-spacing:-.01em!important
 }
-#workspace #sidebar .nav-item:hover,
-#workspace #sidebar .topnav-dropdown:hover > summary,
-#workspace #sidebar .topnav-dropdown[open] > summary {
-  background: #f5f1fa !important;
-  color: #35166f !important;
+#workspace #sidebar .sidebar-brand small{color:#858091!important;font-size:7px!important;letter-spacing:.12em!important}
+#workspace #sidebar .sidebar-scroll{justify-content:flex-start!important;gap:7px!important}
+#workspace #sidebar .nav-item,#workspace #sidebar .topnav-dropdown>summary{
+  min-height:36px!important;padding:8px 11px!important;border:1px solid transparent!important;
+  border-radius:7px!important;background:transparent!important;color:#5f5b6c!important;
+  font-size:10px!important;font-weight:600!important;letter-spacing:.005em!important;
+  transition:background .16s ease,color .16s ease,border-color .16s ease!important
+}
+#workspace #sidebar .nav-item:hover,#workspace #sidebar .topnav-dropdown:hover>summary,
+#workspace #sidebar .topnav-dropdown[open]>summary{
+  border-color:#ebe5f2!important;background:#f8f6fb!important;color:#4a287b!important
 }
 #workspace #sidebar .nav-item.is-active,
-#workspace #sidebar .topnav-dropdown:has(.nav-item.is-active) > summary {
-  background: #eee7f8 !important;
-  color: #35166f !important;
-  box-shadow: none !important;
-  font-weight: 700 !important;
+#workspace #sidebar .topnav-dropdown:has(.nav-item.is-active)>summary{
+  border-color:#e7def2!important;background:#f1ebf8!important;color:#4b267f!important;
+  box-shadow:inset 0 -2px #7350a5!important;font-weight:750!important
 }
-#workspace #sidebar .topnav-menu {
-  background: #fff !important;
-  border: 1px solid #e7e1ed !important;
-  box-shadow: 0 14px 34px rgba(39, 25, 62, .13) !important;
+#workspace #sidebar .topnav-menu{
+  top:calc(100% + 7px)!important;min-width:220px!important;padding:6px!important;
+  border:1px solid #e8e4ed!important;border-radius:9px!important;background:#fff!important;
+  box-shadow:0 12px 28px rgba(35,27,51,.11)!important
 }
-#workspace #sidebar .topnav-menu .nav-item {
-  color: #51465f !important;
+#workspace #sidebar .topnav-menu .nav-item{
+  min-height:35px!important;justify-content:flex-start!important;padding:8px 10px!important;
+  border-color:transparent!important;background:transparent!important;color:#514b60!important;box-shadow:none!important
 }
-#workspace #sidebar .topnav-menu .nav-item:hover,
-#workspace #sidebar .topnav-menu .nav-item.is-active {
-  background: #f0e9fb !important;
-  color: #35166f !important;
+#workspace #sidebar .topnav-menu .nav-item:hover,#workspace #sidebar .topnav-menu .nav-item.is-active{
+  border-color:#eee7f6!important;background:#f4eff9!important;color:#492579!important;box-shadow:none!important
 }
-#workspace #sidebar .sidebar-footer {
-  border-color: #e9e4ef !important;
+#workspace #sidebar .sidebar-footer{
+  gap:8px!important;padding:0 0 0 14px!important;border:0!important;border-left:1px solid #ece9f1!important
 }
-#workspace #sidebar .sidebar-person-copy strong {
-  color: #302744 !important;
+#workspace #sidebar .sidebar-person-copy strong{color:#393448!important;font-size:10px!important}
+#workspace #sidebar .sidebar-person-copy small{color:#898496!important;font-size:8px!important}
+#workspace #sidebar .sidebar-person .avatar{
+  width:30px!important;height:30px!important;background:#f1ebf8!important;color:#5425a8!important
 }
-#workspace #sidebar .sidebar-person-copy small {
-  color: #81788d !important;
+#workspace #sidebar .sidebar-logout{
+  min-height:32px!important;padding:6px 8px!important;border:1px solid #e9e5ed!important;
+  border-radius:7px!important;background:#fff!important;color:#625c6e!important;font-size:9px!important
 }
-#workspace #sidebar .sidebar-person .avatar {
-  background: #ffd34e !important;
-  color: #35166f !important;
+#workspace #sidebar .sidebar-logout:hover,#workspace #sidebar .icon-button-dark:hover{
+  border-color:#dfd4ed!important;background:#f7f3fb!important;color:#4b267f!important
 }
-#workspace #sidebar .sidebar-logout {
-  border: 1px solid #e3ddea !important;
-  background: #fff !important;
-  color: #51465f !important;
-}
-#workspace #sidebar .sidebar-logout:hover,
-#workspace #sidebar .icon-button-dark:hover {
-  background: #f5f1fa !important;
-  color: #35166f !important;
-}
-#workspace #sidebar .icon-button-dark {
-  border-color: #e3ddea !important;
-  background: #fff !important;
-  color: #62576f !important;
-}
-/* No celular, o painel lateral e seus submenus também permanecem claros. */
-@media (max-width: 991px) {
-  #workspace #sidebar {
-    background: #fff !important;
-    border-right: 1px solid #e9e4ef !important;
+#workspace #sidebar .icon-button-dark{border-color:#e9e5ed!important;background:#fff!important;color:#716a7c!important}
+@media(max-width:991px){
+  #workspace #sidebar,#workspace #sidebar.is-open{
+    position:fixed!important;top:0!important;min-height:100dvh!important;
+    padding:22px 17px max(18px,env(safe-area-inset-bottom))!important;
+    border:0!important;border-right:1px solid #e7e5ed!important;background:#fff!important;
+    box-shadow:14px 0 36px rgba(29,25,43,.12)!important
   }
-  #workspace #sidebar .sidebar-brand {
-    border-bottom: 1px solid #e9e4ef !important;
+  #workspace #sidebar .sidebar-brand{
+    min-height:48px!important;padding:7px 0 15px!important;border:0!important;
+    border-bottom:1px solid #ece9f1!important
   }
-  #workspace #sidebar .topnav-dropdown {
-    border-bottom: 1px solid #eeeaf3 !important;
+  #workspace #sidebar .sidebar-scroll{align-items:stretch!important;gap:7px!important}
+  #workspace #sidebar .topnav-dropdown{border-bottom:1px solid #efedf2!important}
+  #workspace #sidebar .topnav-dropdown>summary{
+    min-height:42px!important;justify-content:space-between!important;color:#514b60!important
   }
-  #workspace #sidebar .topnav-dropdown > summary {
-    color: #4b4357 !important;
+  #workspace #sidebar .topnav-menu{
+    position:static!important;min-width:0!important;margin:3px 0 8px 8px!important;padding:5px!important;
+    border:0!important;border-left:2px solid #e7def2!important;border-radius:0!important;
+    background:#faf9fc!important;box-shadow:none!important
   }
-  #workspace #sidebar .topnav-menu {
-    background: #f8f6fb !important;
-    border-left: 2px solid #e4d9f0 !important;
-    box-shadow: none !important;
-  }
-  #workspace #sidebar .topnav-menu .nav-item {
-    color: #51465f !important;
+  #workspace #sidebar .topnav-menu .nav-item{color:#514b60!important}
+  #workspace #sidebar .sidebar-footer{
+    width:100%!important;padding:13px 0 0!important;border:0!important;border-top:1px solid #ece9f1!important
   }
 }
 </style>
