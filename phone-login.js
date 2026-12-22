@@ -21,7 +21,10 @@ function normalizePhone(value) {
   const raw = String(value || "").trim();
   if (!raw || raw.includes("@") || !/^[+\d\s().-]+$/.test(raw)) return null;
   const digits = raw.replace(/\D/g, "");
-  if (raw.startsWith("+")) return "+" + digits;
+  if (raw.startsWith("+")) {
+    if ((digits.length === 12 || digits.length === 13) && digits.startsWith("55")) return "+" + digits;
+    return null;
+  }
   if ((digits.length === 12 || digits.length === 13) && digits.startsWith("55")) return "+" + digits;
   if (digits.length === 10 || digits.length === 11) return "+55" + digits;
   return null;
@@ -29,11 +32,17 @@ function normalizePhone(value) {
 
 if (form && identifier && password && submit) {
   form.addEventListener("submit", async (event) => {
-    const phone = normalizePhone(identifier.value);
-    if (!phone) return;
+    const rawIdentifier = String(identifier.value || "").trim();
+    if (rawIdentifier.includes("@")) return;
 
+    const phone = normalizePhone(rawIdentifier);
     event.preventDefault();
     event.stopImmediatePropagation();
+
+    if (!phone) {
+      if (status) status.textContent = "Informe um celular válido com DDD.";
+      return;
+    }
 
     const captchaToken = window.__lqTurnstileToken || "";
     if (!captchaToken) {
@@ -47,20 +56,43 @@ if (form && identifier && password && submit) {
     if (status) status.textContent = "";
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        phone,
-        password: password.value
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/phone-login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          phone,
+          password: password.value,
+          captchaToken
+        })
       });
-      if (error) throw error;
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result?.error || "Telefone ou senha incorretos. Tente novamente.");
+      }
+      if (!result?.access_token || !result?.refresh_token) {
+        throw new Error("Não foi possível concluir o acesso. Tente novamente.");
+      }
+
+      const { error: sessionError } = await supabase.auth.setSession({
+        access_token: result.access_token,
+        refresh_token: result.refresh_token
+      });
+      if (sessionError) throw sessionError;
+
       window.location.reload();
     } catch (error) {
-      if (status) {
-        status.textContent = error?.message === "Invalid login credentials"
-          ? "Telefone ou senha incorretos. Confira se o telefone está cadastrado na sua conta."
-          : (error?.message || "Não foi possível entrar. Tente novamente.");
-      }
+      if (status) status.textContent = error?.message || "Não foi possível entrar. Tente novamente.";
       submit.disabled = false;
       submit.textContent = previousLabel;
+    } finally {
+      window.__lqTurnstileToken = "";
+      try {
+        if (window.turnstile) window.turnstile.reset();
+      } catch (_) {}
     }
   }, true);
 }
