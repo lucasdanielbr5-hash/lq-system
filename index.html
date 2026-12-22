@@ -9100,5 +9100,65 @@ try {
   #sidebar .topnav-menu .nav-item{font-size:14px!important}
 }
 </style>
+<script id="lqe-clinic-birthdays-source-patch">
+/* __LQE_CLINIC_BIRTHDAYS_PATCH__ */
+(() => {
+  const path = 'main.js';
+  let source = SOURCES[path];
+  if (typeof source !== 'string') return;
+  source += `
+function lqeRenderClinicBirthdays() {
+  const root = document.getElementById('page-content');
+  if (!root || !document.querySelector('.nav-item.is-active[data-page="dashboard"]')) return;
+  const students = Array.isArray(state.students) ? state.students : [];
+  const month = new Date().getMonth() + 1;
+  const parseBirthday = (student) => {
+    const raw = student.birth_date || student.date_of_birth || '';
+    const match = String(raw).match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
+    return match ? { month: Number(match[2]), day: Number(match[3]) } : null;
+  };
+  const birthdays = students
+    .filter(student => student.active !== false && student.status !== 'inactive')
+    .map(student => ({ student, birthday: parseBirthday(student) }))
+    .filter(item => item.birthday && item.birthday.month === month)
+    .sort((a,b) => a.birthday.day - b.birthday.day);
+  let section = root.querySelector('.lqe-clinic-birthdays');
+  if (!section) {
+    section = document.createElement('section');
+    section.className = 'lqe-clinic-birthdays';
+    const greeting = root.querySelector('.dashboard-welcome') || root.querySelector('.welcome-strip');
+    const news = root.querySelector('.clinic-news-section');
+    if (greeting) greeting.insertAdjacentElement('afterend', section);
+    else if (news) news.insertAdjacentElement('beforebegin', section);
+    else root.insertBefore(section, root.firstChild);
+  }
+  const monthName = new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(new Date());
+  const safe = value => typeof escapeHTML === 'function' ? escapeHTML(String(value ?? '')) : String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  section.innerHTML = '<div class="lqe-birthday-heading"><div><span class="lqe-birthday-kicker">CALENDÁRIO DA TURMA</span><h2>Aniversariantes do mês</h2><p>Quem celebra mais um ano em ' + safe(monthName) + '.</p></div><span class="lqe-birthday-count">' + birthdays.length + '</span></div>' +
+    (birthdays.length ? '<div class="lqe-birthday-grid">' + birthdays.map(({student,birthday}) => {
+      const name = typeof studentName === 'function' ? studentName(student) : (student.name || student.full_name || student.student_name || 'Aluno');
+      const rawPhoto = String(student.photo_url || '').trim();
+      const photo = /^(https?:\\/\\/|data:image\\/)/i.test(rawPhoto) ? rawPhoto : '';
+      const initials = String(name).trim().split(/\\s+/).slice(0,2).map(part => part.charAt(0)).join('').toUpperCase();
+      return '<article class="lqe-birthday-student">' +
+        (photo ? '<img class="lqe-birthday-photo" src="' + safe(photo) + '" alt="Foto de ' + safe(name) + '" loading="lazy">' : '<div class="lqe-birthday-photo lqe-birthday-initials" aria-label="Foto não cadastrada">' + safe(initials || 'A') + '</div>') +
+        '<div class="lqe-birthday-student-info"><strong>' + safe(name) + '</strong><span>Aniversário: dia ' + String(birthday.day).padStart(2,'0') + '</span></div>' +
+        '<span class="lqe-birthday-cake" aria-hidden="true">🎂</span></article>';
+    }).join('') + '</div>' : '<div class="lqe-birthday-empty"><span aria-hidden="true">🎈</span><div><strong>Nenhum aniversariante cadastrado neste mês</strong><p>Quando houver uma data de nascimento cadastrada, o aluno aparecerá aqui.</p></div></div>');
+}
+(() => {
+  const root = document.getElementById('page-content');
+  if (!root) return;
+  const render = () => { try { lqeRenderClinicBirthdays(); } catch (error) { console.warn('[Legado] Não foi possível atualizar aniversariantes:', error); } };
+  new MutationObserver(render).observe(root, { childList: true, subtree: true });
+  document.addEventListener('click', event => {
+    if (event.target.closest('.nav-item[data-page="dashboard"]')) window.setTimeout(render, 120);
+  });
+  window.setTimeout(render, 300);
+})();
+`;
+  SOURCES[path] = source;
+})();
+</script>
 </body>
 </html>
