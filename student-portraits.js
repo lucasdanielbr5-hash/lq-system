@@ -161,6 +161,38 @@
     #workspace #page-content .lqe-spreadsheet-table .student-table-avatar{width:48px!important;height:48px!important;min-width:48px!important;flex-basis:48px!important}
     #workspace #page-content .lqe-spreadsheet-table .student-indicator-list{margin-left:60px!important}
   }`;
+  css.textContent += [
+    "  /* Ajustes finos da planilha: respiro real entre as colunas e indicadores legíveis. */",
+    "  #workspace #page-content .lqe-spreadsheet-scroll{overflow-x:auto!important;overflow-y:visible!important;scrollbar-width:thin!important;scrollbar-color:#b9c8bc #f1f5f2!important;border:1px solid #dfe7e0!important;border-radius:6px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table{min-width:1175px!important;width:100%!important;border-collapse:separate!important;border-spacing:0!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table thead th{height:42px!important;padding:11px 13px!important;background:#f2f5f2!important;color:#53665a!important;border-right:1px solid #e3eae4!important;border-bottom:1px solid #d5dfd7!important;font-size:10px!important;letter-spacing:.055em!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table tbody tr{display:table-row!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table tbody tr:nth-child(even){background:#f9fbf9!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table tbody tr:hover{background:#f1f7f2!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table tbody td{display:table-cell!important;padding:12px 13px!important;vertical-align:middle!important;border-right:1px solid #edf1ed!important;border-bottom:1px solid #e5ebe6!important;background:inherit!important;color:#3e5045!important;font-size:11px!important;line-height:1.45!important;overflow-wrap:normal!important;word-break:normal!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table tbody td:first-child{position:sticky!important;left:0!important;z-index:2!important;min-width:360px!important;background:#fff!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table tbody tr:nth-child(even) td:first-child{background:#f9fbf9!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table tbody tr:hover td:first-child{background:#f1f7f2!important}",
+    "  #workspace #page-content .lqe-spreadsheet-students{table-layout:fixed!important}",
+    "  #workspace #page-content .lqe-spreadsheet-students thead th:nth-child(1),#workspace #page-content .lqe-spreadsheet-students tbody td:nth-child(1){width:31%!important;min-width:360px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-students thead th:nth-child(2),#workspace #page-content .lqe-spreadsheet-students tbody td:nth-child(2){width:15%!important;min-width:180px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-students thead th:nth-child(3),#workspace #page-content .lqe-spreadsheet-students tbody td:nth-child(3){width:18%!important;min-width:205px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-students thead th:nth-child(4),#workspace #page-content .lqe-spreadsheet-students tbody td:nth-child(4){width:14%!important;min-width:165px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-students thead th:nth-child(5),#workspace #page-content .lqe-spreadsheet-students tbody td:nth-child(5){width:9%!important;min-width:105px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-students thead th:nth-child(6),#workspace #page-content .lqe-spreadsheet-students tbody td:nth-child(6){width:13%!important;min-width:160px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist{table-layout:auto!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist thead th:first-child,#workspace #page-content .lqe-spreadsheet-waitlist tbody td:first-child{width:360px!important;min-width:360px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist thead th:not(:first-child),#workspace #page-content .lqe-spreadsheet-waitlist tbody td:not(:first-child){min-width:145px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist thead th:last-child,#workspace #page-content .lqe-spreadsheet-waitlist tbody td:last-child{min-width:160px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table .student-table-avatar{width:50px!important;height:50px!important;min-width:50px!important;flex-basis:50px!important;border-radius:6px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table .student-table-avatar>img{border-radius:6px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table .student-indicator-list{margin:6px 0 0!important;gap:5px!important;overflow-x:visible!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table .student-indicator{width:26px!important;min-width:26px!important;max-width:26px!important;height:26px!important;min-height:26px!important;flex:0 0 26px!important;border-radius:6px!important;padding:4px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table .student-indicator--presence{width:auto!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important;padding:4px 7px!important;gap:5px!important;height:26px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table .student-indicator--presence>span{display:inline!important;font-size:9px!important;font-weight:750!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table .student-indicator--contract{width:auto!important;min-width:0!important;max-width:130px!important;flex:0 0 auto!important;padding:4px 7px!important}",
+    "  @media(max-width:760px){#workspace #page-content .lqe-spreadsheet-table{min-width:1175px!important}#workspace #page-content .lqe-spreadsheet-table thead th{padding:10px 11px!important;font-size:9px!important}#workspace #page-content .lqe-spreadsheet-table tbody td{padding:10px 11px!important;font-size:10px!important}}"
+  ].join('');
   document.head.appendChild(css);
 
   function rowName(row) {
@@ -210,7 +242,7 @@
     } catch (error) { console.warn('[Legado] Presença indisponível.', error); }
   }
   const indicatorPaths = {
-    insurance: '<path d="M12 2.8 19 6v5.1c0 4.6-2.9 8-7 10.1-4.1-2.1-7-5.5-7-10.1V6l7-3.2Z"/><path d="M8.5 12h7m-3-3 3 3-3 3"/>',
+    insurance: '<path d="M12 3.5v14"/><path d="m6.5 12 5.5 5.5 5.5-5.5"/><path d="M5 20.5h14"/>',
     presence: '<path d="M4 19.5h16"/><path d="M6.5 16V11m5 5V6m5 10v-3"/><path d="m5 8 5-4 4 3 5-5"/>',
     accessibility: '<circle cx="12" cy="4.2" r="2.1"/><path d="M4.5 9.2h15M12 7v13.5m0-7.2-4.8 6.2M12 13.3l4.8 6.2"/>',
     'image-ok': '<rect x="2.8" y="4.2" width="18.4" height="15.6" rx="3"/><circle cx="8.4" cy="9.2" r="1.8"/><path d="m4.5 17 4.2-4 3.1 2.7 2.2-2 3.5 3.3"/><path d="m15.8 7.3 1.6 1.6 3-3.2"/>',
@@ -249,7 +281,7 @@
     const absent = related.filter(item => /falta|ausen|no.?show|absent/i.test(String(item.attendance_status || item.status || ''))).length;
     if (attended + absent) {
       const rate = Math.round(attended / (attended + absent) * 100);
-      list.appendChild(indicator('presence', 'Presença: ' + rate + '% · Faltas: ' + absent, rate + '%'));
+      list.appendChild(indicator('presence', 'Presença: ' + rate + '% · Faltas: ' + absent, rate + '% · ' + absent + 'F'));
     }
     row.dataset.lqeIndicatorsRendered = String(record.id);
   }
@@ -384,7 +416,7 @@
       if (!waitlist) await loadAttendance();
       const selector = waitlist ? '.waitlist-table,table.data-table' : '.student-table,table.data-table';
       host.querySelectorAll(selector).forEach(table => {
-        table.classList.add('lqe-directory-table','lqe-spreadsheet-table');
+        table.classList.add('lqe-directory-table','lqe-spreadsheet-table',waitlist ? 'lqe-spreadsheet-waitlist' : 'lqe-spreadsheet-students');
         if (!table.parentElement?.classList.contains('lqe-spreadsheet-scroll')) {
           const wrapper = document.createElement('div');
           wrapper.className = 'lqe-spreadsheet-scroll';
