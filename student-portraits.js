@@ -1,239 +1,258 @@
-/* Fotos 3x4 nas listas de alunos e fila de espera. */
+/* Avatares por sexo, edição rápida e abas unificadas de alunos/fila de espera. */
 (() => {
   const variants = [
-    {id:'neutral', label:'Avatar neutro', bg:'#e8eef7', hair:'#59463d', shirt:'#557da8'},
-    {id:'boy', label:'Menino', bg:'#e5efff', hair:'#49382f', shirt:'#3976bc'},
-    {id:'cap', label:'Menino com boné', bg:'#e3f4ed', hair:'#3c3029', shirt:'#238a78', cap:'#286b65'},
-    {id:'girl', label:'Menina', bg:'#fceaf0', hair:'#54382d', shirt:'#bd6587'},
-    {id:'bow', label:'Menina com laço', bg:'#fff0e4', hair:'#684333', shirt:'#d9788f', bow:'#e84d83'},
-    {id:'princess', label:'Princesa', bg:'#f1e9ff', hair:'#593d2e', shirt:'#9365c7', crown:true}
+    { id:'neutral', label:'Neutro', bg:'#e8eef7', hair:'#59463d', shirt:'#557da8', group:'all' },
+    { id:'boy', label:'Menino', bg:'#e5efff', hair:'#49382f', shirt:'#3976bc', group:'male' },
+    { id:'cap', label:'Menino com boné', bg:'#e3f4ed', hair:'#3c3029', shirt:'#238a78', cap:'#286b65', group:'male' },
+    { id:'girl', label:'Menina', bg:'#fceaf0', hair:'#54382d', shirt:'#bd6587', group:'female' },
+    { id:'bow', label:'Menina com laço', bg:'#fff0e4', hair:'#684333', shirt:'#d9788f', bow:'#e84d83', group:'female' },
+    { id:'princess', label:'Princesa', bg:'#f1e9ff', hair:'#593d2e', shirt:'#9365c7', crown:true, group:'female' }
   ];
-  const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function portrait(v){
-    const longHair=['girl','bow','princess'].includes(v.id);
+  const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+
+  function svgFor(v) {
+    const longHair = ['girl','bow','princess'].includes(v.id);
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 128"><rect width="96" height="128" fill="'+v.bg+'"/><circle cx="48" cy="48" r="39" fill="#fff" opacity=".26"/><path d="M7 128 Q8 98 30 94 L48 91 66 94 Q88 98 89 128Z" fill="'+v.shirt+'"/><path d="M39 78h18v19q-9 11-18 0Z" fill="#dca57f"/>'+(longHair?'<path d="M22 48Q18 15 48 13Q79 15 75 49L72 94Q64 99 60 92H36Q28 99 24 94Z" fill="'+v.hair+'"/>':'')+'<ellipse cx="48" cy="53" rx="24" ry="29" fill="#edb992"/><path d="M24 48Q19 17 48 16Q77 17 72 48Q63 34 49 32Q39 43 24 48Z" fill="'+v.hair+'"/><ellipse cx="39" cy="54" rx="2.2" ry="2.7" fill="#49352e"/><ellipse cx="57" cy="54" rx="2.2" ry="2.7" fill="#49352e"/><path d="M48 55l-2 8 4 1" fill="none" stroke="#c78d6c" stroke-width="1.3" stroke-linecap="round"/><path d="M41 70Q48 76 55 70" fill="none" stroke="#a94f52" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="64" r="3" fill="#e58d8b" opacity=".45"/><circle cx="62" cy="64" r="3" fill="#e58d8b" opacity=".45"/>'+(v.cap?'<path d="M20 39Q20 10 48 10Q73 10 76 39Z" fill="'+v.cap+'"/><path d="M43 37Q66 32 84 43Q62 46 43 40Z" fill="'+v.cap+'"/>':'')+(v.bow?'<path d="M64 22Q83 6 82 28Q68 35 64 25Q53 35 52 16Q60 11 64 22Z" fill="'+v.bow+'"/><circle cx="65" cy="24" r="4" fill="#f5a3c1"/>':'')+(v.crown?'<path d="M28 23L26 10 39 17 48 5 57 17 70 10 68 23Z" fill="#f3c95f" stroke="#c79834" stroke-width="1.5"/><circle cx="48" cy="17" r="2" fill="#ae6bcb"/>':'')+'</svg>';
   }
-  variants.forEach(v=>v.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(portrait(v)));
-  const style=document.createElement('style');
-  style.textContent='#workspace #page-content .student-table .student-table-avatar,#workspace #page-content.lqe-waitlist-readable .student-table-avatar,#workspace #page-content.lqe-waitlist-readable .avatar-student{width:72px!important;height:96px!important;min-width:72px!important;flex:0 0 72px!important;border-radius:9px!important;overflow:hidden!important;position:relative;box-shadow:0 2px 7px #172d2520;border:1px solid #dce5df;cursor:pointer}#workspace #page-content .student-table .student-table-avatar img,#workspace #page-content.lqe-waitlist-readable .student-table-avatar img,#workspace #page-content.lqe-waitlist-readable .avatar-student img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;position:absolute;inset:0}#workspace #page-content .student-table tbody td,#workspace #page-content.lqe-waitlist-readable tbody td{padding-top:12px!important;padding-bottom:12px!important;vertical-align:middle}#workspace #page-content .student-table .student-ident,#workspace #page-content.lqe-waitlist-readable .student-ident{gap:14px!important;min-height:96px!important}.lqe-portrait-picker{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:14px}.lqe-portrait-picker button{background:transparent;border:0;cursor:pointer;padding:3px;display:grid;gap:5px;justify-items:center;color:inherit;font:inherit}.lqe-portrait-picker img{width:60px;height:80px;border-radius:8px;object-fit:cover}';
-  document.head.appendChild(style);
-  let current=null;
-  const records={students:[],waitlist:[]}, pending=new Set();
-  const db=()=>window.lqeNewsDb;
-  const tableFor=()=>document.querySelector('#page-content')?.classList.contains('lqe-waitlist-readable')?'waitlist':'students';
-  async function load(t){if(!db()||pending.has(t))return;pending.add(t);const {data,error}=await db().from(t).select('id,name,avatar_key');if(!error){records[t]=data||[];schedule();}}
-  function recordFor(t,row,name){const id=row.dataset.id||row.dataset.studentId||row.dataset.waitlistId||row.querySelector('[data-id]')?.dataset.id;const direct=records[t].find(x=>x.id===id);if(direct)return direct;const matches=records[t].filter(x=>String(x.name).trim().toLowerCase()===name.trim().toLowerCase());return matches.length===1?matches[0]:null;}
-  const layout=document.createElement('style');
-  layout.textContent=`
-  /* Lista de cadastro: linhas contínuas, sem transformar cada aluno em card. */
-  #workspace #page-content .student-table,
-  #workspace #page-content table.data-table,
-  #workspace #page-content.lqe-waitlist-readable .waitlist-table,
-  #workspace #page-content.lqe-waitlist-readable .data-table{width:100%;min-width:760px;border-collapse:collapse;text-align:left}
-  #workspace #page-content .student-table thead th,
-  #workspace #page-content table.data-table thead th,
-  #workspace #page-content.lqe-waitlist-readable thead th{padding:13px 15px;background:#f7f9f7;border-bottom:1px solid #e4ebe5;color:#78857c;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-  #workspace #page-content .student-table tbody tr,
-  #workspace #page-content table.data-table tbody tr,
-  #workspace #page-content.lqe-waitlist-readable tbody tr{background:#fff;transition:background .15s ease}
-  #workspace #page-content .student-table tbody tr:hover,
-  #workspace #page-content table.data-table tbody tr:hover,
-  #workspace #page-content.lqe-waitlist-readable tbody tr:hover{background:#f8fbf8}
-  #workspace #page-content .student-table tbody td,
-  #workspace #page-content table.data-table tbody td,
-  #workspace #page-content.lqe-waitlist-readable tbody td{padding:12px 15px;border-bottom:1px solid #edf1ed;vertical-align:middle;font-size:12px}
-  #workspace #page-content .student-table tbody tr:last-child td,
-  #workspace #page-content table.data-table tbody tr:last-child td,
-  #workspace #page-content.lqe-waitlist-readable tbody tr:last-child td{border-bottom:0}
-  #workspace #page-content .student-table .student-ident,
-  #workspace #page-content table.data-table tbody td:first-child .student-ident,
-  #workspace #page-content.lqe-waitlist-readable .student-ident{display:flex;align-items:center;gap:14px;min-width:230px;max-width:none;min-height:96px;overflow:visible}
-  #workspace #page-content .student-table .student-table-avatar,
-  #workspace #page-content table.data-table tbody td:first-child .student-table-avatar,
-  #workspace #page-content.lqe-waitlist-readable .student-table-avatar,
-  #workspace #page-content.lqe-waitlist-readable .avatar-student{width:72px!important;height:96px!important;min-width:72px!important;flex:0 0 72px!important;border-radius:8px!important;overflow:hidden!important;border:1px solid #e0e8e1;box-shadow:0 2px 6px #172d2514;cursor:pointer}
-  #workspace #page-content .student-table .student-table-avatar img,
-  #workspace #page-content table.data-table tbody td:first-child .student-table-avatar img,
-  #workspace #page-content.lqe-waitlist-readable .student-table-avatar img,
-  #workspace #page-content.lqe-waitlist-readable .avatar-student img{width:100%!important;height:100%!important;object-fit:cover!important;position:absolute;inset:0}
-  #workspace #page-content .student-table .student-ident strong,
-  #workspace #page-content table.data-table tbody td:first-child .student-ident strong,
-  #workspace #page-content.lqe-waitlist-readable .student-ident strong{font-size:13px!important;max-width:none!important;white-space:normal!important}
-  .lqe-list-search{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #e2e9e3;border-radius:12px;background:#fff}
-  .lqe-list-search input{width:100%;min-width:0;min-height:40px;padding:9px 12px;border:1px solid #e0e8e1;border-radius:8px;background:#fbfcfb;color:#24372c;font:inherit;font-size:12px;outline:none}
-  .lqe-list-search input:focus{border-color:#83aa8d;box-shadow:0 0 0 3px #42806618}
-  .lqe-list-search-count{flex:0 0 auto;color:#718076;font-size:10px;white-space:nowrap}
-  @media(max-width:760px){#workspace #page-content .student-table,#workspace #page-content.lqe-waitlist-readable .waitlist-table,#workspace #page-content.lqe-waitlist-readable .data-table{min-width:680px}.lqe-list-search{position:sticky;top:0;z-index:3}}
-  `;
-  document.head.appendChild(layout);
-  const compact=document.createElement('style');
-  compact.id='lqe-compact-student-list';
-  compact.textContent=`
-    /* Escala da referência: abas baixas, tabela leve e linhas compactas. */
-    #workspace #page-content .student-table-avatar,#workspace #page-content .avatar-student{
-      display:inline-flex!important;position:relative!important;flex:0 0 22px!important;width:22px!important;height:22px!important;min-width:22px!important;
-      overflow:hidden!important;border:1px solid #e9ecea!important;border-radius:50%!important;background:#f1f4f2!important;box-shadow:none!important;cursor:pointer!important
-    }
-    #workspace #page-content .student-table-avatar img,#workspace #page-content .avatar-student img{
-      display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important
-    }
-    #workspace #page-content .student-ident{display:inline-flex!important;align-items:center!important;gap:7px!important;min-width:130px!important;min-height:0!important;max-width:none!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important}
-    #workspace #page-content .student-ident>span:last-child{display:flex!important;flex-direction:column!important;gap:1px!important;min-width:0!important}
-    #workspace #page-content .student-ident strong{display:block!important;margin:0!important;padding:0!important;max-width:none!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:#303a34!important;font-size:10px!important;font-weight:650!important;line-height:1.25!important}
-    #workspace #page-content .student-ident small{display:block!important;margin:0!important;color:#8a918c!important;font-size:8px!important;font-weight:400!important;line-height:1.25!important}
-    #workspace #page-content .student-table,#workspace #page-content table.data-table{width:100%!important;min-width:700px!important;border-collapse:collapse!important;border-spacing:0!important;background:#fff!important}
-    #workspace #page-content .student-table thead th,#workspace #page-content table.data-table thead th{height:24px!important;padding:4px 9px!important;background:#fafafa!important;border-bottom:1px solid #eeeeec!important;color:#858b87!important;font-size:8px!important;font-weight:650!important;letter-spacing:.025em!important;text-transform:uppercase!important;white-space:nowrap!important;text-align:left!important}
-    #workspace #page-content .student-table tbody td,#workspace #page-content table.data-table tbody td{height:36px!important;padding:4px 9px!important;border-bottom:1px solid #f0f0ee!important;background:#fff!important;color:#535a55!important;font-size:9px!important;line-height:1.3!important;vertical-align:middle!important}
-    #workspace #page-content .student-table tbody tr:hover td,#workspace #page-content table.data-table tbody tr:hover td{background:#fcfcfb!important}
-    #workspace #page-content .student-table tbody tr:last-child td,#workspace #page-content table.data-table tbody tr:last-child td{border-bottom:0!important}
-    #workspace #page-content .student-table td>strong,#workspace #page-content table.data-table td>strong{font-size:9px!important}
-    #workspace #page-content .student-table td>small,#workspace #page-content table.data-table td>small{margin-top:1px!important;font-size:8px!important}
-    #workspace #page-content .lqe-list-search{display:none!important}
-    #workspace #page-content .lqe-student-table-shell{overflow:hidden!important;border:1px solid #ededeb!important;border-radius:10px!important;background:#fff!important;box-shadow:0 1px 3px rgba(25,35,28,.035)!important}
-    #workspace #page-content .lqe-status-tabs-row th{height:29px!important;padding:3px 7px 0!important;background:#fff!important;border-bottom:1px solid #ededeb!important}
-    #workspace #page-content .lqe-status-tabs{display:flex!important;align-items:stretch!important;gap:5px!important;overflow-x:auto!important;padding:0!important;background:#fff!important}
-    #workspace #page-content .lqe-status-tab{display:flex!important;flex:1 1 0!important;min-width:0!important;align-items:center!important;justify-content:center!important;gap:3px!important;height:23px!important;min-height:23px!important;padding:0 7px!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:5px 5px 0 0!important;background:var(--lqe-tab-bg,#f8f8f7)!important;color:var(--lqe-tab-color,#858984)!important;font-size:8px!important;font-weight:650!important;line-height:1!important;white-space:nowrap!important;cursor:pointer!important}
-    #workspace #page-content .lqe-status-tab.is-active{border-bottom-color:var(--lqe-tab-accent,#cf9565)!important;background:var(--lqe-tab-active-bg,#fff9f3)!important;color:var(--lqe-tab-accent,#ad774d)!important}
-    #workspace #page-content .student-table .status-badge,#workspace #page-content table.data-table .status-badge,#workspace #page-content .student-table [data-lqe-status],#workspace #page-content table.data-table [data-lqe-status]{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:16px!important;padding:3px 6px!important;border:1px solid transparent!important;border-radius:5px!important;font-size:8px!important;font-weight:600!important;line-height:1.1!important;white-space:nowrap!important}
-    #workspace #page-content .lqe-tone-green{background:#def3ed!important;border-color:#ccebe2!important;color:#398b78!important}
-    #workspace #page-content .lqe-tone-yellow{background:#fbf3d8!important;border-color:#f1e7bd!important;color:#a78b37!important}
-    #workspace #page-content .lqe-tone-red{background:#fbe8e8!important;border-color:#f0d1d1!important;color:#ad6969!important}
-    #workspace #page-content .lqe-tone-blue{background:#e6f1fa!important;border-color:#d4e6f4!important;color:#5f91b8!important}
-    #workspace #page-content .lqe-tone-neutral{background:#f0f1ef!important;border-color:#e5e7e4!important;color:#778079!important}
-    @media(max-width:760px){#workspace #page-content .student-table,#workspace #page-content table.data-table{min-width:680px!important}#workspace #page-content .lqe-status-tab{min-width:72px!important;flex:0 0 auto!important}}
-  `;
-  document.head.appendChild(compact);
+  variants.forEach(v => { v.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgFor(v)); });
 
-  function storageKey(row,name){
-    const id=row.dataset.id||row.dataset.studentId||row.dataset.waitlistId||row.querySelector('[data-id]')?.dataset.id||name;
-    return 'lqe-portrait-v1:'+document.querySelector('#page-content')?.classList.contains('lqe-waitlist-readable')+':'+id;
+  const db = () => window.lqeNewsDb;
+  const root = () => document.getElementById('page-content');
+  const activePage = name => !!document.querySelector('#sidebar .nav-item.is-active[data-page="'+name+'"]');
+  const records = { students: [], waitlist: [] };
+  const loading = new Set();
+  const loaded = new Set();
+  let picker = null;
+
+  const css = document.createElement('style');
+  css.id = 'lqe-student-compact-avatar-styles';
+  css.textContent = [
+    '#workspace #page-content .student-ident{display:inline-flex!important;align-items:center!important;gap:7px!important;min-width:125px!important;min-height:0!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important}',
+    '#workspace #page-content .student-ident>span:last-child{display:flex!important;flex-direction:column!important;gap:1px!important;min-width:0!important}',
+    '#workspace #page-content .student-ident strong{display:block!important;margin:0!important;padding:0!important;max-width:none!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:#303a34!important;font-size:10px!important;font-weight:650!important;line-height:1.25!important}',
+    '#workspace #page-content .student-ident small{display:block!important;margin:0!important;color:#8a918c!important;font-size:8px!important;font-weight:400!important;line-height:1.25!important}',
+    '#workspace #page-content .student-table-avatar,#workspace #page-content .avatar-student,#workspace #page-content.lqe-waitlist-readable .student-table-avatar,#workspace #page-content.lqe-waitlist-readable .avatar-student{display:inline-flex!important;position:relative!important;flex:0 0 22px!important;width:22px!important;height:22px!important;min-width:22px!important;overflow:visible!important;border:0!important;border-radius:50%!important;background:#f1f4f2!important;box-shadow:none!important;cursor:default!important}',
+    '#workspace #page-content .student-table-avatar>img,#workspace #page-content .avatar-student>img,#workspace #page-content.lqe-waitlist-readable .student-table-avatar>img,#workspace #page-content.lqe-waitlist-readable .avatar-student>img{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important}',
+    '#workspace #page-content .student-avatar-edit{display:grid!important;place-items:center!important;position:absolute!important;right:-5px!important;bottom:-4px!important;z-index:2!important;width:13px!important;height:13px!important;min-width:13px!important;min-height:13px!important;padding:0!important;border:1px solid #fff!important;border-radius:50%!important;background:#e9efea!important;color:#587362!important;box-shadow:0 1px 3px #0002!important;cursor:pointer!important}',
+    '#workspace #page-content .student-avatar-edit svg{width:8px!important;height:8px!important;stroke-width:2.2!important}',
+    '#workspace #page-content .student-avatar-edit:hover{background:#dce9df!important}',
+    '#workspace #page-content .student-table tbody td,#workspace #page-content table.data-table tbody td{height:36px!important;padding:4px 9px!important;vertical-align:middle!important}',
+    '#workspace #page-content.lqe-waitlist-readable .student-table tbody td,#workspace #page-content.lqe-waitlist-readable table.data-table tbody td{height:36px!important;padding-top:4px!important;padding-bottom:4px!important}',
+    '#workspace #page-content.lqe-waitlist-readable .student-table-avatar,#workspace #page-content.lqe-waitlist-readable .avatar-student{width:22px!important;height:22px!important;min-width:22px!important;flex-basis:22px!important}',
+    '.lqe-student-area-tabs{display:flex;align-items:center;gap:5px;margin:0 0 14px;padding:4px;border:1px solid #e9eeea;border-radius:9px;background:#fafbfa;width:max-content;max-width:100%}',
+    '.lqe-student-area-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 13px;border:0;border-radius:6px;background:transparent;color:#7e8981;font-family:inherit;font-size:10px;font-weight:600;cursor:pointer;white-space:nowrap}',
+    '.lqe-student-area-tabs button.is-active{background:#eaf3ed;color:#35694e;box-shadow:0 1px 2px #152b1b0b}',
+    '.lqe-student-area-tabs button:hover:not(.is-active){background:#f0f3f0}',
+    '.lqe-avatar-picker{width:min(94vw,510px);padding:20px;border:0;border-radius:16px;background:#fff;color:#34443a;box-shadow:0 16px 55px #0003}',
+    '.lqe-avatar-picker::backdrop{background:#18221b66}',
+    '.lqe-avatar-picker h3{margin:0;text-align:left;font-size:15px}',
+    '.lqe-avatar-picker p{margin:5px 0 14px;color:#77837a;font-size:11px}',
+    '.lqe-avatar-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}',
+    '.lqe-avatar-choice{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 5px;border:1px solid #e9eeea;border-radius:10px;background:#fff;color:#526057;font-family:inherit;font-size:10px;font-weight:500;cursor:pointer}',
+    '.lqe-avatar-choice:hover{border-color:#b8cfbe;background:#f8fbf8}',
+    '.lqe-avatar-choice img{width:42px;height:42px;border-radius:50%;object-fit:cover}',
+    '.lqe-avatar-picker-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}',
+    '.lqe-avatar-picker-footer button{padding:7px 12px;border:1px solid #e2e7e3;border-radius:7px;background:#fff;color:#56645a;font-family:inherit;font-size:10px;font-weight:600;cursor:pointer}',
+    '@media(max-width:760px){.lqe-student-area-tabs{width:100%}.lqe-student-area-tabs button{flex:1;justify-content:center}}'
+  ].join('\n');
+  document.head.appendChild(css);
+
+  function rowName(row) {
+    const strong = row.querySelector('.student-ident strong,td:first-child strong,td:first-child b');
+    if (strong) return String(strong.textContent || '').trim();
+    return String(row.cells?.[0]?.textContent || '').trim().replace(/\s+/g,' ').slice(0,100);
   }
-  function apply(avatar,row){
-    if(avatar.querySelector('img:not([data-lqe-generated])')) return;
-    const name=row.querySelector('.student-ident strong,td strong')?.textContent.trim()||row.querySelector('td')?.textContent.trim()||'Aluno';
-    const key=storageKey(row,name);
-    const table=tableFor();const record=recordFor(table,row,name);let id=record?.avatar_key||'neutral';
-    const v=variants.find(x=>x.id===id)||variants[0];
-    let img=avatar.querySelector('img[data-lqe-generated]');
-    if(!img){img=document.createElement('img');img.dataset.lqeGenerated='1';img.alt='';avatar.appendChild(img);}
-    if(img.getAttribute('src')!==v.src)img.src=v.src;
-    if(!avatar.dataset.lqePortraitKey){
-      avatar.dataset.lqePortraitKey=key;
-      avatar.title='Escolher avatar de '+name;
-      avatar.tabIndex=0;avatar.setAttribute('role','button');avatar.setAttribute('aria-label',avatar.title);
-      const open=e=>{e.preventDefault();e.stopPropagation();show(avatar,table,row,name);};
-      avatar.addEventListener('click',open);avatar.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open(e);});
+  function rowId(row) {
+    return row.dataset.id || row.dataset.studentId || row.dataset.waitlistId ||
+      row.querySelector('[data-id]')?.dataset.id || row.querySelector('[data-student-id]')?.dataset.studentId || '';
+  }
+  function findRecord(type,row) {
+    const name = rowName(row);
+    const id = rowId(row);
+    if (id) {
+      const found = records[type].find(item => String(item.id) === String(id));
+      if (found) return found;
+    }
+    const matches = records[type].filter(item => normalize(item.name) === normalize(name));
+    return matches.length === 1 ? matches[0] : null;
+  }
+  async function loadRecords(type) {
+    if (!db() || loaded.has(type) || loading.has(type)) return;
+    loading.add(type);
+    try {
+      const fields = type === 'students' ? 'id,name,gender,avatar_key,photo_url' : 'id,name,gender,avatar_key';
+      const {data,error} = await db().from(type).select(fields).limit(500);
+      if (!error && Array.isArray(data)) {
+        records[type] = data;
+        loaded.add(type);
+      } else {
+        console.warn('[Legado] Não foi possível carregar os avatares da lista.',error);
+      }
+    } catch (error) {
+      console.warn('[Legado] Falha ao carregar os avatares.',error);
+    } finally {
+      loading.delete(type);
     }
   }
-  function show(avatar,table,row,name){
-    if(current)current.remove();
-    const dialog=document.createElement('dialog');current=dialog;
-    dialog.style.cssText='border:0;border-radius:18px;padding:20px;max-width:min(92vw,560px);box-shadow:0 15px 60px #0004;color:inherit;background:var(--surface,#fff)';
-    dialog.innerHTML='<h3 style="margin:0;text-align:center">Escolha o avatar</h3><p style="text-align:center;margin:8px 0">'+esc(name)+'</p><div class="lqe-portrait-picker"></div><div style="text-align:center"><button type="button" data-close>Fechar</button></div>';
-    const list=dialog.querySelector('.lqe-portrait-picker');
-    variants.forEach(v=>{const b=document.createElement('button');b.type='button';b.innerHTML='<img alt="" src="'+v.src+'"><span>'+esc(v.label)+'</span>';b.onclick=async()=>{const record=recordFor(table,row,name);if(!record||!db()){alert('Não foi possível identificar o cadastro. Recarregue a página.');return;}list.querySelectorAll('button').forEach(x=>x.disabled=true);const {data,error}=await db().from(table).update({avatar_key:v.id}).eq('id',record.id).select('id,avatar_key');list.querySelectorAll('button').forEach(x=>x.disabled=false);if(error||!data?.length){alert('Não foi possível salvar o avatar. Tente novamente.');return;}record.avatar_key=v.id;const img=avatar.querySelector('img[data-lqe-generated]');if(img)img.src=v.src;dialog.close();};list.appendChild(b);});
-    dialog.querySelector('[data-close]').onclick=()=>dialog.close();
-    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
-    dialog.addEventListener('close',()=>{dialog.remove();current=null;avatar.focus()});
-    document.body.appendChild(dialog);dialog.showModal();
+  function avatarVariant(record) {
+    const saved = variants.find(v => v.id === record?.avatar_key);
+    if (saved) return saved;
+    if (record?.gender === 'masculino') return variants.find(v => v.id === 'boy');
+    if (record?.gender === 'feminino') return variants.find(v => v.id === 'girl');
+    return variants[0];
   }
-  function installSearch(root, table, tableName){
-    const selector=tableName==='students'?'.student-table,table.data-table':'.waitlist-table,table.data-table';
-    root.querySelectorAll(selector).forEach(tbl=>{
-      if(tbl.dataset.lqeSearchReady==='1')return;
-      tbl.dataset.lqeSearchReady='1';
-      const bar=document.createElement('div');bar.className='lqe-list-search';
-      const input=document.createElement('input');input.type='search';input.placeholder=tableName==='students'?'Pesquisar aluno pelo nome...':'Pesquisar na fila pelo nome...';input.setAttribute('aria-label',input.placeholder);
-      const count=document.createElement('span');count.className='lqe-list-search-count';
-      bar.append(input,count);tbl.parentNode.insertBefore(bar,tbl);
-      const filter=()=>{const rows=Array.from(tbl.querySelectorAll('tbody tr'));const q=input.value.trim().toLocaleLowerCase('pt-BR');let visible=0;rows.forEach(row=>{const match=!q||row.textContent.toLocaleLowerCase('pt-BR').includes(q);row.hidden=!match;if(match)visible++;});count.textContent=visible+' de '+rows.length+' registro(s)';};
-      input.addEventListener('input',filter);filter();
-    });
+
+  function makeAvatar(row,type) {
+    const cell = row.cells?.[0];
+    if (!cell) return;
+    let ident = cell.querySelector('.student-ident');
+    if (!ident) {
+      const strong = cell.querySelector('strong,b');
+      if (!strong) return;
+      ident = document.createElement('span');
+      ident.className = 'student-ident';
+      const content = document.createElement('span');
+      Array.from(cell.childNodes).forEach(node => content.appendChild(node));
+      ident.appendChild(content);
+      cell.appendChild(ident);
+    }
+    let avatar = ident.querySelector('.student-table-avatar,.avatar-student');
+    if (!avatar) {
+      avatar = document.createElement('span');
+      avatar.className = 'student-table-avatar';
+      ident.prepend(avatar);
+    }
+    const name = rowName(row);
+    const record = findRecord(type,row);
+    const savedPhoto = record?.photo_url && /^https?:\/\//i.test(record.photo_url) ? record.photo_url : '';
+    const variant = avatarVariant(record);
+    let img = avatar.querySelector('img[data-lqe-avatar-image]');
+    if (!img) {
+      img = avatar.querySelector('img:not([data-lqe-avatar-image])');
+      if (img) img.dataset.lqeAvatarImage = 'true';
+    }
+    if (!img) {
+      img = document.createElement('img');
+      img.dataset.lqeAvatarImage = 'true';
+      img.alt = '';
+      avatar.appendChild(img);
+    }
+    const nextSrc = savedPhoto || img.getAttribute('src') || variant.src;
+    if (img.getAttribute('src') !== nextSrc) img.src = nextSrc;
+    avatar.dataset.lqeAvatarKey = record?.avatar_key || variant.id;
+    if (!avatar.querySelector('.student-avatar-edit')) {
+      const edit = document.createElement('span');
+      edit.className = 'student-avatar-edit';
+      edit.setAttribute('role','button');
+      edit.setAttribute('tabindex','0');
+      edit.setAttribute('aria-label','Editar foto de '+name);
+      edit.title = 'Editar foto';
+      edit.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>';
+      const open = event => {
+        event.preventDefault();
+        event.stopPropagation();
+        openPicker(type,row,avatar,name);
+      };
+      edit.addEventListener('click',open);
+      edit.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){open(event);}});
+      avatar.appendChild(edit);
+    }
+    avatar.title = 'Foto de '+name;
   }
-  function installStatusTabs(table, type){
-    const head=table.tHead||table.querySelector('thead');
-    if(!head)return;
-    const shell=table.parentElement;
-    if(shell)shell.classList.add('lqe-student-table-shell');
-    if(head.querySelector('.lqe-status-tabs-row'))return;
-    const rows=Array.from(table.querySelectorAll('tbody tr'));
-    const statusFor=row=>{
-      const cells=Array.from(row.cells||[]);
-      const cell=cells.length>=2?cells[cells.length-2]:null;
-      return String(cell?.innerText||'').replace(/\\s+/g,' ').trim()||'Sem situação';
-    };
-    const statuses=[...new Set(rows.map(statusFor))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
-    const counts=new Map(statuses.map(status=>[status,rows.filter(row=>statusFor(row)===status).length]));
-    const tr=document.createElement('tr');tr.className='lqe-status-tabs-row';
-    const th=document.createElement('th');th.colSpan=Math.max(1,head.querySelectorAll('tr:last-child th, tr:last-child td').length||table.querySelectorAll('thead th').length);
-    const nav=document.createElement('div');nav.className='lqe-status-tabs';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Filtrar por situação');
-    const options=[{value:'__all__',label:'Todos',count:rows.length},...statuses.map(status=>({value:status,label:status,count:counts.get(status)}))];
-    const toneFor=value=>{
-      const v=String(value).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
-      if(v==='todos'||v==='todas')return 'orange';
-      if(/pago|ativa|ativo|aprovad|concluid|confirmad/.test(v))return 'green';
-      if(/atras|vencid|inadimpl|cancelad|bloquead/.test(v))return 'red';
-      if(/rascunho|draft|novo|nova|avaliacao/.test(v))return 'blue';
-      if(/pendente|aguard|nao pago|unpaid|espera|fila/.test(v))return 'yellow';
-      return 'neutral';
-    };
-    const palette={orange:['#fff8f1','#fdf2e8','#c98f60'],green:['#f2faf7','#eaf6f1','#65a28e'],yellow:['#fffaf0','#fbf4df','#c2a44e'],red:['#fff6f6','#f9eeee','#c78686'],blue:['#f4f9fd','#eaf3fa','#7ca6c8'],neutral:['#f8f9f8','#eff2ef','#8b968e']};
-    const current=table.dataset.lqeStatusFilter||'__all__';
-    const select=value=>{
-      table.dataset.lqeStatusFilter=value;
-      nav.querySelectorAll('button').forEach(button=>{
-        const active=button.dataset.statusFilter===value;
-        button.classList.toggle('is-active',active);button.setAttribute('aria-selected',String(active));
-      });
-      rows.forEach(item=>{item.hidden=value!=='__all__'&&statusFor(item)!==value;});
-    };
-    options.forEach(option=>{
-      const button=document.createElement('button');button.type='button';button.className='lqe-status-tab';
-      button.dataset.statusFilter=option.value;button.setAttribute('role','tab');
-      const colors=palette[toneFor(option.label)];
-      button.style.setProperty('--lqe-tab-bg',colors[0]);button.style.setProperty('--lqe-tab-active-bg',colors[1]);button.style.setProperty('--lqe-tab-accent',colors[2]);button.style.setProperty('--lqe-tab-color',colors[2]);
-      button.textContent=option.label+' ('+option.count+')';
-      button.addEventListener('click',()=>select(option.value));nav.appendChild(button);
-    });
-    th.appendChild(nav);tr.appendChild(th);head.insertBefore(tr,head.firstChild);select(current);
-  }
-  function scan(){
-    const root=document.querySelector('#page-content');if(!root)return;
-    const isWaitlist=root.classList.contains('lqe-waitlist-readable')||!!document.querySelector('#sidebar .nav-item.is-active[data-page="waitlist"]');
-    const isStudents=!!document.querySelector('#sidebar .nav-item.is-active[data-page="students"],#sidebar .nav-item.is-active[data-page="alunos"]');
-    if(!isWaitlist&&!isStudents)return;
-    root.classList.toggle('lqe-waitlist-readable',isWaitlist);
-    root.querySelectorAll('.lqe-list-search').forEach(el=>el.remove());
-    const type=isWaitlist?'waitlist':'students';
-    const selector=isWaitlist?'.waitlist-table,table.data-table':'.student-table,table.data-table';
-    root.querySelectorAll(selector).forEach(table=>{
-      table.querySelectorAll('tbody tr').forEach(row=>{
-        const cells=Array.from(row.cells||[]);
-        const statusCell=cells.length>=2?cells[cells.length-2]:null;
-        if(statusCell){
-          const v=String(statusCell.innerText||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
-          const tone=/pago|ativa|ativo|aprovad|concluid|confirmad/.test(v)?'green':/atras|vencid|inadimpl|cancelad|bloquead/.test(v)?'red':/rascunho|draft|novo|avaliacao/.test(v)?'blue':/pendente|aguard|nao pago|unpaid|espera|fila/.test(v)?'yellow':'neutral';
-          const badge=statusCell.querySelector('.status-badge,[class*="badge"]');
-          if(badge)badge.classList.add('lqe-tone-'+tone);else statusCell.classList.add('lqe-tone-'+tone);
+
+  function openPicker(type,row,avatar,name) {
+    if (picker) picker.remove();
+    const record = findRecord(type,row);
+    const gender = record?.gender || '';
+    const available = variants.filter(v => v.group === 'all' || (gender==='masculino' && v.group==='male') || (gender==='feminino' && v.group==='female'));
+    picker = document.createElement('dialog');
+    picker.className = 'lqe-avatar-picker';
+    picker.innerHTML = '<h3>Editar foto do aluno</h3><p>'+escapeHTML(name)+'</p><div class="lqe-avatar-picker-grid"></div><div class="lqe-avatar-picker-footer"><button type="button" data-close>Fechar</button></div>';
+    const grid = picker.querySelector('.lqe-avatar-picker-grid');
+    available.forEach(variant => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'lqe-avatar-choice';
+      button.innerHTML = '<img alt="" src="'+variant.src+'"><span>'+escapeHTML(variant.label)+'</span>';
+      button.addEventListener('click',async () => {
+        if (!record || !db()) {
+          alert('Não foi possível localizar este cadastro. Atualize a lista e tente novamente.');
+          return;
         }
-        const cell=row.querySelector('td:first-child');if(!cell)return;
-        let ident=cell.querySelector('.student-ident');
-        if(!ident){
-          const strong=cell.querySelector('strong');if(!strong)return;
-          ident=document.createElement('span');ident.className='student-ident';
-          const textWrap=document.createElement('span');
-          const nodes=Array.from(cell.childNodes);
-          nodes.forEach(node=>{if(node.nodeType===Node.ELEMENT_NODE&&node.matches('.student-table-avatar,.avatar-student'))return;textWrap.appendChild(node);});
-          ident.appendChild(textWrap);cell.insertBefore(ident,cell.firstChild);
+        button.disabled = true;
+        const {data,error} = await db().from(type).update({avatar_key:variant.id}).eq('id',record.id).select('id,avatar_key');
+        button.disabled = false;
+        if (error || !data?.length) {
+          alert('Não foi possível salvar a foto. Tente novamente.');
+          return;
         }
-        let avatar=ident.querySelector('.student-table-avatar,.avatar-student');
-        if(!avatar){avatar=document.createElement('span');avatar.className='student-table-avatar';ident.prepend(avatar);}
-        apply(avatar,row);
+        record.avatar_key = variant.id;
+        const img = avatar.querySelector('img[data-lqe-avatar-image]');
+        if (img) img.src = record.photo_url || variant.src;
+        avatar.dataset.lqeAvatarKey = variant.id;
+        picker.close();
       });
-      installStatusTabs(table,type);
+      grid.appendChild(button);
+    });
+    picker.querySelector('[data-close]').addEventListener('click',() => picker.close());
+    picker.addEventListener('close',() => { picker.remove(); picker = null; });
+    document.body.appendChild(picker);
+    picker.showModal();
+  }
+
+  function installAreaTabs(host) {
+    if (host.querySelector('.lqe-student-area-tabs')) return;
+    const nav = document.createElement('nav');
+    nav.className = 'lqe-student-area-tabs';
+    nav.setAttribute('aria-label','Área de alunos e prontuários');
+    [
+      {page:'students',label:'Alunos e prontuários'},
+      {page:'waitlist',label:'Lista de espera'}
+    ].forEach(tab => {
+      const active = activePage(tab.page);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = active ? 'is-active' : '';
+      button.setAttribute('aria-current',active ? 'page' : 'false');
+      button.textContent = tab.label;
+      button.addEventListener('click',() => {
+        const target = document.querySelector('#sidebar .nav-item[data-page="'+tab.page+'"]');
+        if (target && !activePage(tab.page)) target.click();
+      });
+      nav.appendChild(button);
+    });
+    host.insertBefore(nav,host.firstChild);
+  }
+
+  let scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(async () => {
+      scheduled = false;
+      const host = root();
+      if (!host) return;
+      const students = activePage('students');
+      const waitlist = activePage('waitlist');
+      if (!students && !waitlist) return;
+      installAreaTabs(host);
+      host.classList.toggle('lqe-waitlist-readable',waitlist);
+      const type = waitlist ? 'waitlist' : 'students';
+      await loadRecords(type);
+      const selector = waitlist ? '.waitlist-table,table.data-table' : '.student-table,table.data-table';
+      host.querySelectorAll(selector).forEach(table => {
+        table.querySelectorAll('tbody tr').forEach(row => makeAvatar(row,type));
+      });
     });
   }
-  let scheduled=false;function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;scan()})}
-  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
-  document.addEventListener('click',schedule,true);window.addEventListener('lqe-news-db-ready',schedule);schedule();
+
+  const host = root();
+  if (host) new MutationObserver(schedule).observe(host,{childList:true,subtree:true});
+  document.addEventListener('click',event => {
+    const nav = event.target.closest('#sidebar .nav-item[data-page="students"],#sidebar .nav-item[data-page="waitlist"]');
+    if (nav) window.setTimeout(schedule,140);
+  });
+  window.addEventListener('lqe-news-db-ready',schedule);
+  schedule();
 })();
