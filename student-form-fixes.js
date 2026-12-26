@@ -21,16 +21,7 @@
   }
 
   function findStudentForm() {
-    const selectors = [
-      '#page-content form',
-      '#page-content [role="dialog"]',
-      '#page-content dialog',
-      '#page-content .modal',
-      '#page-content .modal-content',
-      'body > dialog',
-      'body > .modal',
-      '.modal form'
-    ].join(',');
+    const selectors = 'form,[role="dialog"],dialog,.modal,.modal-content,.modal-body';
     const candidates = Array.from(document.querySelectorAll(selectors)).filter(node => {
       if (node.querySelector('[data-lqe-student-gender]')) return false;
       const fields = Array.from(node.querySelectorAll('input:not([type="hidden"]),select,textarea'));
@@ -123,7 +114,7 @@
 
   function addGenderToPayload(payload) {
     const selects = Array.from(document.querySelectorAll('[data-lqe-student-gender]'));
-    const select = selects.reverse().find(node => node.isConnected && node.closest('#page-content, [role="dialog"], dialog, .modal'));
+    const select = selects.reverse().find(node => node.isConnected && !node.disabled && node.getClientRects().length > 0);
     if (!select) return payload;
     const value = select.value || null;
     const changed = select.dataset.userChanged === '1';
