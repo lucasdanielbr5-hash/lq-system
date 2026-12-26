@@ -9644,6 +9644,39 @@ try {
   #sidebar .topnav-dropdown > summary,
   #sidebar .topnav-menu .nav-item{font-size:14px!important}
 }
+
+/* Hierarquia visual por ordem dos próximos atendimentos */
+.appointment-list .dashboard-appointment-item{position:relative;border-left:3px solid #dce5df!important}
+.appointment-list .dashboard-appointment-item:nth-child(1){border:1px solid #b9d9c2!important;border-left:4px solid #27834b!important;background:linear-gradient(100deg,#f0f8f1 0%,#fff 48%)!important}
+.appointment-list .dashboard-appointment-item:nth-child(2){border:1px solid #c8d9ec!important;border-left:4px solid #5687b9!important;background:linear-gradient(100deg,#f2f7fc 0%,#fff 48%)!important}
+.appointment-list .dashboard-appointment-item:nth-child(3){border:1px solid #ead9b8!important;border-left:4px solid #c18b32!important;background:linear-gradient(100deg,#fcf8ef 0%,#fff 48%)!important}
+.appointment-list .dashboard-appointment-item:nth-child(n+4){border-left:3px solid #cbd5ce!important;background:#fff!important}
+.appointment-list .dashboard-appointment-item:nth-child(1) .appointment-date-block{background:#e1f1e5!important;border-color:#b9d9c2!important}
+.appointment-list .dashboard-appointment-item:nth-child(1) .appointment-date-block strong{color:#216d3c!important}
+.appointment-list .dashboard-appointment-item:nth-child(2) .appointment-date-block{background:#e8f0f9!important;border-color:#c8d9ec!important}
+.appointment-list .dashboard-appointment-item:nth-child(2) .appointment-date-block strong{color:#416f9f!important}
+.appointment-list .dashboard-appointment-item:nth-child(3) .appointment-date-block{background:#f7efdf!important;border-color:#ead9b8!important}
+.appointment-list .dashboard-appointment-item:nth-child(3) .appointment-date-block strong{color:#986b25!important}
+.appointment-list .dashboard-appointment-item:nth-child(1) .appointment-student-row:after,
+.appointment-list .dashboard-appointment-item:nth-child(2) .appointment-student-row:after,
+.appointment-list .dashboard-appointment-item:nth-child(3) .appointment-student-row:after{display:inline-flex;flex:0 0 auto;align-items:center;padding:3px 6px;border-radius:4px;font:800 7px/1 var(--font-body);letter-spacing:.06em}
+.appointment-list .dashboard-appointment-item:nth-child(1) .appointment-student-row:after{content:"PRÓXIMO";background:#dcefe1;color:#216d3c}
+.appointment-list .dashboard-appointment-item:nth-child(2) .appointment-student-row:after{content:"EM SEGUIDA";background:#e4eef9;color:#416f9f}
+.appointment-list .dashboard-appointment-item:nth-child(3) .appointment-student-row:after{content:"DEPOIS";background:#f5ecd9;color:#986b25}
+.dashboard-appointment-item .appointment-end .table-action{width:auto!important;min-width:62px!important;min-height:30px!important;padding:0 9px!important;border:1px solid #cbd9ce!important;border-radius:7px!important;background:#fff!important;color:#315f42!important;font:750 9px/1 var(--font-body)!important;white-space:nowrap!important}
+.dashboard-appointment-item .appointment-end .table-action svg{display:none!important}
+.dashboard-appointment-item .appointment-end .table-action:after{content:"Abrir"}
+.dashboard-appointment-item:nth-child(1) .appointment-end .table-action{border-color:#b9d9c2!important;color:#216d3c!important}
+.dashboard-appointment-item:nth-child(2) .appointment-end .table-action{border-color:#c8d9ec!important;color:#416f9f!important}
+.dashboard-appointment-item:nth-child(3) .appointment-end .table-action{border-color:#ead9b8!important;color:#986b25!important}
+.dashboard-appointment-item .appointment-end .table-action:hover{filter:brightness(.97);box-shadow:0 2px 5px rgb(24 48 35 / 8%)!important}
+@media(max-width:760px){
+ .appointment-list .dashboard-appointment-item:nth-child(1) .appointment-student-row:after,
+ .appointment-list .dashboard-appointment-item:nth-child(2) .appointment-student-row:after,
+ .appointment-list .dashboard-appointment-item:nth-child(3) .appointment-student-row:after{font-size:6px;padding:3px 5px}
+ .dashboard-appointment-item .appointment-end .table-action{min-width:56px!important;min-height:27px!important}
+}
+
 </style>
 
 <script src="./news-admin.js"></script>
