@@ -7592,17 +7592,17 @@ async function lqeRenderClinicBirthdays() {
 
 
 
-/* __LQE_DASHBOARD_HOUR_ANALYTICS_V1__ */
+/* __LQE_DASHBOARD_HOUR_ANALYTICS_V2__ */
 (() => {
   const path = 'main.js';
-  let source = SOURCES[path];
-  if (typeof source !== 'string') throw new Error('[Legado] Módulo principal indisponível para os gráficos do dashboard.');
-  source += `
-function lqeRenderDashboardHourAnalytics() {
+  const source = SOURCES[path];
+  if (typeof source !== 'string') return;
+  SOURCES[path] = source + `
+function lqeRenderDashboardAnalytics() {
   const root = document.querySelector('#page-content');
   if (!root || !document.querySelector('#sidebar .nav-item.is-active[data-page="dashboard"]')) return;
-  const normalizeTitle = value => String(value || '').replace(/\\s+/g,' ').trim().toLocaleLowerCase('pt-BR');
-  const heading = [...root.querySelectorAll('h1,h2,h3,h4,h5,h6')].find(el => normalizeTitle(el.textContent) === 'próximos atendimentos');
+  const normalize = value => String(value || '').replace(/\\s+/g, ' ').trim().toLocaleLowerCase('pt-BR');
+  const heading = [...root.querySelectorAll('h1,h2,h3,h4,h5,h6')].find(el => normalize(el.textContent) === 'próximos atendimentos');
   if (!heading) return;
   const panel = heading.closest('.panel,.dashboard-card,section,article') || heading.parentElement;
   if (!panel || !panel.parentElement) return;
@@ -7611,43 +7611,82 @@ function lqeRenderDashboardHourAnalytics() {
     section = document.createElement('section');
     section.className = 'lqe-dashboard-hour-analytics';
   }
-  if (panel.nextElementSibling !== section) panel.insertAdjacentElement('afterend',section);
-  const rows = Array.isArray(state.appointments) ? state.appointments : [];
+  if (panel.nextElementSibling !== section) panel.insertAdjacentElement('afterend', section);
+
+  const appointments = Array.isArray(state.appointments) ? state.appointments : [];
   const now = new Date();
   const cutoff = new Date(now);
   cutoff.setDate(cutoff.getDate() - 90);
-  const counts = new Map();
-  rows.forEach(item => {
+  const hours = new Map();
+  appointments.forEach(item => {
     const rawDate = item.appointment_date || item.date || '';
-    const date = rawDate ? new Date(String(rawDate).slice(0,10) + 'T12:00:00') : null;
+    const date = rawDate ? new Date(String(rawDate).slice(0, 10) + 'T12:00:00') : null;
     if (!date || Number.isNaN(date.getTime()) || date < cutoff || date > now) return;
-    const status = String(item.status || item.attendance_status || '').toLocaleLowerCase('pt-BR');
+    const status = normalize(item.status || item.attendance_status || '');
     if (/cancel|cancelad|faltou|no.?show/.test(status)) return;
-    const rawTime = String(item.appointment_time || item.start_time || item.time || '').trim();
-    const match = rawTime.match(/^(\\d{1,2}):\\d{2}/);
+    const match = String(item.appointment_time || item.start_time || item.time || '').trim().match(/^(\\d{1,2}):\\d{2}/);
     if (!match) return;
     const hour = Number(match[1]);
     if (hour < 0 || hour > 23) return;
-    counts.set(hour,(counts.get(hour)||0)+1);
+    hours.set(hour, (hours.get(hour) || 0) + 1);
   });
-  const ranked = [...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,7).sort((a,b)=>a[0]-b[0]);
-  const max = Math.max(1,...ranked.map(item=>item[1]));
-  const esc = value => String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const total = ranked.reduce((sum,item)=>sum+item[1],0);
-  section.innerHTML = '<header class="lqe-dashboard-analytics-heading"><div><span>ANÁLISE DA ROTINA</span><h2>Quais horários você mais atende?</h2><p>Distribuição dos atendimentos registrados nos últimos 90 dias.</p></div><strong>'+total+'</strong></header>' +
-    (ranked.length ? '<div class="lqe-dashboard-hour-chart" role="img" aria-label="Atendimentos por horário">' + ranked.map(([hour,count])=>'<div class="lqe-dashboard-hour-row"><span>'+String(hour).padStart(2,'0')+'h</span><div><i style="width:'+Math.round(count/max*100)+'%"></i></div><b>'+count+'</b></div>').join('') + '</div><p class="lqe-dashboard-chart-footnote">Horários com maior frequência entre os registros válidos.</p>' : '<div class="lqe-dashboard-chart-empty">Ainda não há atendimentos suficientes nos últimos 90 dias para identificar seus horários mais frequentes.</div>');
+  const topHours = [...hours.entries()].sort((a,b) => b[1]-a[1]).slice(0,7).sort((a,b) => a[0]-b[0]);
+  const hourMax = Math.max(1, ...topHours.map(item => item[1]));
+  const hourTotal = topHours.reduce((sum,item) => sum + item[1], 0);
+  const hourHtml = topHours.length
+    ? '<div class="lqe-dashboard-hour-chart" role="img" aria-label="Atendimentos por horário">' + topHours.map(([hour,count]) => '<div class="lqe-dashboard-hour-row"><span>' + String(hour).padStart(2,'0') + 'h</span><div><i style="width:' + Math.round(count/hourMax*100) + '%"></i></div><b>' + count + '</b></div>').join('') + '</div><p class="lqe-dashboard-chart-footnote">Registros dos últimos 90 dias, sem cancelamentos e faltas.</p>'
+    : '<div class="lqe-dashboard-chart-empty">Ainda não há registros suficientes nos últimos 90 dias para identificar os horários mais frequentes.</div>';
+
+  const students = Array.isArray(state.students) ? state.students : [];
+  const activeStudents = students.filter(student => student.active !== false && normalize(student.status) !== 'inativo');
+  const tagCounts = new Map();
+  activeStudents.forEach(student => {
+    let tags = student.tags;
+    if (typeof tags === 'string') {
+      try { const parsed = JSON.parse(tags); tags = Array.isArray(parsed) ? parsed : tags.split(/[,;|]/); }
+      catch (_) { tags = tags.split(/[,;|]/); }
+    }
+    if (!Array.isArray(tags)) return;
+    const uniqueTags = [...new Set(tags.map(tag => String(tag || '').trim()).filter(Boolean))];
+    uniqueTags.forEach(tag => tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1));
+  });
+  const topTags = [...tagCounts.entries()].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0], 'pt-BR')).slice(0,8);
+  const tagMax = Math.max(1, ...topTags.map(item => item[1]));
+  const taggedStudents = new Set(activeStudents.filter(student => {
+    let tags = student.tags;
+    if (typeof tags === 'string') { try { const parsed = JSON.parse(tags); tags = Array.isArray(parsed) ? parsed : tags.split(/[,;|]/); } catch (_) { tags = tags.split(/[,;|]/); } }
+    return Array.isArray(tags) && tags.some(tag => String(tag || '').trim());
+  })).size;
+  const tagHtml = topTags.length
+    ? '<div class="lqe-dashboard-profile-chart" role="img" aria-label="Perfil dos alunos por etiqueta">' + topTags.map(([tag,count]) => '<div class="lqe-dashboard-profile-row"><span title="' + String(tag).replace(/[&<>"']/g,ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])) + '">' + String(tag).replace(/[&<>"']/g,ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])) + '</span><div><i style="width:' + Math.round(count/tagMax*100) + '%"></i></div><b>' + count + '</b></div>').join('') + '</div><p class="lqe-dashboard-chart-footnote">' + taggedStudents + ' alunos ativos com etiquetas · contagem por aluno, sem duplicar etiquetas repetidas.</p>'
+    : '<div class="lqe-dashboard-chart-empty">As etiquetas dos cadastros aparecerão aqui. Adicione etiquetas aos alunos para visualizar os perfis mais frequentes.</div>';
+
+  const markup = '<div class="lqe-dashboard-analytics-block"><header class="lqe-dashboard-analytics-heading"><div><span>ANÁLISE DA ROTINA</span><h2>Quais horários você mais atende?</h2><p>Distribuição dos atendimentos registrados nos últimos 90 dias.</p></div><strong>' + hourTotal + '</strong></header>' + hourHtml + '</div>' +
+    '<div class="lqe-dashboard-profile-block"><header class="lqe-dashboard-analytics-heading"><div><span>PERFIL DA CARTEIRA</span><h2>Quais perfis de alunos você mais atende?</h2><p>Leitura baseada exclusivamente nas etiquetas dos cadastros ativos.</p></div><strong>' + taggedStudents + '</strong></header>' + tagHtml + '</div>';
+  // Evita reescrever o DOM sem necessidade: o observer não entra em ciclo infinito.
+  if (section.innerHTML !== markup) section.innerHTML = markup;
 }
 (() => {
   const root = document.querySelector('#page-content');
-  if (!root || root.dataset.lqeHourAnalyticsObserver) return;
-  root.dataset.lqeHourAnalyticsObserver = '1';
-  const update = () => { try { lqeRenderDashboardHourAnalytics(); } catch(error) { console.warn('[Legado] Gráfico de horários:',error); } };
-  new MutationObserver(update).observe(root,{childList:true,subtree:true});
-  document.addEventListener('click',event=>{if(event.target.closest('#sidebar .nav-item[data-page="dashboard"]'))window.setTimeout(update,180);});
-  window.setTimeout(update,700);
+  if (!root || root.dataset.lqeDashboardAnalyticsObserver) return;
+  root.dataset.lqeDashboardAnalyticsObserver = '1';
+  let scheduled = false;
+  const update = () => {
+    if (scheduled) return;
+    scheduled = true;
+    window.setTimeout(() => {
+      scheduled = false;
+      try { lqeRenderDashboardAnalytics(); }
+      catch (error) { console.warn('[Legado] Gráficos do painel:', error); }
+    }, 120);
+  };
+  new MutationObserver(update).observe(root, { childList: true, subtree: true });
+  document.addEventListener('click', event => {
+    if (event.target.closest('#sidebar .nav-item[data-page="dashboard"]')) update();
+  });
+  update();
 })();
 `;
-  SOURCES[path] = source;
 })();
 
 /* __LQE_BIRTHDAY_MURALIA_WAITLIST_DOCUMENTS_V1__ */
@@ -9751,22 +9790,27 @@ try {
 }
 
 
-/* Gráfico de distribuição de horários no painel inicial */
-.lqe-dashboard-hour-analytics{margin:14px 0 18px;padding:18px 20px;border:1px solid #e4ebe5;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgb(28 52 37 / 4%)}
+/* Gráficos do painel: horários e perfil por etiquetas */
+.lqe-dashboard-hour-analytics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:14px 0 18px;padding:18px 20px;border:1px solid #e4ebe5;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgb(28 52 37 / 4%)}
+.lqe-dashboard-analytics-block,.lqe-dashboard-profile-block{min-width:0}
+.lqe-dashboard-profile-block{padding-left:22px;border-left:1px solid #edf0ed}
 .lqe-dashboard-analytics-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}
 .lqe-dashboard-analytics-heading>div>span{display:block;margin-bottom:5px;color:#789080;font-size:8px;font-weight:800;letter-spacing:.12em}
 .lqe-dashboard-analytics-heading h2{margin:0;color:#2d4034;font-size:15px;font-weight:750;letter-spacing:-.025em}
 .lqe-dashboard-analytics-heading p{margin:4px 0 0;color:#839087;font-size:10px;line-height:1.5}
 .lqe-dashboard-analytics-heading>strong{display:grid;place-items:center;min-width:34px;height:30px;padding:0 8px;border-radius:7px;background:#eef5ef;color:#3b7650;font-size:12px;font-weight:800}
-.lqe-dashboard-hour-chart{display:grid;gap:10px;max-width:760px}
+.lqe-dashboard-hour-chart,.lqe-dashboard-profile-chart{display:grid;gap:10px}
 .lqe-dashboard-hour-row{display:grid;grid-template-columns:38px minmax(0,1fr) 25px;align-items:center;gap:10px}
 .lqe-dashboard-hour-row>span{color:#66756b;font-size:10px;font-weight:750;font-variant-numeric:tabular-nums}
-.lqe-dashboard-hour-row>div{height:9px;overflow:hidden;border-radius:20px;background:#f0f3f0}
-.lqe-dashboard-hour-row>div>i{display:block;height:100%;min-width:3px;border-radius:20px;background:linear-gradient(90deg,#6a9b78,#3f8055)}
-.lqe-dashboard-hour-row>b{color:#52645a;font-size:10px;font-weight:750;text-align:right;font-variant-numeric:tabular-nums}
-.lqe-dashboard-chart-footnote{margin:12px 0 0;color:#9aa49d;font-size:9px}
+.lqe-dashboard-profile-row{display:grid;grid-template-columns:minmax(75px,125px) minmax(0,1fr) 22px;align-items:center;gap:8px}
+.lqe-dashboard-profile-row>span{overflow:hidden;color:#66756b;font-size:10px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.lqe-dashboard-hour-row>div,.lqe-dashboard-profile-row>div{height:9px;overflow:hidden;border-radius:20px;background:#f0f3f0}
+.lqe-dashboard-hour-row>div>i,.lqe-dashboard-profile-row>div>i{display:block;height:100%;min-width:3px;border-radius:20px;background:linear-gradient(90deg,#6a9b78,#3f8055)}
+.lqe-dashboard-profile-row>div>i{background:linear-gradient(90deg,#88a8bd,#5f829b)}
+.lqe-dashboard-hour-row>b,.lqe-dashboard-profile-row>b{color:#52645a;font-size:10px;font-weight:750;text-align:right;font-variant-numeric:tabular-nums}
+.lqe-dashboard-chart-footnote{margin:12px 0 0;color:#9aa49d;font-size:9px;line-height:1.5}
 .lqe-dashboard-chart-empty{padding:15px 12px;border:1px dashed #dfe7e1;border-radius:8px;color:#89958d;font-size:10px;line-height:1.6}
-@media(max-width:760px){.lqe-dashboard-hour-analytics{margin:11px 0 14px;padding:14px}.lqe-dashboard-analytics-heading h2{font-size:13px}.lqe-dashboard-hour-row{grid-template-columns:33px minmax(0,1fr) 22px;gap:8px}}
+@media(max-width:850px){.lqe-dashboard-hour-analytics{grid-template-columns:1fr;gap:18px;padding:15px}.lqe-dashboard-profile-block{padding:17px 0 0;border-left:0;border-top:1px solid #edf0ed}.lqe-dashboard-analytics-heading h2{font-size:13px}.lqe-dashboard-hour-row{grid-template-columns:33px minmax(0,1fr) 22px;gap:8px}.lqe-dashboard-profile-row{grid-template-columns:minmax(85px,130px) minmax(0,1fr) 22px}}
 </style>
 
 <script src="./news-admin.js"></script>
