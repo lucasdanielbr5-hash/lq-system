@@ -349,6 +349,12 @@
     return saved || variants[0];
   }
 
+  window.lqeStudentAvatarSource = record => {
+    const savedPhoto = String(record?.photo_url || '').trim();
+    if (/^https?:\/\//i.test(savedPhoto)) return savedPhoto;
+    return avatarVariant(record || {}).src;
+  };
+
   function makeAvatar(row,type) {
     const cell = row.cells?.[0];
     if (!cell) return;
