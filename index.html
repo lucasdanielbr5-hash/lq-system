@@ -7123,6 +7123,87 @@ const SOURCES = await (async () => {
   SOURCES[path] = source;
 })();
 
+
+/* __LQE_STUDENT_RECORD_INDICATORS_V1__ */
+(() => {
+  const mainPath = 'main.js';
+  let main = SOURCES[mainPath];
+  const formAnchor = "      { name: 'grade', label: 'Ano / turma' },\n      { name: 'photo_url'";
+  const formFields = "      { name: 'grade', label: 'Ano / turma' },\n" +
+    "      { name: 'insurance_enabled', label: 'Convênio habilitado?', type: 'select', choices: [{ value: 'true', label: 'Sim' }, { value: 'false', label: 'Não' }], value: values.insurance_enabled === true || values.insurance_enabled === 'true' ? 'true' : 'false' },\n" +
+    "      { name: 'insurance_name', label: 'Nome do convênio / operadora', placeholder: 'Informe o convênio, se houver' },\n" +
+    "      { name: 'accessibility_needs', label: 'Necessidades de acessibilidade', type: 'textarea', rows: 2, full: true, placeholder: 'Ex.: Libras, apoio visual, sensibilidade sensorial', help: 'Descreva as adaptações necessárias para o atendimento. Separe por vírgulas ou linhas.' },\n" +
+    "      { name: 'image_authorization', label: 'Autorização de uso de imagem', type: 'select', choices: [{ value: 'true', label: 'Autorizada' }, { value: 'false', label: 'Não autorizada' }], value: values.image_authorization === true || values.image_authorization === 'true' ? 'true' : 'false' },\n" +
+    "      { name: 'contract_expires_at', label: 'Vigência do contrato (vencimento / renovação)', type: 'date', help: 'Data de vencimento ou renovação do plano ou contrato de prestação de serviços.' },\n" +
+    "      { name: 'photo_url'";
+  if (!main.includes("name: 'insurance_enabled'")) {
+    if (!main.includes(formAnchor)) throw new Error('[Legado] Não localizei o ponto de inclusão dos campos no cadastro de aluno.');
+    main = main.replace(formAnchor, formFields);
+  }
+  const dateFields = "['birth_date', 'date_of_birth', 'birthdate', 'due_date', 'next_contact', 'paid_at', 'completed_at']";
+  const dateFieldsUpdated = "['birth_date', 'date_of_birth', 'birthdate', 'due_date', 'next_contact', 'paid_at', 'completed_at', 'contract_expires_at']";
+  if (main.includes(dateFields)) main = main.replace(dateFields, dateFieldsUpdated);
+  const studentSaveAnchor = "        draft.status ||= values.status || 'active';";
+  const studentSaveUpdated = "        draft.insurance_enabled = ['true', '1', 'sim'].includes(String(draft.insurance_enabled ?? '').trim().toLowerCase());\n" +
+    "        draft.image_authorization = ['true', '1', 'sim'].includes(String(draft.image_authorization ?? '').trim().toLowerCase());\n" +
+    studentSaveAnchor;
+  if (!main.includes("draft.insurance_enabled = ['true'")) {
+    if (!main.includes(studentSaveAnchor)) throw new Error('[Legado] Não localizei a etapa de gravação do cadastro do aluno.');
+    main = main.replace(studentSaveAnchor, studentSaveUpdated);
+  }
+  SOURCES[mainPath] = main;
+
+  const studentsPath = 'pages/students.js';
+  let students = SOURCES[studentsPath];
+  if (!students.includes('function studentIndicatorsMarkup(student)')) {
+    const marker = 'export function studentsTable(';
+    const at = students.indexOf(marker);
+    if (at < 0) throw new Error('[Legado] Não localizei a tabela de alunos.');
+    const indicatorFunction = [
+      'function studentIndicatorsMarkup(student) {',
+      '  const safe = (value) => String(value ?? "").replace(/[&<>"\\']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\\\"": "&quot;", "\\\'": "&#39;" })[character]);',
+      '  const studentId = String(student.id || "");',
+      '  const nameKey = normalizeSearch(studentName(student));',
+      '  const related = state.appointments.filter((appointment) => String(appointment.student_id || "") === studentId || (!appointment.student_id && normalizeSearch(appointment.student_name) === nameKey));',
+      '  let present = 0;',
+      '  let absences = 0;',
+      '  related.forEach((appointment) => {',
+      '    const status = normalizeSearch(appointment.attendance_status || appointment.status || "");',
+      '    if (["absent", "absence", "faltou", "falta", "no_show", "noshow", "missed", "nao compareceu"].includes(status)) absences += 1;',
+      '    else if (["completed", "concluido", "concluida", "attended", "present", "presente", "realizado", "realizada"].includes(status)) present += 1;',
+      '  });',
+      '  const total = present + absences;',
+      '  const rate = total ? Math.round((present / total) * 100) : null;',
+      '  const items = [];',
+      '  if (student.insurance_enabled === true || String(student.insurance_enabled).toLowerCase() === "true") {',
+      '    const provider = String(student.insurance_name || "").trim();',
+      '    items.push("<span class=\\\"student-indicator student-indicator--insurance\\\" title=\\\"Convênio habilitado" + (provider ? ": " + safe(provider) : "") + "\\\"><i data-lucide=\\\"arrow-up-right\\\"></i></span>");',
+      '  }',
+      '  items.push("<span class=\\\"student-indicator student-indicator--presence\\\" title=\\\"Taxa de presença e faltas\\\"><i data-lucide=\\\"calendar-check\\\"></i><span>" + (rate === null ? "Sem frequência" : rate + "% · " + absences + (absences === 1 ? " falta" : " faltas")) + "</span></span>");',
+      '  const access = String(student.accessibility_needs || "").trim();',
+      '  if (access) items.push("<span class=\\\"student-indicator student-indicator--accessibility\\\" title=\\\"Adaptações necessárias: " + safe(access) + "\\\"><i data-lucide=\\\"accessibility\\\"></i><span>Acessibilidade</span></span>");',
+      '  const authorized = student.image_authorization === true || String(student.image_authorization).toLowerCase() === "true";',
+      '  items.push("<span class=\\\"student-indicator " + (authorized ? "student-indicator--image-ok" : "student-indicator--image-no") + "\\\" title=\\\"" + (authorized ? "Uso de imagem autorizado" : "Uso de imagem não autorizado") + "\\\"><i data-lucide=\\\"" + (authorized ? "camera" : "camera-off") + "\\\"></i><span>" + (authorized ? "Imagem autorizada" : "Sem autorização") + "</span></span>");',
+      '  const contractDate = String(student.contract_expires_at || "").slice(0, 10);',
+      '  if (contractDate) items.push("<span class=\\\"student-indicator student-indicator--contract\\\" title=\\\"Vencimento ou renovação do contrato\\\"><i data-lucide=\\\"calendar-clock\\\"></i><span>" + safe(formatDate(contractDate)) + "</span></span>");',
+      '  return "<div class=\\\"student-indicator-list\\\">" + items.join("") + "</div>";',
+      '}',
+      ''
+    ].join('\n');
+    students = students.slice(0, at) + indicatorFunction + students.slice(at);
+  }
+  if (!students.includes('<th>Indicadores</th>')) {
+    if (!students.includes('<th>Situação</th><th class="align-right">Ações</th>')) throw new Error('[Legado] Não localizei a coluna Situação na tabela de alunos.');
+    students = students.replace('<th>Situação</th><th class="align-right">Ações</th>', '<th>Indicadores</th><th>Situação</th><th class="align-right">Ações</th>');
+  }
+  if (!students.includes('studentIndicatorsMarkup(student)</td>')) {
+    const cellAnchor = '</td><td>${statusBadge(isActiveStudent(student)';
+    if (!students.includes(cellAnchor)) throw new Error('[Legado] Não localizei a célula Situação na linha do aluno.');
+    students = students.replace(cellAnchor, '</td><td>${studentIndicatorsMarkup(student)}</td><td>${statusBadge(isActiveStudent(student)');
+  }
+  SOURCES[studentsPath] = students;
+})();
+
 const urls = new Map();
 const pending = new Map();
 function resolvePath(from, spec) {
