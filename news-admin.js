@@ -32,11 +32,12 @@ function renderDashboard(){
  grid.innerHTML=items.length?items.map(n=>'<div style="position:relative"><button type="button" class="clinic-news-card" data-managed-news="'+esc(n.id)+'"><div class="clinic-news-image" style="background-image:url(&quot;'+esc(safeURL(n.image_url))+'&quot;)"><span class="clinic-news-category">'+esc(n.category)+'</span><strong>'+esc(n.title)+'</strong></div><div class="clinic-news-copy"><p>'+esc(n.subtitle)+'</p><span class="clinic-news-open">'+(n.published?'Saiba mais':'Rascunho')+'</span></div></button>'+(isAdmin?'<div style="position:absolute;top:8px;right:8px;display:flex;gap:5px"><button type="button" data-news-edit="'+esc(n.id)+'" title="Editar notícia" aria-label="Editar notícia" style="border:0;border-radius:8px;background:white;padding:8px;cursor:pointer">✎</button><button type="button" data-news-delete="'+esc(n.id)+'" title="Remover notícia" aria-label="Remover notícia" style="border:0;border-radius:8px;background:white;padding:8px;cursor:pointer">🗑</button></div>':'')+'</div>').join(''):'<p id="lqe-news-status">Nenhuma notícia publicada no momento.</p>';
 }
 function openNews(id){
- const r=root(),n=rows.find(x=>x.id===id);if(!r||!n)return;
+ const r=root(),n=(isAdmin?adminRows:rows).find(x=>x.id===id);if(!r||!n)return;
  dashboardSnapshot=r.innerHTML;
  r.innerHTML='<article class="clinic-news-detail"><button type="button" class="clinic-news-back" data-managed-back>← Voltar à visão clínica</button><header class="clinic-news-detail-hero" style="background-image:url(&quot;'+esc(safeURL(n.image_url))+'&quot;)"><div><span>'+esc(n.category)+'</span><h1>'+esc(n.title)+'</h1></div></header><div class="clinic-news-detail-body">'+clean(n.body_html)+'</div></article>';
  window.scrollTo({top:0,behavior:'smooth'});
 }
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('lqe-news-overlay'))closeEditor()});
 function closeEditor(){document.getElementById('lqe-news-overlay')?.remove();current=null}
 function editorHost(){
  let overlay=document.getElementById('lqe-news-overlay');
