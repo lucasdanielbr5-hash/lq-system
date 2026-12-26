@@ -7710,18 +7710,24 @@ function lqeRenderClinicBirthdays() {
       field.getAttribute('aria-label'),
       field.getAttribute('name'),
       field.getAttribute('id'),
-      field.labels ? [...field.labels].map(label => label.textContent).join(' ') : '',
-      field.previousElementSibling ? field.previousElementSibling.textContent : ''
+      field.labels ? [...field.labels].map(label => label.textContent).join(' ') : ''
     ];
-    let parent = field.parentElement;
-    for (let depth = 0; parent && depth < 5; depth++, parent = parent.parentElement) {
-      const ownLabels = [...parent.querySelectorAll(':scope > label,:scope > .field-label,:scope > .form-label,:scope > span')];
-      if (ownLabels.length) pieces.push(ownLabels.map(node => node.textContent).join(' '));
-      const parentText = parent.innerText || parent.textContent || '';
-      if (parent !== host && parentText.length <= 260) pieces.push(parentText);
-      if (parent === host) break;
+    const wrapper = field.closest('.field,.form-field,.form-group,.input-group') || field.parentElement;
+    if (wrapper) {
+      const label = wrapper.querySelector(':scope > label,:scope > .field-label,:scope > .form-label,:scope > span');
+      if (label) pieces.push(label.textContent);
     }
     return tidy(pieces.join(' '));
+  }
+
+  function defaultStudentPlaceholder(context) {
+    const value = String(context || '').toLowerCase();
+    if (/nome.*aluno|aluno.*nome|student.?name|^nome$/.test(value)) return 'Digite o nome do aluno';
+    if (/nome.*escola|escola|school/.test(value)) return 'Digite o nome da escola';
+    if (/respons[aá]vel|guardian|parent/.test(value)) return 'Digite o nome do responsável';
+    if (/telefone|celular|phone/.test(value)) return 'Digite o telefone';
+    if (/e-?mail/.test(value)) return 'Digite o e-mail';
+    return '';
   }
 
   function apply() {
@@ -7730,7 +7736,14 @@ function lqeRenderClinicBirthdays() {
     host.querySelectorAll('textarea,input:not([type]),input[type="text"]').forEach(field => {
       const context = fieldContext(field, host);
       const match = samples.find(([pattern]) => pattern.test(context));
-      if (!match) return;
+      if (!match) {
+        const current = field.getAttribute('placeholder') || '';
+        if (field.classList.contains('lqe-student-example-placeholder') || /apresenta dificuldades?|dificuldade na leitura|a família relata|registe informações/i.test(current)) {
+          field.setAttribute('placeholder', defaultStudentPlaceholder(context));
+          field.classList.remove('lqe-student-example-placeholder');
+        }
+        return;
+      }
       const sample = match[1];
       if (field.getAttribute('placeholder') !== sample) field.setAttribute('placeholder', sample);
       field.classList.add('lqe-student-example-placeholder');
@@ -9497,5 +9510,6 @@ try {
 
 <script src="./news-admin.js"></script>
 <script src="./student-portraits.js" defer></script>
+<script src="./student-form-fixes.js" defer></script>
 </body>
 </html>
