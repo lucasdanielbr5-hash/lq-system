@@ -44,9 +44,12 @@
     '#workspace #page-content .student-table .student-ident strong{font-size:12px!important}',
     '#workspace #page-content .student-table .student-ident small{font-size:10px!important}',
     '#workspace #page-content .student-table .status-badge{padding:7px 12px!important;border-radius:7px!important;font-size:10px!important;font-weight:700!important;line-height:1.35!important}',
-    '#workspace #page-content .student-indicator-list{display:flex!important;width:max-content;max-width:100%;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;gap:7px!important;margin-top:8px;overflow:visible}',
-    '#workspace #page-content .student-indicator{display:inline-flex!important;min-width:30px;min-height:30px;flex:0 0 auto;align-items:center;justify-content:center;gap:5px;padding:4px 7px;border:1px solid transparent;border-radius:10px;background:#f5f7f6;color:#637168;font-size:9px;font-weight:750;line-height:1;white-space:nowrap;box-shadow:0 1px 2px #203b2d0d}',
-    '#workspace #page-content .student-indicator svg{display:block;width:18px;height:18px;flex:0 0 18px;stroke-width:1.75;filter:drop-shadow(0 1px 0 #ffffff80)}',
+    '#workspace #page-content .student-indicator-list{display:flex!important;width:fit-content!important;max-width:220px!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:wrap!important;gap:5px!important;margin-top:6px;overflow:visible}',
+    '#workspace #page-content .student-indicator{display:inline-flex!important;width:26px;min-width:26px;max-width:26px;height:26px;min-height:26px;flex:0 0 26px;align-items:center;justify-content:center;gap:0;padding:3px;border:1px solid transparent;border-radius:8px;background:#f5f7f6;color:#637168;font-size:8px;font-weight:750;line-height:1;white-space:nowrap;box-shadow:0 1px 2px #203b2d0d}',
+    '#workspace #page-content .student-indicator svg{display:block;width:16px;height:16px;flex:0 0 16px;stroke-width:1.8;filter:drop-shadow(0 1px 0 #ffffff80)}',
+    '#workspace #page-content .student-indicator--presence{width:auto;min-width:48px;max-width:none;flex:0 0 auto;padding:3px 6px;gap:4px}',
+    '#workspace #page-content .student-indicator--presence svg{width:14px;height:14px;flex-basis:14px}',
+    '#workspace #page-content .student-indicator--presence span{font-size:9px}',
     
     
     '#workspace #page-content .student-indicator--insurance{border-color:#b9dfc5;background:linear-gradient(145deg,#effaf2,#dff2e5);color:#19834a}',
@@ -138,14 +141,14 @@
     let list = cell.querySelector('.student-indicator-list');
     if (!list) { list = document.createElement('span'); list.className = 'student-indicator-list'; cell.appendChild(list); }
     list.replaceChildren();
-    if (record.insurance_enabled) list.appendChild(indicator('insurance', 'Convênio habilitado' + (record.insurance_name ? ': ' + record.insurance_name : ''), '↗'));
+    if (record.insurance_enabled) list.appendChild(indicator('insurance', 'Convênio habilitado' + (record.insurance_name ? ': ' + record.insurance_name : '')));
     if (record.accessibility_needs && String(record.accessibility_needs).trim()) list.appendChild(indicator('accessibility', 'Necessidades de acessibilidade: ' + record.accessibility_needs));
     if (record.image_authorization === true) list.appendChild(indicator('image-ok', 'Autorização de uso de imagem concedida'));
     if (record.image_authorization === false) list.appendChild(indicator('image-no', 'Autorização de uso de imagem não concedida'));
     if (record.contract_expires_at) {
       const date = new Date(record.contract_expires_at + 'T00:00:00');
       const label = Number.isNaN(date.getTime()) ? record.contract_expires_at : date.toLocaleDateString('pt-BR');
-      list.appendChild(indicator('contract', 'Vigência do contrato até ' + label, label));
+      list.appendChild(indicator('contract', 'Vigência do contrato até ' + label));
     }
     const id = String(record.id);
     const name = normalize(record.name);
