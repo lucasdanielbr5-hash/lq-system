@@ -90,7 +90,7 @@
     document.body.appendChild(dialog);dialog.showModal();
   }
   function installSearch(root, table, tableName){
-    const selector=tableName==='students'?'.student-table':'.waitlist-table,.data-table';
+    const selector=tableName==='students'?'.student-table,table.data-table':'.waitlist-table,table.data-table';
     root.querySelectorAll(selector).forEach(tbl=>{
       if(tbl.dataset.lqeSearchReady==='1')return;
       tbl.dataset.lqeSearchReady='1';
@@ -104,7 +104,7 @@
   }
   function scan(){
     const root=document.querySelector('#page-content');if(!root)return;
-    const table=tableFor();if(!pending.has(table))load(table);installSearch(root,table,table);root.querySelectorAll(table==='students'?'.student-table':'.waitlist-table,.data-table').forEach(t=>{const headers=Array.from(t.querySelectorAll('thead th')).map(x=>x.textContent.trim());t.querySelectorAll('tbody tr').forEach(row=>Array.from(row.children).forEach((td,i)=>{if(headers[i])td.dataset.lqeLabel=headers[i];}));});const students=root.querySelectorAll('.student-table .student-ident');
+    const table=tableFor();if(!pending.has(table))load(table);installSearch(root,table,table);root.querySelectorAll(table==='students'?'.student-table':'.waitlist-table,.data-table').forEach(t=>{const headers=Array.from(t.querySelectorAll('thead th')).map(x=>x.textContent.trim());t.querySelectorAll('tbody tr').forEach(row=>Array.from(row.children).forEach((td,i)=>{if(headers[i])td.dataset.lqeLabel=headers[i];}));});const students=root.querySelectorAll('.student-table .student-ident,table.data-table tbody tr td:first-child');
     students.forEach(ident=>{let avatar=ident.querySelector('.student-table-avatar,.avatar-student,.student-photo-avatar');if(!avatar){avatar=document.createElement('span');avatar.className='student-table-avatar';ident.prepend(avatar);}apply(avatar,ident.closest('tr')||ident);});
     if(root.classList.contains('lqe-waitlist-readable')||document.querySelector('#sidebar .nav-item[data-page="waitlist"].active')){
       root.querySelectorAll('tbody tr').forEach(row=>{const ident=row.querySelector('.student-ident')||row.querySelector('td');if(!ident)return;let avatar=ident.querySelector('.student-table-avatar,.avatar-student,.student-photo-avatar');if(!avatar){avatar=document.createElement('span');avatar.className='student-table-avatar';ident.prepend(avatar);}apply(avatar,row);});
