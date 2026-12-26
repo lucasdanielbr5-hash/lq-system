@@ -7477,15 +7477,14 @@ function lqeRenderClinicBirthdays() {
     });
   };
 
-  if (pageRoot()) new MutationObserver(refresh).observe(pageRoot(), {childList:true,subtree:true});
   document.addEventListener('click', event => {
-    if (event.target.closest('#sidebar .nav-item[data-page="waitlist"],#sidebar .nav-item[data-page="documents"]')) {
-      window.setTimeout(refresh, 80);
-      window.setTimeout(refresh, 350);
+    if (event.target.closest('#sidebar .nav-item[data-page="waitlist"],#sidebar .nav-item[data-page="documents"]') ||
+        event.target.closest('#page-content button,#page-content a')) {
+      window.setTimeout(refresh, 180);
+      window.setTimeout(refresh, 420);
     }
   });
-  window.setInterval(refresh, 900);
-  window.setTimeout(refresh, 250);
+  window.setTimeout(refresh, 350);
 
   if (!document.getElementById('lqe-waitlist-documents-readability')) {
     const style = document.createElement('style');
@@ -7650,7 +7649,7 @@ function lqeRenderClinicBirthdays() {
 
   function refresh() {
     const host = root();
-    if (!host) return;
+    if (!host || !document.querySelector('#sidebar .nav-item.is-active[data-page="waitlist"]')) return;
     const looksLikeWaitlist = /fila de espera|aguardando aluno|convertido em aluno|prioridade/i.test(tidy(host.innerText));
     if (!looksLikeWaitlist) return;
     renderTablePriorities(host);
@@ -7672,23 +7671,17 @@ function lqeRenderClinicBirthdays() {
     document.head.appendChild(style);
   }
 
-  const observer = new MutationObserver(refresh);
-  const observeRoot = () => {
-    const host = root();
-    if (host && !host.dataset.lqeWaitlistObserver) {
-      observer.observe(host, {childList:true,subtree:true});
-      host.dataset.lqeWaitlistObserver = 'true';
-    }
-  };
-  observeRoot();
   document.addEventListener('click', event => {
+    const onWaitlist = !!document.querySelector('#sidebar .nav-item.is-active[data-page="waitlist"]');
     if (event.target.closest('#sidebar .nav-item[data-page="waitlist"]')) {
-      window.setTimeout(observeRoot, 60);
-      window.setTimeout(refresh, 180);
-      window.setTimeout(refresh, 450);
+      window.setTimeout(refresh, 260);
+      window.setTimeout(refresh, 520);
+      return;
+    }
+    if (onWaitlist && event.target.closest('#page-content button,#page-content a')) {
+      window.setTimeout(refresh, 160);
     }
   });
-  window.setInterval(() => { observeRoot(); refresh(); }, 1000);
   window.setTimeout(refresh, 350);
 })();
 
