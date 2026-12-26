@@ -5,6 +5,7 @@
   const activePage = name => !!document.querySelector('#sidebar .nav-item.is-active[data-page="' + name + '"]');
   let hookedClient = null;
   let scheduled = false;
+  let started = false;
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
   function fieldLabel(field) {
@@ -28,6 +29,8 @@
     if (!isStudents && !isWaitlist) return null;
     const host = root();
     if (!host) return null;
+    const hasFormSurface = host.querySelector('form,[role="dialog"],dialog,.modal,.modal-content,.modal-body') || document.querySelector('dialog[open],[role="dialog"][aria-modal="true"],.modal.show');
+    if (!hasFormSurface) return null;
     const selectors = 'form,[role="dialog"],dialog,.modal,.modal-content,.modal-body';
     const candidates = [
       ...(host.matches(selectors) ? [host] : []),
@@ -176,6 +179,8 @@
 
   function start() {
     installDatabaseHook();
+    if (started) { scan(); return; }
+    started = true;
     scan();
     const host = root();
     if (host && !host.dataset.lqeStudentFormObserver) {
