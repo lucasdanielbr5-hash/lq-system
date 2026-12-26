@@ -5106,6 +5106,69 @@ h3 { font-size: 14px !important; font-weight: 650 !important; }
   .sidebar { transition: none !important; }
 }
 
+
+/* Refinamento do painel Próximos atendimentos */
+.appointment-list{display:grid!important;gap:7px!important}
+.appointment-item.dashboard-appointment-item{
+  grid-template-columns:46px minmax(0,1fr) auto!important;
+  gap:12px!important;min-width:0!important;padding:10px 12px!important;
+  border:1px solid #e5ebe6!important;border-radius:10px!important;
+  background:#fff!important;box-shadow:0 1px 3px rgb(24 48 35 / 3%)!important;
+  transition:background .16s ease,border-color .16s ease,box-shadow .16s ease!important
+}
+.appointment-item.dashboard-appointment-item:hover{
+  transform:none!important;background:#fbfdfb!important;border-color:#cbdccf!important;
+  box-shadow:0 3px 10px rgb(24 48 35 / 5%)!important
+}
+.dashboard-appointment-item .appointment-date-block{
+  display:flex!important;width:44px!important;height:48px!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:2px!important;
+  border:1px solid #dce8df!important;border-radius:9px!important;background:#f2f7f3!important
+}
+.dashboard-appointment-item .appointment-date-block strong{
+  font:750 19px/1 var(--font-display)!important;letter-spacing:-.04em!important;color:#24523a!important
+}
+.dashboard-appointment-item .appointment-date-block small{
+  font:750 8px/1.2 var(--font-body)!important;letter-spacing:.07em!important;color:#718579!important
+}
+.dashboard-appointment-item .appointment-main{display:flex!important;min-width:0!important;flex-direction:column!important;gap:5px!important}
+.dashboard-appointment-item .appointment-student-row{display:flex!important;min-width:0!important;align-items:center!important;gap:7px!important}
+.dashboard-appointment-item .appointment-student-row strong{
+  color:#263a2e!important;font:700 12px/1.3 var(--font-display)!important;letter-spacing:-.015em!important
+}
+.dashboard-appointment-details{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:4px 11px!important;color:#718076!important;font:500 10px/1.35 var(--font-body)!important}
+.dashboard-appointment-details span{display:inline-flex!important;align-items:center!important;gap:5px!important;white-space:nowrap!important}
+.dashboard-appointment-details svg{width:13px!important;height:13px!important;flex:0 0 13px!important;color:#688b73!important;stroke-width:1.8!important}
+.dashboard-appointment-item .appointment-main>.appointment-guardian{
+  color:#8a958d!important;font:400 9px/1.35 var(--font-body)!important
+}
+.dashboard-appointment-item .appointment-end{display:flex!important;align-items:flex-end!important;justify-content:center!important;gap:6px!important}
+.dashboard-appointment-item .appointment-end .status-badge{
+  padding:4px 7px!important;border-radius:5px!important;font:700 8px/1.2 var(--font-body)!important;letter-spacing:.015em!important
+}
+.dashboard-appointment-item .appointment-end .table-action{
+  display:inline-flex!important;min-width:30px!important;min-height:30px!important;
+  align-items:center!important;justify-content:center!important;gap:5px!important;
+  padding:6px 8px!important;border:1px solid #dfe8e1!important;border-radius:7px!important;
+  background:#fff!important;color:#52705c!important;font:650 9px/1 var(--font-body)!important;
+  box-shadow:none!important;transition:background .15s ease,border-color .15s ease!important
+}
+.dashboard-appointment-item .appointment-end .table-action:hover{background:#f0f7f1!important;border-color:#c6d9ca!important}
+.dashboard-appointment-item .appointment-end .table-action svg{width:14px!important;height:14px!important;stroke-width:1.9!important}
+.appointment-item.dashboard-appointment-item svg{flex-shrink:0}
+@media(max-width:760px){
+  .appointment-list{gap:6px!important}
+  .appointment-item.dashboard-appointment-item{grid-template-columns:39px minmax(0,1fr) auto!important;gap:8px!important;padding:8px!important}
+  .dashboard-appointment-item .appointment-date-block{width:38px!important;height:42px!important;border-radius:8px!important}
+  .dashboard-appointment-item .appointment-date-block strong{font-size:17px!important}
+  .dashboard-appointment-item .appointment-date-block small{font-size:7px!important}
+  .dashboard-appointment-item .appointment-student-row strong{font-size:11px!important}
+  .dashboard-appointment-details{gap:4px 8px!important;font-size:9px!important}
+  .dashboard-appointment-details svg{width:11px!important;height:11px!important}
+  .dashboard-appointment-item .appointment-end{gap:5px!important}
+  .dashboard-appointment-item .appointment-end .table-action{min-width:28px!important;min-height:28px!important;padding:5px!important}
+}
+
 </style>
 <script>
 (function sanitizeCredentialQuery() {
