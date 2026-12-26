@@ -6,8 +6,11 @@ window.__lqeTeacherToolsBooted=true;
 (async()=>{
  try{
   const db=window.lqeNewsDb;
-  const auth=db?.auth?.getSession ? await db.auth.getSession() : null;
-  const user=auth?.data?.session?.user || auth?.data?.user || {id:'local'};
+  let user={id:'local'};
+  try{
+   const auth=db?.auth?.getSession ? await db.auth.getSession() : null;
+   user=auth?.data?.session?.user || auth?.data?.user || user;
+  }catch(authError){console.warn('[Ferramentas] Não foi possível consultar a sessão; abrindo as ferramentas locais.',authError)}
   if(window.__lqeTeacherToolsReady && document.getElementById('lqe-tools-launcher')?.dataset.lqeHandlersReady==='1')return;
   document.getElementById('lqe-tools-launcher')?.remove();
   document.getElementById('lqe-tools-panel')?.remove();
