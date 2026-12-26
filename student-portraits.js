@@ -97,9 +97,12 @@
   }
   function avatarVariant(record) {
     const saved = variants.find(v => v.id === record?.avatar_key);
-    if (saved && saved.group !== 'all') return saved;
-    if (record?.gender === 'masculino') return variants.find(v => v.id === 'boy');
-    if (record?.gender === 'feminino') return variants.find(v => v.id === 'girl');
+    if (record?.gender === 'masculino') {
+      return saved?.group === 'male' ? saved : variants.find(v => v.id === 'boy');
+    }
+    if (record?.gender === 'feminino') {
+      return saved?.group === 'female' ? saved : variants.find(v => v.id === 'girl');
+    }
     return saved || variants[0];
   }
 
@@ -166,7 +169,7 @@
     if (picker) picker.remove();
     const record = findRecord(type,row);
     const gender = record?.gender || '';
-    const available = !gender ? variants : variants.filter(v => v.group === 'all' || (gender==='masculino' && v.group==='male') || (gender==='feminino' && v.group==='female'));
+    const available = gender === 'masculino' ? variants.filter(v => v.group === 'male') : gender === 'feminino' ? variants.filter(v => v.group === 'female') : variants;
     picker = document.createElement('dialog');
     picker.className = 'lqe-avatar-picker';
     picker.innerHTML = '<h3>Editar foto do aluno</h3><p>'+escapeHTML(name)+'</p><div class="lqe-avatar-picker-grid"></div><div class="lqe-avatar-picker-footer"><button type="button" data-close>Fechar</button></div>';
