@@ -7594,63 +7594,33 @@ async function lqeRenderClinicBirthdays() {
 
 
 /* __LQE_DASHBOARD_HOUR_ANALYTICS_V1__ */
-(() => {
-  const path = 'main.js';
-  let source = SOURCES[path];
-  if (typeof source !== 'string') throw new Error('[Legado] Módulo principal indisponível para os gráficos do dashboard.');
-  source += `
-function lqeRenderDashboardHourAnalytics() {
-  const root = document.querySelector('#page-content');
-  if (!root || !document.querySelector('#sidebar .nav-item.is-active[data-page="dashboard"]')) return;
-  const normalizeTitle = value => String(value || '').replace(/\\s+/g,' ').trim().toLocaleLowerCase('pt-BR');
-  const heading = [...root.querySelectorAll('h1,h2,h3,h4,h5,h6')].find(el => normalizeTitle(el.textContent) === 'próximos atendimentos');
-  if (!heading) return;
-  const panel = heading.closest('.panel,.dashboard-card,section,article') || heading.parentElement;
-  if (!panel || !panel.parentElement) return;
-  let section = root.querySelector('.lqe-dashboard-hour-analytics');
-  if (!section) {
-    section = document.createElement('section');
-    section.className = 'lqe-dashboard-hour-analytics';
-  }
-  if (panel.nextElementSibling !== section) panel.insertAdjacentElement('afterend',section);
-  const rows = Array.isArray(state.appointments) ? state.appointments : [];
-  const now = new Date();
-  const cutoff = new Date(now);
-  cutoff.setDate(cutoff.getDate() - 90);
-  const counts = new Map();
-  rows.forEach(item => {
-    const rawDate = item.appointment_date || item.date || '';
-    const date = rawDate ? new Date(String(rawDate).slice(0,10) + 'T12:00:00') : null;
-    if (!date || Number.isNaN(date.getTime()) || date < cutoff || date > now) return;
-    const status = String(item.status || item.attendance_status || '').toLocaleLowerCase('pt-BR');
-    if (/cancel|cancelad|faltou|no.?show/.test(status)) return;
-    const rawTime = String(item.appointment_time || item.start_time || item.time || '').trim();
-    const match = rawTime.match(/^(\\d{1,2}):\\d{2}/);
-    if (!match) return;
-    const hour = Number(match[1]);
-    if (hour < 0 || hour > 23) return;
-    counts.set(hour,(counts.get(hour)||0)+1);
-  });
-  const ranked = [...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,7).sort((a,b)=>a[0]-b[0]);
-  const max = Math.max(1,...ranked.map(item=>item[1]));
-  const esc = value => String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const total = ranked.reduce((sum,item)=>sum+item[1],0);
-  section.innerHTML = '<header class="lqe-dashboard-analytics-heading"><div><span>ANÁLISE DA ROTINA</span><h2>Quais horários você mais atende?</h2><p>Distribuição dos atendimentos registrados nos últimos 90 dias.</p></div><strong>'+total+'</strong></header>' +
-    (ranked.length ? '<div class="lqe-dashboard-hour-chart" role="img" aria-label="Atendimentos por horário">' + ranked.map(([hour,count])=>'<div class="lqe-dashboard-hour-row"><span>'+String(hour).padStart(2,'0')+'h</span><div><i style="width:'+Math.round(count/max*100)+'%"></i></div><b>'+count+'</b></div>').join('') + '</div><p class="lqe-dashboard-chart-footnote">Horários com maior frequência entre os registros válidos.</p>' : '<div class="lqe-dashboard-chart-empty">Ainda não há atendimentos suficientes nos últimos 90 dias para identificar seus horários mais frequentes.</div>');
+(()=>{
+ const path='main.js';let source=SOURCES[path];
+ if(typeof source!=='string')throw new Error('[Legado] Módulo principal indisponível.');
+ source+=`
+function lqeRenderDashboardHourAnalytics(){
+ const root=document.querySelector('#page-content');
+ if(!root||!document.querySelector('#sidebar .nav-item.is-active[data-page="dashboard"]'))return;
+ const norm=v=>String(v||'').replace(/\\s+/g,' ').trim().toLocaleLowerCase('pt-BR');
+ const heading=[...root.querySelectorAll('h1,h2,h3,h4,h5,h6')].find(el=>norm(el.textContent)==='próximos atendimentos');
+ if(!heading)return;const panel=heading.closest('.panel,.dashboard-card,section,article')||heading.parentElement;if(!panel||!panel.parentElement)return;
+ let section=root.querySelector('.lqe-dashboard-hour-analytics');if(!section){section=document.createElement('section');section.className='lqe-dashboard-hour-analytics';}
+ if(panel.nextElementSibling!==section)panel.insertAdjacentElement('afterend',section);
+ const appointments=Array.isArray(state.appointments)?state.appointments:[],now=new Date(),cutoff=new Date(now);cutoff.setDate(cutoff.getDate()-90);
+ const hours=new Map();appointments.forEach(item=>{const raw=item.appointment_date||item.date||'',date=raw?new Date(String(raw).slice(0,10)+'T12:00:00'):null;if(!date||Number.isNaN(date.getTime())||date<cutoff||date>now)return;if(/cancel|cancelad|faltou|no.?show/.test(String(item.status||item.attendance_status||'').toLocaleLowerCase('pt-BR')))return;const match=String(item.appointment_time||item.start_time||item.time||'').trim().match(/^(\\d{1,2}):\\d{2}/);if(!match)return;const hour=Number(match[1]);if(hour<0||hour>23)return;hours.set(hour,(hours.get(hour)||0)+1);});
+ const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const topHours=[...hours.entries()].sort((a,b)=>b[1]-a[1]).slice(0,7).sort((a,b)=>a[0]-b[0]),hourMax=Math.max(1,...topHours.map(x=>x[1])),hourTotal=topHours.reduce((n,x)=>n+x[1],0);
+ const hourHtml=topHours.length?'<div class="lqe-dashboard-hour-chart" role="img" aria-label="Atendimentos por horário">'+topHours.map(([hour,count])=>'<div class="lqe-dashboard-hour-row"><span>'+String(hour).padStart(2,'0')+'h</span><div><i style="width:'+Math.round(count/hourMax*100)+'%"></i></div><b>'+count+'</b></div>').join('')+'</div><p class="lqe-dashboard-chart-footnote">Horários com maior frequência entre os registros válidos.</p>':'<div class="lqe-dashboard-chart-empty">Ainda não há atendimentos suficientes nos últimos 90 dias para identificar seus horários mais frequentes.</div>';
+ const students=Array.isArray(state.students)?state.students:[],active=students.filter(s=>s.active!==false&&String(s.status||'').toLocaleLowerCase('pt-BR')!=='inativo'),tagCounts=new Map();
+ active.forEach(student=>{let tags=student.tags;if(typeof tags==='string'){try{const parsed=JSON.parse(tags);tags=Array.isArray(parsed)?parsed:[]}catch(_){tags=[];}}if(!Array.isArray(tags))return;[...new Set(tags.map(tag=>String(tag||'').trim()).filter(Boolean))].forEach(tag=>tagCounts.set(tag,(tagCounts.get(tag)||0)+1));});
+ const topTags=[...tagCounts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt-BR')).slice(0,8),tagMax=Math.max(1,...topTags.map(x=>x[1])),tagTotal=topTags.reduce((n,x)=>n+x[1],0);
+ const tagHtml=topTags.length?'<div class="lqe-dashboard-profile-chart" role="img" aria-label="Alunos por etiqueta">'+topTags.map(([tag,count])=>'<div class="lqe-dashboard-profile-row"><span title="'+esc(tag)+'">'+esc(tag)+'</span><div><i style="width:'+Math.round(count/tagMax*100)+'%"></i></div><b>'+count+'</b></div>').join('')+'</div><p class="lqe-dashboard-chart-footnote">'+active.length+' alunos ativos considerados · '+tagTotal+' atribuições de etiquetas.</p>':'<div class="lqe-dashboard-chart-empty">As etiquetas atribuídas aos alunos aparecerão aqui. Selecione as etiquetas no cadastro para visualizar o perfil da sua carteira.</div>';
+ section.innerHTML='<div class="lqe-dashboard-analytics-block"><header class="lqe-dashboard-analytics-heading"><div><span>ANÁLISE DA ROTINA</span><h2>Quais horários você mais atende?</h2><p>Distribuição dos atendimentos registrados nos últimos 90 dias.</p></div><strong>'+hourTotal+'</strong></header>'+hourHtml+'</div><div class="lqe-dashboard-profile-block"><header class="lqe-dashboard-analytics-heading"><div><span>PERFIL DA CARTEIRA</span><h2>Quais perfis de alunos você mais atende?</h2><p>Contagem baseada somente nas etiquetas atribuídas em cada cadastro.</p></div><strong>'+tagTotal+'</strong></header>'+tagHtml+'</div>';
 }
-(() => {
-  const root = document.querySelector('#page-content');
-  if (!root || root.dataset.lqeHourAnalyticsObserver) return;
-  root.dataset.lqeHourAnalyticsObserver = '1';
-  const update = () => { try { lqeRenderDashboardHourAnalytics(); } catch(error) { console.warn('[Legado] Gráfico de horários:',error); } };
-  new MutationObserver(update).observe(root,{childList:true,subtree:true});
-  document.addEventListener('click',event=>{if(event.target.closest('#sidebar .nav-item[data-page="dashboard"]'))window.setTimeout(update,180);});
-  window.setTimeout(update,700);
-})();
+(()=>{const root=document.querySelector('#page-content');if(!root||root.dataset.lqeHourAnalyticsObserver)return;root.dataset.lqeHourAnalyticsObserver='1';const update=()=>{try{lqeRenderDashboardHourAnalytics()}catch(error){console.warn('[Legado] Gráficos do dashboard:',error)}};new MutationObserver(update).observe(root,{childList:true,subtree:true});document.addEventListener('click',event=>{if(event.target.closest('#sidebar .nav-item[data-page="dashboard"]'))window.setTimeout(update,180)});window.setTimeout(update,700);})();
 `;
-  SOURCES[path] = source;
+ SOURCES[path]=source;
 })();
-
 /* __LQE_BIRTHDAY_MURALIA_WAITLIST_DOCUMENTS_V1__ */
 (() => {
   const pageRoot = () => document.getElementById('page-content');
@@ -9769,6 +9739,15 @@ try {
 .lqe-dashboard-chart-empty{padding:15px 12px;border:1px dashed #dfe7e1;border-radius:8px;color:#89958d;font-size:10px;line-height:1.6}
 @media(max-width:760px){.lqe-dashboard-hour-analytics{margin:11px 0 14px;padding:14px}.lqe-dashboard-analytics-heading h2{font-size:13px}.lqe-dashboard-hour-row{grid-template-columns:33px minmax(0,1fr) 22px;gap:8px}}
 
+.lqe-dashboard-analytics-block,.lqe-dashboard-profile-block{min-width:0}
+.lqe-dashboard-profile-block{margin-top:24px;padding-top:21px;border-top:1px solid #edf0ed}
+.lqe-dashboard-profile-chart{display:grid;gap:10px;max-width:760px}
+.lqe-dashboard-profile-row{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr) 25px;align-items:center;gap:10px}
+.lqe-dashboard-profile-row>span{overflow:hidden;color:#66756b;font-size:10px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.lqe-dashboard-profile-row>div{height:9px;overflow:hidden;border-radius:20px;background:#f0f3f0}
+.lqe-dashboard-profile-row>div>i{display:block;height:100%;min-width:3px;border-radius:20px;background:linear-gradient(90deg,#88a8bd,#5f829b)}
+.lqe-dashboard-profile-row>b{color:#52645a;font-size:10px;font-weight:750;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.lqe-dashboard-profile-row{grid-template-columns:minmax(90px,125px) minmax(0,1fr) 22px;gap:8px}.lqe-dashboard-profile-block{margin-top:19px;padding-top:17px}}
 </style>
 
 <script src="./news-admin.js"></script>
