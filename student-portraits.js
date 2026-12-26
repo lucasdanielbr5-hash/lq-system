@@ -46,7 +46,9 @@
     '#workspace #page-content .student-table .status-badge{padding:7px 12px!important;border-radius:7px!important;font-size:10px!important;font-weight:700!important;line-height:1.35!important}',
     '#workspace #page-content .student-indicator-list{display:flex;min-width:150px;max-width:290px;align-items:center;flex-wrap:wrap;gap:5px}',
     '#workspace #page-content .student-indicator{display:inline-flex;min-height:22px;align-items:center;gap:4px;padding:4px 6px;border:1px solid #e7ece8;border-radius:7px;background:#f8faf8;color:#637168;font-size:8px;font-weight:650;line-height:1.2;white-space:nowrap}',
-    '#workspace #page-content .student-indicator svg{width:12px;height:12px;flex:0 0 12px}',
+    '#workspace #page-content .student-indicator svg{width:15px;height:15px;flex:0 0 15px}',
+    '#workspace #page-content .student-indicator-list{margin-top:7px}',
+    '#workspace #page-content .student-indicator{min-width:26px;min-height:26px;justify-content:center;padding:5px 7px;border-radius:8px;font-size:9px}',
     '#workspace #page-content .student-indicator--insurance{border-color:#cce7d3;background:#e8f5ec;color:#25804d}',
     '#workspace #page-content .student-indicator--presence{border-color:#dce8e0;background:#f2f7f3;color:#476b54}',
     '#workspace #page-content .student-indicator--accessibility{border-color:#d9e7f0;background:#eef5fa;color:#47728f}',
@@ -89,7 +91,7 @@
     if (!db() || loaded.has(type) || loading.has(type)) return;
     loading.add(type);
     try {
-      const fields = type === 'students' ? 'id,name,gender,avatar_key,photo_url' : 'id,name,gender,avatar_key';
+      const fields = type === 'students' ? 'id,name,gender,avatar_key,photo_url,insurance_enabled,insurance_name,accessibility_needs,image_authorization,contract_expires_at' : 'id,name,gender,avatar_key';
       const {data,error} = await db().from(type).select(fields).limit(500);
       if (!error && Array.isArray(data)) {
         records[type] = data;
@@ -103,6 +105,59 @@
       loading.delete(type);
     }
   }
+
+  let attendanceRows = [];
+  async function loadAttendance() {
+    if (!db() || attendanceRows.length) return;
+    try {
+      const result = await db().from('appointments').select('student_id,student_name,status,attendance_status').limit(5000);
+      if (!result.error && Array.isArray(result.data)) attendanceRows = result.data;
+    } catch (error) { console.warn('[Legado] Presença indisponível.', error); }
+  }
+  const indicatorPaths = {
+    insurance: '<path d="M12 3v18M5 10l7-7 7 7"/>',
+    presence: '<path d="M4 19V5m0 14h16M7 14l4-4 3 3 5-7"/>',
+    accessibility: '<circle cx="12" cy="5" r="2"/><path d="M4 9h16M12 7v14m0-8-5 7m5-7 5 7"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/>',
+    contract: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h6"/>'
+  };
+  function indicator(kind, title, textValue) {
+    const el = document.createElement('span');
+    el.className = 'student-indicator student-indicator--' + kind;
+    el.title = title;
+    el.setAttribute('aria-label', title);
+    el.setAttribute('role', 'img');
+    el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + indicatorPaths[kind] + '</svg>' + (textValue ? '<span>' + escapeHTML(textValue) + '</span>' : '');
+    return el;
+  }
+  function renderStudentIndicators(row, record) {
+    if (!record || row.dataset.lqeIndicatorsRendered === String(record.id)) return;
+    const cell = row.cells && row.cells[0];
+    if (!cell) return;
+    let list = cell.querySelector('.student-indicator-list');
+    if (!list) { list = document.createElement('span'); list.className = 'student-indicator-list'; cell.appendChild(list); }
+    list.replaceChildren();
+    if (record.insurance_enabled) list.appendChild(indicator('insurance', 'Convênio habilitado' + (record.insurance_name ? ': ' + record.insurance_name : ''), '↗'));
+    if (record.accessibility_needs && String(record.accessibility_needs).trim()) list.appendChild(indicator('accessibility', 'Necessidades de acessibilidade: ' + record.accessibility_needs));
+    if (record.image_authorization === true) list.appendChild(indicator('image-ok', 'Autorização de uso de imagem concedida'));
+    if (record.image_authorization === false) list.appendChild(indicator('image-no', 'Autorização de uso de imagem não concedida'));
+    if (record.contract_expires_at) {
+      const date = new Date(record.contract_expires_at + 'T00:00:00');
+      const label = Number.isNaN(date.getTime()) ? record.contract_expires_at : date.toLocaleDateString('pt-BR');
+      list.appendChild(indicator('contract', 'Vigência do contrato até ' + label, label));
+    }
+    const id = String(record.id);
+    const name = normalize(record.name);
+    const related = attendanceRows.filter(item => String(item.student_id || '') === id || (!item.student_id && normalize(item.student_name) === name));
+    const attended = related.filter(item => /presen|realiz|conclu|attended/i.test(String(item.attendance_status || item.status || ''))).length;
+    const absent = related.filter(item => /falta|ausen|no.?show|absent/i.test(String(item.attendance_status || item.status || ''))).length;
+    if (attended + absent) {
+      const rate = Math.round(attended / (attended + absent) * 100);
+      list.appendChild(indicator('presence', 'Presença: ' + rate + '% · Faltas: ' + absent, rate + '%'));
+    }
+    row.dataset.lqeIndicatorsRendered = String(record.id);
+  }
+
   function avatarVariant(record) {
     const saved = variants.find(v => v.id === record?.avatar_key);
     if (record?.gender === 'masculino') {
@@ -230,9 +285,10 @@
       host.classList.toggle('lqe-waitlist-readable',waitlist);
       const type = waitlist ? 'waitlist' : 'students';
       await loadRecords(type);
+      if (!waitlist) await loadAttendance();
       const selector = waitlist ? '.waitlist-table,table.data-table' : '.student-table,table.data-table';
       host.querySelectorAll(selector).forEach(table => {
-        table.querySelectorAll('tbody tr').forEach(row => makeAvatar(row,type));
+        table.querySelectorAll('tbody tr').forEach(row => { makeAvatar(row,type); if (!waitlist) renderStudentIndicators(row,findRecord('students',row)); });
       });
     });
   }
