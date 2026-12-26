@@ -182,15 +182,17 @@
           return;
         }
         button.disabled = true;
-        const {data,error} = await db().from(type).update({avatar_key:variant.id}).eq('id',record.id).select('id,avatar_key');
+        const changes = type === 'students' ? {avatar_key:variant.id,photo_url:null} : {avatar_key:variant.id};
+        const {data,error} = await db().from(type).update(changes).eq('id',record.id).select('id,avatar_key');
         button.disabled = false;
         if (error || !data?.length) {
           alert('Não foi possível salvar a foto. Tente novamente.');
           return;
         }
         record.avatar_key = variant.id;
+        if (type === 'students') record.photo_url = null;
         const img = avatar.querySelector('img[data-lqe-avatar-image]');
-        if (img) img.src = record.photo_url || variant.src;
+        if (img) img.src = variant.src;
         avatar.dataset.lqeAvatarKey = variant.id;
         picker.close();
       });
@@ -254,6 +256,11 @@
     const nav = event.target.closest('#sidebar .nav-item[data-page="students"],#sidebar .nav-item[data-page="waitlist"]');
     if (nav) window.setTimeout(schedule,140);
   });
+  document.addEventListener('submit',event => {
+    if (!activePage('students') && !activePage('waitlist')) return;
+    loaded.delete(activePage('waitlist') ? 'waitlist' : 'students');
+    window.setTimeout(schedule,500);
+  },true);
   window.addEventListener('lqe-news-db-ready',schedule);
   schedule();
 })();
