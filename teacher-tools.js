@@ -74,6 +74,8 @@ function start(user){
  function notesView(){body.innerHTML=back+'<h3 class="lqe-tools-section-title">Bloco de notas</h3><p class="lqe-tools-muted">Anotações salvas automaticamente neste navegador e nesta conta.</p><div class="lqe-tools-field"><label for="lqe-notes-area">Suas anotações</label><textarea id="lqe-notes-area" placeholder="Escreva uma ideia, tarefa ou algo para retomar depois...">'+esc(notes)+'</textarea></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><small id="lqe-notes-status" style="color:#829087;font-size:10px">Salvo automaticamente</small><button type="button" class="lqe-tools-secondary" data-notes-clear>Limpar bloco</button></div>';}
 
  function close(){panel.hidden=true}function open(){panel.hidden=false;home()}
+ launcher.addEventListener('click',()=>{enableReminderAudio();if(panel.hidden)open();else close();});
+ panel.querySelector('.lqe-tools-close').addEventListener('click',close);
  let reminderAudio=null;
  async function getReminderAudio(){
  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return null;
