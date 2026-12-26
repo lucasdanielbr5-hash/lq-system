@@ -205,27 +205,32 @@
   }
 
   function installAreaTabs(host) {
-    if (host.querySelector('.lqe-student-area-tabs')) return;
-    const nav = document.createElement('nav');
-    nav.className = 'lqe-student-area-tabs';
-    nav.setAttribute('aria-label','Área de alunos e prontuários');
-    [
-      {page:'students',label:'Alunos e prontuários'},
-      {page:'waitlist',label:'Lista de espera'}
-    ].forEach(tab => {
-      const active = activePage(tab.page);
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = active ? 'is-active' : '';
-      button.setAttribute('aria-current',active ? 'page' : 'false');
-      button.textContent = tab.label;
-      button.addEventListener('click',() => {
-        const target = document.querySelector('#sidebar .nav-item[data-page="'+tab.page+'"]');
-        if (target && !activePage(tab.page)) target.click();
+    let nav = host.querySelector('.lqe-student-area-tabs');
+    if (!nav) {
+      nav = document.createElement('nav');
+      nav.className = 'lqe-student-area-tabs';
+      nav.setAttribute('aria-label','Área de alunos e prontuários');
+      [
+        {page:'students',label:'Alunos e prontuários'},
+        {page:'waitlist',label:'Lista de espera'}
+      ].forEach(tab => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.areaPage = tab.page;
+        button.textContent = tab.label;
+        button.addEventListener('click',() => {
+          const target = document.querySelector('#sidebar .nav-item[data-page="'+tab.page+'"]');
+          if (target && !activePage(tab.page)) target.click();
+        });
+        nav.appendChild(button);
       });
-      nav.appendChild(button);
+      host.insertBefore(nav,host.firstChild);
+    }
+    nav.querySelectorAll('button[data-area-page]').forEach(button => {
+      const active = activePage(button.dataset.areaPage);
+      button.classList.toggle('is-active',active);
+      button.setAttribute('aria-current',active ? 'page' : 'false');
     });
-    host.insertBefore(nav,host.firstChild);
   }
 
   let scheduled = false;
