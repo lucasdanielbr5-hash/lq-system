@@ -23,7 +23,39 @@
   const tableFor=()=>document.querySelector('#page-content')?.classList.contains('lqe-waitlist-readable')?'waitlist':'students';
   async function load(t){if(!db()||pending.has(t))return;pending.add(t);const {data,error}=await db().from(t).select('id,name,avatar_key');if(!error){records[t]=data||[];schedule();}}
   function recordFor(t,row,name){const id=row.dataset.id||row.dataset.studentId||row.dataset.waitlistId||row.querySelector('[data-id]')?.dataset.id;const direct=records[t].find(x=>x.id===id);if(direct)return direct;const matches=records[t].filter(x=>String(x.name).trim().toLowerCase()===name.trim().toLowerCase());return matches.length===1?matches[0]:null;}
-  const layout=document.createElement('style');layout.textContent="#workspace #page-content .student-table,#workspace #page-content.lqe-waitlist-readable .waitlist-table,#workspace #page-content.lqe-waitlist-readable .data-table{width:100%;min-width:0!important;border-collapse:separate;border-spacing:0}#workspace #page-content .student-table thead,#workspace #page-content.lqe-waitlist-readable thead{display:none}#workspace #page-content .student-table tbody,#workspace #page-content.lqe-waitlist-readable tbody{display:grid;gap:10px}#workspace #page-content .student-table tbody tr,#workspace #page-content.lqe-waitlist-readable tbody tr{display:grid!important;grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(90px,1fr)) auto;align-items:center;background:var(--surface,#fff);border:1px solid #dce7df;border-radius:14px;box-shadow:0 3px 12px #183c2510;padding:12px 16px;gap:10px;min-width:0}#workspace #page-content .student-table tbody td,#workspace #page-content.lqe-waitlist-readable tbody td{display:block!important;padding:3px!important;border:0!important;min-width:0;white-space:normal!important;overflow:visible!important}#workspace #page-content .student-table tbody td:first-child,#workspace #page-content.lqe-waitlist-readable tbody td:first-child{grid-column:1;grid-row:1 / span 3}#workspace #page-content .student-table tbody td:last-child,#workspace #page-content.lqe-waitlist-readable tbody td:last-child{grid-column:5;grid-row:1 / span 3}#workspace #page-content .student-table tbody td:not(:first-child):not(:last-child)::before,#workspace #page-content.lqe-waitlist-readable tbody td:not(:first-child):not(:last-child)::before{content:attr(data-lqe-label);display:block;font-size:9px;text-transform:uppercase;color:#78887c;margin-bottom:4px;font-weight:600}#workspace #page-content .student-table .student-ident strong,#workspace #page-content.lqe-waitlist-readable .student-ident strong{font-size:14px!important;white-space:normal!important;max-width:none!important}#workspace #page-content .student-table .student-table-avatar,#workspace #page-content.lqe-waitlist-readable .student-table-avatar{border:3px solid white;outline:1px solid #dce7df;box-shadow:0 4px 10px #173c2525}@media(max-width:850px){#workspace #page-content .student-table tbody tr,#workspace #page-content.lqe-waitlist-readable tbody tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:14px;gap:10px 14px}#workspace #page-content .student-table tbody td:first-child,#workspace #page-content.lqe-waitlist-readable tbody td:first-child{grid-column:1/-1;grid-row:auto}#workspace #page-content .student-table tbody td:last-child,#workspace #page-content.lqe-waitlist-readable tbody td:last-child{grid-column:1/-1;grid-row:auto;display:flex!important;justify-content:flex-end;flex-wrap:wrap}}@media(max-width:400px){#workspace #page-content .student-table tbody tr,#workspace #page-content.lqe-waitlist-readable tbody tr{grid-template-columns:minmax(0,1fr);padding:12px}#workspace #page-content .student-table tbody td,#workspace #page-content.lqe-waitlist-readable tbody td{grid-column:1!important}}";document.head.appendChild(layout);
+  const layout=document.createElement('style');
+  layout.textContent=`
+  /* Lista de cadastro: linhas contínuas, sem transformar cada aluno em card. */
+  #workspace #page-content .student-table,
+  #workspace #page-content.lqe-waitlist-readable .waitlist-table,
+  #workspace #page-content.lqe-waitlist-readable .data-table{width:100%;min-width:760px;border-collapse:collapse;text-align:left}
+  #workspace #page-content .student-table thead th,
+  #workspace #page-content.lqe-waitlist-readable thead th{padding:13px 15px;background:#f7f9f7;border-bottom:1px solid #e4ebe5;color:#78857c;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  #workspace #page-content .student-table tbody tr,
+  #workspace #page-content.lqe-waitlist-readable tbody tr{background:#fff;transition:background .15s ease}
+  #workspace #page-content .student-table tbody tr:hover,
+  #workspace #page-content.lqe-waitlist-readable tbody tr:hover{background:#f8fbf8}
+  #workspace #page-content .student-table tbody td,
+  #workspace #page-content.lqe-waitlist-readable tbody td{padding:12px 15px;border-bottom:1px solid #edf1ed;vertical-align:middle;font-size:12px}
+  #workspace #page-content .student-table tbody tr:last-child td,
+  #workspace #page-content.lqe-waitlist-readable tbody tr:last-child td{border-bottom:0}
+  #workspace #page-content .student-table .student-ident,
+  #workspace #page-content.lqe-waitlist-readable .student-ident{display:flex;align-items:center;gap:14px;min-width:230px;max-width:none;min-height:96px;overflow:visible}
+  #workspace #page-content .student-table .student-table-avatar,
+  #workspace #page-content.lqe-waitlist-readable .student-table-avatar,
+  #workspace #page-content.lqe-waitlist-readable .avatar-student{width:72px!important;height:96px!important;min-width:72px!important;flex:0 0 72px!important;border-radius:8px!important;overflow:hidden!important;border:1px solid #e0e8e1;box-shadow:0 2px 6px #172d2514;cursor:pointer}
+  #workspace #page-content .student-table .student-table-avatar img,
+  #workspace #page-content.lqe-waitlist-readable .student-table-avatar img,
+  #workspace #page-content.lqe-waitlist-readable .avatar-student img{width:100%!important;height:100%!important;object-fit:cover!important;position:absolute;inset:0}
+  #workspace #page-content .student-table .student-ident strong,
+  #workspace #page-content.lqe-waitlist-readable .student-ident strong{font-size:13px!important;max-width:none!important;white-space:normal!important}
+  .lqe-list-search{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #e2e9e3;border-radius:12px;background:#fff}
+  .lqe-list-search input{width:100%;min-width:0;min-height:40px;padding:9px 12px;border:1px solid #e0e8e1;border-radius:8px;background:#fbfcfb;color:#24372c;font:inherit;font-size:12px;outline:none}
+  .lqe-list-search input:focus{border-color:#83aa8d;box-shadow:0 0 0 3px #42806618}
+  .lqe-list-search-count{flex:0 0 auto;color:#718076;font-size:10px;white-space:nowrap}
+  @media(max-width:760px){#workspace #page-content .student-table,#workspace #page-content.lqe-waitlist-readable .waitlist-table,#workspace #page-content.lqe-waitlist-readable .data-table{min-width:680px}.lqe-list-search{position:sticky;top:0;z-index:3}}
+  `;
+  document.head.appendChild(layout);
   function storageKey(row,name){
     const id=row.dataset.id||row.dataset.studentId||row.dataset.waitlistId||row.querySelector('[data-id]')?.dataset.id||name;
     return 'lqe-portrait-v1:'+document.querySelector('#page-content')?.classList.contains('lqe-waitlist-readable')+':'+id;
@@ -57,9 +89,22 @@
     dialog.addEventListener('close',()=>{dialog.remove();current=null;avatar.focus()});
     document.body.appendChild(dialog);dialog.showModal();
   }
+  function installSearch(root, table, tableName){
+    const selector=tableName==='students'?'.student-table':'.waitlist-table,.data-table';
+    root.querySelectorAll(selector).forEach(tbl=>{
+      if(tbl.dataset.lqeSearchReady==='1')return;
+      tbl.dataset.lqeSearchReady='1';
+      const bar=document.createElement('div');bar.className='lqe-list-search';
+      const input=document.createElement('input');input.type='search';input.placeholder=tableName==='students'?'Pesquisar aluno pelo nome...':'Pesquisar na fila pelo nome...';input.setAttribute('aria-label',input.placeholder);
+      const count=document.createElement('span');count.className='lqe-list-search-count';
+      bar.append(input,count);tbl.parentNode.insertBefore(bar,tbl);
+      const filter=()=>{const rows=Array.from(tbl.querySelectorAll('tbody tr'));const q=input.value.trim().toLocaleLowerCase('pt-BR');let visible=0;rows.forEach(row=>{const match=!q||row.textContent.toLocaleLowerCase('pt-BR').includes(q);row.hidden=!match;if(match)visible++;});count.textContent=visible+' de '+rows.length+' registro(s)';};
+      input.addEventListener('input',filter);filter();
+    });
+  }
   function scan(){
     const root=document.querySelector('#page-content');if(!root)return;
-    const table=tableFor();if(!pending.has(table))load(table);root.querySelectorAll(table==='students'?'.student-table':'.waitlist-table,.data-table').forEach(t=>{const headers=Array.from(t.querySelectorAll('thead th')).map(x=>x.textContent.trim());t.querySelectorAll('tbody tr').forEach(row=>Array.from(row.children).forEach((td,i)=>{if(headers[i])td.dataset.lqeLabel=headers[i];}));});const students=root.querySelectorAll('.student-table .student-ident');
+    const table=tableFor();if(!pending.has(table))load(table);installSearch(root,table,table);root.querySelectorAll(table==='students'?'.student-table':'.waitlist-table,.data-table').forEach(t=>{const headers=Array.from(t.querySelectorAll('thead th')).map(x=>x.textContent.trim());t.querySelectorAll('tbody tr').forEach(row=>Array.from(row.children).forEach((td,i)=>{if(headers[i])td.dataset.lqeLabel=headers[i];}));});const students=root.querySelectorAll('.student-table .student-ident');
     students.forEach(ident=>{let avatar=ident.querySelector('.student-table-avatar,.avatar-student,.student-photo-avatar');if(!avatar){avatar=document.createElement('span');avatar.className='student-table-avatar';ident.prepend(avatar);}apply(avatar,ident.closest('tr')||ident);});
     if(root.classList.contains('lqe-waitlist-readable')||document.querySelector('#sidebar .nav-item[data-page="waitlist"].active')){
       root.querySelectorAll('tbody tr').forEach(row=>{const ident=row.querySelector('.student-ident')||row.querySelector('td');if(!ident)return;let avatar=ident.querySelector('.student-table-avatar,.avatar-student,.student-photo-avatar');if(!avatar){avatar=document.createElement('span');avatar.className='student-table-avatar';ident.prepend(avatar);}apply(avatar,row);});
