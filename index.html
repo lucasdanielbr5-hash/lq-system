@@ -7592,6 +7592,65 @@ async function lqeRenderClinicBirthdays() {
 })();
 
 
+
+/* __LQE_DASHBOARD_HOUR_ANALYTICS_V1__ */
+(() => {
+  const path = 'main.js';
+  let source = SOURCES[path];
+  if (typeof source !== 'string') throw new Error('[Legado] Módulo principal indisponível para os gráficos do dashboard.');
+  source += `
+function lqeRenderDashboardHourAnalytics() {
+  const root = document.querySelector('#page-content');
+  if (!root || !document.querySelector('#sidebar .nav-item.is-active[data-page="dashboard"]')) return;
+  const normalizeTitle = value => String(value || '').replace(/\\s+/g,' ').trim().toLocaleLowerCase('pt-BR');
+  const heading = [...root.querySelectorAll('h1,h2,h3,h4,h5,h6')].find(el => normalizeTitle(el.textContent) === 'próximos atendimentos');
+  if (!heading) return;
+  const panel = heading.closest('.panel,.dashboard-card,section,article') || heading.parentElement;
+  if (!panel || !panel.parentElement) return;
+  let section = root.querySelector('.lqe-dashboard-hour-analytics');
+  if (!section) {
+    section = document.createElement('section');
+    section.className = 'lqe-dashboard-hour-analytics';
+  }
+  if (panel.nextElementSibling !== section) panel.insertAdjacentElement('afterend',section);
+  const rows = Array.isArray(state.appointments) ? state.appointments : [];
+  const now = new Date();
+  const cutoff = new Date(now);
+  cutoff.setDate(cutoff.getDate() - 90);
+  const counts = new Map();
+  rows.forEach(item => {
+    const rawDate = item.appointment_date || item.date || '';
+    const date = rawDate ? new Date(String(rawDate).slice(0,10) + 'T12:00:00') : null;
+    if (!date || Number.isNaN(date.getTime()) || date < cutoff || date > now) return;
+    const status = String(item.status || item.attendance_status || '').toLocaleLowerCase('pt-BR');
+    if (/cancel|cancelad|faltou|no.?show/.test(status)) return;
+    const rawTime = String(item.appointment_time || item.start_time || item.time || '').trim();
+    const match = rawTime.match(/^(\\d{1,2}):\\d{2}/);
+    if (!match) return;
+    const hour = Number(match[1]);
+    if (hour < 0 || hour > 23) return;
+    counts.set(hour,(counts.get(hour)||0)+1);
+  });
+  const ranked = [...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,7).sort((a,b)=>a[0]-b[0]);
+  const max = Math.max(1,...ranked.map(item=>item[1]));
+  const esc = value => String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const total = ranked.reduce((sum,item)=>sum+item[1],0);
+  section.innerHTML = '<header class="lqe-dashboard-analytics-heading"><div><span>ANÁLISE DA ROTINA</span><h2>Quais horários você mais atende?</h2><p>Distribuição dos atendimentos registrados nos últimos 90 dias.</p></div><strong>'+total+'</strong></header>' +
+    (ranked.length ? '<div class="lqe-dashboard-hour-chart" role="img" aria-label="Atendimentos por horário">' + ranked.map(([hour,count])=>'<div class="lqe-dashboard-hour-row"><span>'+String(hour).padStart(2,'0')+'h</span><div><i style="width:'+Math.round(count/max*100)+'%"></i></div><b>'+count+'</b></div>').join('') + '</div><p class="lqe-dashboard-chart-footnote">Horários com maior frequência entre os registros válidos.</p>' : '<div class="lqe-dashboard-chart-empty">Ainda não há atendimentos suficientes nos últimos 90 dias para identificar seus horários mais frequentes.</div>');
+}
+(() => {
+  const root = document.querySelector('#page-content');
+  if (!root || root.dataset.lqeHourAnalyticsObserver) return;
+  root.dataset.lqeHourAnalyticsObserver = '1';
+  const update = () => { try { lqeRenderDashboardHourAnalytics(); } catch(error) { console.warn('[Legado] Gráfico de horários:',error); } };
+  new MutationObserver(update).observe(root,{childList:true,subtree:true});
+  document.addEventListener('click',event=>{if(event.target.closest('#sidebar .nav-item[data-page="dashboard"]'))window.setTimeout(update,180);});
+  window.setTimeout(update,700);
+})();
+`;
+  SOURCES[path] = source;
+})();
+
 /* __LQE_BIRTHDAY_MURALIA_WAITLIST_DOCUMENTS_V1__ */
 (() => {
   const pageRoot = () => document.getElementById('page-content');
@@ -9691,6 +9750,24 @@ try {
  .appointment-list .dashboard-appointment-item:nth-child(3) .appointment-student-row:after{font-size:6px;padding:3px 5px}
  .dashboard-appointment-item .appointment-end .table-action{min-width:56px!important;min-height:27px!important}
 }
+
+
+/* Gráfico de distribuição de horários no painel inicial */
+.lqe-dashboard-hour-analytics{margin:14px 0 18px;padding:18px 20px;border:1px solid #e4ebe5;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgb(28 52 37 / 4%)}
+.lqe-dashboard-analytics-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}
+.lqe-dashboard-analytics-heading>div>span{display:block;margin-bottom:5px;color:#789080;font-size:8px;font-weight:800;letter-spacing:.12em}
+.lqe-dashboard-analytics-heading h2{margin:0;color:#2d4034;font-size:15px;font-weight:750;letter-spacing:-.025em}
+.lqe-dashboard-analytics-heading p{margin:4px 0 0;color:#839087;font-size:10px;line-height:1.5}
+.lqe-dashboard-analytics-heading>strong{display:grid;place-items:center;min-width:34px;height:30px;padding:0 8px;border-radius:7px;background:#eef5ef;color:#3b7650;font-size:12px;font-weight:800}
+.lqe-dashboard-hour-chart{display:grid;gap:10px;max-width:760px}
+.lqe-dashboard-hour-row{display:grid;grid-template-columns:38px minmax(0,1fr) 25px;align-items:center;gap:10px}
+.lqe-dashboard-hour-row>span{color:#66756b;font-size:10px;font-weight:750;font-variant-numeric:tabular-nums}
+.lqe-dashboard-hour-row>div{height:9px;overflow:hidden;border-radius:20px;background:#f0f3f0}
+.lqe-dashboard-hour-row>div>i{display:block;height:100%;min-width:3px;border-radius:20px;background:linear-gradient(90deg,#6a9b78,#3f8055)}
+.lqe-dashboard-hour-row>b{color:#52645a;font-size:10px;font-weight:750;text-align:right;font-variant-numeric:tabular-nums}
+.lqe-dashboard-chart-footnote{margin:12px 0 0;color:#9aa49d;font-size:9px}
+.lqe-dashboard-chart-empty{padding:15px 12px;border:1px dashed #dfe7e1;border-radius:8px;color:#89958d;font-size:10px;line-height:1.6}
+@media(max-width:760px){.lqe-dashboard-hour-analytics{margin:11px 0 14px;padding:14px}.lqe-dashboard-analytics-heading h2{font-size:13px}.lqe-dashboard-hour-row{grid-template-columns:33px minmax(0,1fr) 22px;gap:8px}}
 
 </style>
 
