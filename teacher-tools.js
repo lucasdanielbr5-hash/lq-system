@@ -86,29 +86,21 @@ function start(user){
  try{
  const ctx=await getReminderAudio();if(!ctx||ctx.state!=='running')throw Error('O áudio do navegador não está ativo.');
  const now=ctx.currentTime;
- [0,0.38,0.76].forEach((offset,index)=>{
- const osc=ctx.createOscillator(),gain=ctx.createGain(),at=now+offset;
- osc.type='sine';osc.frequency.setValueAtTime(index===1?988:784,at);
- gain.gain.setValueAtTime(0.0001,at);gain.gain.exponentialRampToValueAtTime(0.28,at+0.025);gain.gain.exponentialRampToValueAtTime(0.0001,at+0.27);
- osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+0.29);
+ // Campainha clássica: dois toques "dim-dom", com harmônicos metálicos e decaimento.
+ [[0,880],[0.42,659.25]].forEach(([offset,freq])=>{
+ const at=now+offset;
+ [[1,0.22,1.15],[2.76,0.075,0.78],[4.07,0.035,0.55]].forEach(([harmonic,volume,decay])=>{
+ const osc=ctx.createOscillator(),gain=ctx.createGain();
+ osc.type='sine';osc.frequency.setValueAtTime(freq*harmonic,at);
+ gain.gain.setValueAtTime(0.0001,at);
+ gain.gain.exponentialRampToValueAtTime(volume,at+0.012);
+ gain.gain.exponentialRampToValueAtTime(0.0001,at+decay);
+ osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+decay+0.03);
+ });
  });
  return true;
  }catch(error){console.warn('[Lembretes] Falha ao emitir som:',error);return false;}
  }
- launcher.addEventListener('click',()=>{enableReminderAudio();panel.hidden?open():close()});panel.querySelector('.lqe-tools-close').addEventListener('click',close);
- document.addEventListener('click',event=>{
- if(event.target.closest('[data-tools-home]')){home();return}
- const choice=event.target.closest('[data-tool]');if(choice){if(choice.dataset.tool==='calc')calcView();if(choice.dataset.tool==='reminders')remindersView();if(choice.dataset.tool==='notes')notesView();return}
- const tab=event.target.closest('[data-calc-tab]');if(tab){panel.querySelectorAll('[data-calc-tab]').forEach(x=>x.setAttribute('aria-selected',String(x===tab)));body.querySelector('#lqe-calc-general').hidden=tab.dataset.calcTab!=='general';body.querySelector('#lqe-calc-fees').hidden=tab.dataset.calcTab!=='fees';return}
- const calcKey=event.target.closest('[data-calc-key]');if(calcKey){const input=body.querySelector('#lqe-calc-expression'),key=calcKey.dataset.calcKey;if(key==='C')input.value='';else if(key==='back')input.value=input.value.slice(0,-1);else input.value+=key;input.focus();body.querySelector('#lqe-calc-result').textContent='';return}if(event.target.closest('[data-calc-run]')){const out=body.querySelector('#lqe-calc-result'),input=body.querySelector('#lqe-calc-expression');try{const result=parseMath(input.value);input.value=String(result);out.textContent='= '+result.toLocaleString('pt-BR',{maximumFractionDigits:10})}catch(e){out.textContent=e.message}return}
- if(event.target.closest('[data-fee-run]')){const target=Number(body.querySelector('#lqe-fee-target').value),rate=Number(body.querySelector('#lqe-fee-rate').value),fixed=Number(body.querySelector('#lqe-fee-fixed').value||0),parts=Number(body.querySelector('#lqe-fee-installments').value),out=body.querySelector('#lqe-fee-result');if(!(target>0)||!Number.isFinite(rate)||rate<0||rate>=100||!Number.isFinite(fixed)||fixed<0){out.className='lqe-tools-muted';out.textContent='Confira o valor desejado e as taxas informadas.';return}const charge=(target+fixed)/(1-rate/100),fee=charge-target;out.className='lqe-tools-result';out.innerHTML='<div>Valor a cobrar: '+money(charge)+'</div><div style="margin-top:5px;font-size:11px;font-weight:600">Taxa estimada: '+money(fee)+' · '+parts+'x de '+money(charge/parts)+'</div><div style="margin-top:5px;font-size:10px;font-weight:500">Valor líquido estimado: '+money(target)+'</div>';return}
-
- const del=event.target.closest('[data-reminder-delete]');if(del){const i=reminders.findIndex(x=>x.id===del.dataset.reminderDelete);if(i>=0)reminders.splice(i,1);write('reminders',reminders);remindersView();return}
- if(event.target.closest('[data-reminder-test]')){const status=body.querySelector('#lqe-reminder-audio-status');playReminderSound().then(ok=>{if(status)status.textContent=ok?'Som ativado! Você deverá ouvir três bipes.':'Não foi possível tocar. Verifique o volume e as permissões de som do navegador.'});return}
- if(event.target.closest('[data-notes-clear]')){if(confirm('Limpar todas as anotações deste bloco?')){notes='';write('notes',notes);notesView()}return}
- });
- body.addEventListener('submit',event=>{if(event.target.id!=='lqe-reminder-form')return;event.preventDefault();const text=body.querySelector('#lqe-reminder-text').value.trim(),when=body.querySelector('#lqe-reminder-when').value;if(!text||!when)return;const time=new Date(when).getTime();if(!Number.isFinite(time)||time<=Date.now()){alert('Escolha um horário futuro.');return}reminders.push({id:String(Date.now())+'_'+Math.random().toString(36).slice(2,7),text,when:new Date(time).toISOString(),fired:false});write('reminders',reminders);remindersView()});
- body.addEventListener('input',event=>{if(event.target.id==='lqe-notes-area'){notes=event.target.value;write('notes',notes);const status=body.querySelector('#lqe-notes-status');if(status)status.textContent='Salvo agora'}});
  function notify(item){playReminderSound().then(ok=>{if(!ok)console.warn('[Lembretes] O aviso visual foi exibido, mas o som não pôde ser reproduzido.');});const toast=document.createElement('div');toast.className='lqe-tools-toast';toast.innerHTML='<b>⏰ Lembrete</b><p>'+esc(item.text)+'</p><button type="button" class="lqe-tools-secondary" data-toast-close style="margin-top:10px">Entendi</button>';toast.querySelector('[data-toast-close]').addEventListener('click',()=>toast.remove());document.body.appendChild(toast);window.setTimeout(()=>toast.remove(),18000);if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Lembrete · Legado que Ensina',{body:item.text})}catch(_){}}}
  function check(){let changed=false;reminders.forEach(x=>{if(!x.fired&&new Date(x.when).getTime()<=Date.now()){x.fired=true;changed=true;notify(x)}});if(changed)write('reminders',reminders)}
  document.addEventListener('click',event=>{if(event.target.closest('[data-toast-close]'))event.target.closest('.lqe-tools-toast')?.remove()});
