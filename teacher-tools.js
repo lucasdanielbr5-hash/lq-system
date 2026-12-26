@@ -69,28 +69,31 @@ function start(user){
  }
  function remindersView(){
  const sorted=reminders.filter(x=>!x.fired).slice().sort((a,b)=>a.when.localeCompare(b.when));
- body.innerHTML=back+'<h3 class="lqe-tools-section-title">Lembretes</h3><p class="lqe-tools-muted">Agende uma tarefa. O aviso aparece quando chegar o horário, enquanto o sistema estiver aberto.</p><form id="lqe-reminder-form"><div class="lqe-tools-field"><label for="lqe-reminder-text">O que você precisa fazer?</label><input id="lqe-reminder-text" maxlength="180" required placeholder="Ex.: Separar materiais da avaliação"></div><div class="lqe-tools-field"><label for="lqe-reminder-when">Data e horário</label><input id="lqe-reminder-when" type="datetime-local" required></div><button class="lqe-tools-primary" type="submit">Salvar lembrete</button></form><div style="margin-top:17px"><b style="font-size:11px">Próximos lembretes</b><div>'+ (sorted.length?sorted.map(x=>'<div class="lqe-tools-reminder"><div><b>'+esc(x.text)+'</b><small>'+new Date(x.when).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</small></div><button class="lqe-tools-delete" type="button" data-reminder-delete="'+esc(x.id)+'">Excluir</button></div>').join(''):'<p class="lqe-tools-muted" style="margin-top:10px">Nenhum lembrete agendado.</p>')+'</div></div>';
+ body.innerHTML=back+'<h3 class="lqe-tools-section-title">Lembretes</h3><p class="lqe-tools-muted">Agende uma tarefa. O aviso aparece quando chegar o horário, enquanto o sistema estiver aberto.</p><form id="lqe-reminder-form"><div class="lqe-tools-field"><label for="lqe-reminder-text">O que você precisa fazer?</label><input id="lqe-reminder-text" maxlength="180" required placeholder="Ex.: Separar materiais da avaliação"></div><div class="lqe-tools-field"><label for="lqe-reminder-when">Data e horário</label><input id="lqe-reminder-when" type="datetime-local" required></div><button class="lqe-tools-primary" type="submit">Salvar lembrete</button></form><button class="lqe-tools-secondary" type="button" data-reminder-test style="width:100%;margin-top:9px">♪ Testar som</button><p class="lqe-tools-muted" id="lqe-reminder-audio-status" style="margin:7px 0 0">Toque para ativar e testar o aviso sonoro neste navegador.</p><div style="margin-top:17px"><b style="font-size:11px">Próximos lembretes</b><div>'+ (sorted.length?sorted.map(x=>'<div class="lqe-tools-reminder"><div><b>'+esc(x.text)+'</b><small>'+new Date(x.when).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</small></div><button class="lqe-tools-delete" type="button" data-reminder-delete="'+esc(x.id)+'">Excluir</button></div>').join(''):'<p class="lqe-tools-muted" style="margin-top:10px">Nenhum lembrete agendado.</p>')+'</div></div>';
  }
  function notesView(){body.innerHTML=back+'<h3 class="lqe-tools-section-title">Bloco de notas</h3><p class="lqe-tools-muted">Anotações salvas automaticamente neste navegador e nesta conta.</p><div class="lqe-tools-field"><label for="lqe-notes-area">Suas anotações</label><textarea id="lqe-notes-area" placeholder="Escreva uma ideia, tarefa ou algo para retomar depois...">'+esc(notes)+'</textarea></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><small id="lqe-notes-status" style="color:#829087;font-size:10px">Salvo automaticamente</small><button type="button" class="lqe-tools-secondary" data-notes-clear>Limpar bloco</button></div>';}
 
  function close(){panel.hidden=true}function open(){panel.hidden=false;home()}
  let reminderAudio=null;
- function enableReminderAudio(){
- try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;if(!reminderAudio)reminderAudio=new Audio();if(reminderAudio.state==='suspended')reminderAudio.resume().catch(()=>{});}catch(_){}
- }
- function playReminderSound(){
- try{
- const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+ async function getReminderAudio(){
+ const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return null;
  if(!reminderAudio)reminderAudio=new Audio();
- if(reminderAudio.state==='suspended')reminderAudio.resume().catch(()=>{});
- const ctx=reminderAudio,now=ctx.currentTime;
- [0,0.32,0.64].forEach((offset,index)=>{
+ if(reminderAudio.state==='suspended'||reminderAudio.state==='interrupted')await reminderAudio.resume();
+ return reminderAudio;
+ }
+ function enableReminderAudio(){getReminderAudio().catch(error=>console.warn('[Lembretes] Não foi possível ativar o áudio:',error));}
+ async function playReminderSound(){
+ try{
+ const ctx=await getReminderAudio();if(!ctx||ctx.state!=='running')throw Error('O áudio do navegador não está ativo.');
+ const now=ctx.currentTime;
+ [0,0.38,0.76].forEach((offset,index)=>{
  const osc=ctx.createOscillator(),gain=ctx.createGain(),at=now+offset;
- osc.type='sine';osc.frequency.setValueAtTime(index===1?880:740,at);
- gain.gain.setValueAtTime(0.0001,at);gain.gain.exponentialRampToValueAtTime(0.22,at+0.025);gain.gain.exponentialRampToValueAtTime(0.0001,at+0.22);
- osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+0.24);
+ osc.type='sine';osc.frequency.setValueAtTime(index===1?988:784,at);
+ gain.gain.setValueAtTime(0.0001,at);gain.gain.exponentialRampToValueAtTime(0.28,at+0.025);gain.gain.exponentialRampToValueAtTime(0.0001,at+0.27);
+ osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+0.29);
  });
- }catch(_){}
+ return true;
+ }catch(error){console.warn('[Lembretes] Falha ao emitir som:',error);return false;}
  }
  launcher.addEventListener('click',()=>{enableReminderAudio();panel.hidden?open():close()});panel.querySelector('.lqe-tools-close').addEventListener('click',close);
  document.addEventListener('click',event=>{
@@ -101,11 +104,12 @@ function start(user){
  if(event.target.closest('[data-fee-run]')){const target=Number(body.querySelector('#lqe-fee-target').value),rate=Number(body.querySelector('#lqe-fee-rate').value),fixed=Number(body.querySelector('#lqe-fee-fixed').value||0),parts=Number(body.querySelector('#lqe-fee-installments').value),out=body.querySelector('#lqe-fee-result');if(!(target>0)||!Number.isFinite(rate)||rate<0||rate>=100||!Number.isFinite(fixed)||fixed<0){out.className='lqe-tools-muted';out.textContent='Confira o valor desejado e as taxas informadas.';return}const charge=(target+fixed)/(1-rate/100),fee=charge-target;out.className='lqe-tools-result';out.innerHTML='<div>Valor a cobrar: '+money(charge)+'</div><div style="margin-top:5px;font-size:11px;font-weight:600">Taxa estimada: '+money(fee)+' · '+parts+'x de '+money(charge/parts)+'</div><div style="margin-top:5px;font-size:10px;font-weight:500">Valor líquido estimado: '+money(target)+'</div>';return}
 
  const del=event.target.closest('[data-reminder-delete]');if(del){const i=reminders.findIndex(x=>x.id===del.dataset.reminderDelete);if(i>=0)reminders.splice(i,1);write('reminders',reminders);remindersView();return}
+ if(event.target.closest('[data-reminder-test]')){const status=body.querySelector('#lqe-reminder-audio-status');playReminderSound().then(ok=>{if(status)status.textContent=ok?'Som ativado! Você deverá ouvir três bipes.':'Não foi possível tocar. Verifique o volume e as permissões de som do navegador.'});return}
  if(event.target.closest('[data-notes-clear]')){if(confirm('Limpar todas as anotações deste bloco?')){notes='';write('notes',notes);notesView()}return}
  });
  body.addEventListener('submit',event=>{if(event.target.id!=='lqe-reminder-form')return;event.preventDefault();const text=body.querySelector('#lqe-reminder-text').value.trim(),when=body.querySelector('#lqe-reminder-when').value;if(!text||!when)return;const time=new Date(when).getTime();if(!Number.isFinite(time)||time<=Date.now()){alert('Escolha um horário futuro.');return}reminders.push({id:String(Date.now())+'_'+Math.random().toString(36).slice(2,7),text,when:new Date(time).toISOString(),fired:false});write('reminders',reminders);remindersView()});
  body.addEventListener('input',event=>{if(event.target.id==='lqe-notes-area'){notes=event.target.value;write('notes',notes);const status=body.querySelector('#lqe-notes-status');if(status)status.textContent='Salvo agora'}});
- function notify(item){playReminderSound();const toast=document.createElement('div');toast.className='lqe-tools-toast';toast.innerHTML='<b>⏰ Lembrete</b><p>'+esc(item.text)+'</p><button type="button" class="lqe-tools-secondary" data-toast-close style="margin-top:10px">Entendi</button>';toast.querySelector('[data-toast-close]').addEventListener('click',()=>toast.remove());document.body.appendChild(toast);window.setTimeout(()=>toast.remove(),18000);if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Lembrete · Legado que Ensina',{body:item.text})}catch(_){}}}
+ function notify(item){playReminderSound().then(ok=>{if(!ok)console.warn('[Lembretes] O aviso visual foi exibido, mas o som não pôde ser reproduzido.');});const toast=document.createElement('div');toast.className='lqe-tools-toast';toast.innerHTML='<b>⏰ Lembrete</b><p>'+esc(item.text)+'</p><button type="button" class="lqe-tools-secondary" data-toast-close style="margin-top:10px">Entendi</button>';toast.querySelector('[data-toast-close]').addEventListener('click',()=>toast.remove());document.body.appendChild(toast);window.setTimeout(()=>toast.remove(),18000);if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Lembrete · Legado que Ensina',{body:item.text})}catch(_){}}}
  function check(){let changed=false;reminders.forEach(x=>{if(!x.fired&&new Date(x.when).getTime()<=Date.now()){x.fired=true;changed=true;notify(x)}});if(changed)write('reminders',reminders)}
  document.addEventListener('click',event=>{if(event.target.closest('[data-toast-close]'))event.target.closest('.lqe-tools-toast')?.remove()});
 
