@@ -7192,14 +7192,11 @@ const SOURCES = await (async () => {
     ].join('\n');
     students = students.slice(0, at) + indicatorFunction + students.slice(at);
   }
-  if (!students.includes('<th>Indicadores</th>')) {
-    if (!students.includes('<th>Situação</th><th class="align-right">Ações</th>')) throw new Error('[Legado] Não localizei a coluna Situação na tabela de alunos.');
-    students = students.replace('<th>Situação</th><th class="align-right">Ações</th>', '<th>Indicadores</th><th>Situação</th><th class="align-right">Ações</th>');
-  }
-  if (!students.includes('studentIndicatorsMarkup(student)}</td>')) {
-    const cellAnchor = '</td><td>${statusBadge(isActiveStudent(student)';
-    if (!students.includes(cellAnchor)) throw new Error('[Legado] Não localizei a célula Situação na linha do aluno.');
-    students = students.replace(cellAnchor, '</td><td>${studentIndicatorsMarkup(student)}</td><td>${statusBadge(isActiveStudent(student)');
+  const studentIdentityAnchor = '${studentTagSummaryMarkup(tagsByStudent.get(String(student.id)) || [])}</span></button></td>';
+  const studentIdentityWithIndicators = '${studentTagSummaryMarkup(tagsByStudent.get(String(student.id)) || [])}${studentIndicatorsMarkup(student)}</span></button></td>';
+  if (!students.includes('${studentIndicatorsMarkup(student)}')) {
+    if (!students.includes(studentIdentityAnchor)) throw new Error('[Legado] Não localizei a identificação do aluno para inserir os indicadores.');
+    students = students.replace(studentIdentityAnchor, studentIdentityWithIndicators);
   }
   SOURCES[studentsPath] = students;
 })();
