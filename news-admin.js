@@ -23,7 +23,7 @@ async function refresh(){
 }
 function renderDashboard(){
  const r=root();if(!r||!active('dashboard')||dashboardSnapshot!==null)return;
- const section=r.querySelector('.clinic-news-section');if(!section||section.dataset.managed==='true')return;
+ const section=r.querySelector('.clinic-news-section');if(!section)return;
  section.dataset.managed='true';
  const heading=section.querySelector('.clinic-news-heading'),grid=section.querySelector('.clinic-news-grid');if(!heading||!grid)return;
  const items=isAdmin?adminRows:rows, signature=JSON.stringify([isAdmin,items]);
@@ -66,7 +66,7 @@ async function save(form){
   if(!payload.title)throw new Error('Informe o título.');
   const result=current.id?await db.from('platform_news').update(payload).eq('id',current.id).select():await db.from('platform_news').insert(payload).select();
   if(result.error)throw result.error;if(!result.data?.length)throw new Error('A notícia não foi salva. Verifique a permissão administrativa.');
-  closeEditor();await refresh();
+  const saved=result.data[0];adminRows=current.id?adminRows.map(n=>n.id===saved.id?saved:n):[saved,...adminRows];rows=adminRows.filter(n=>n.published);closeEditor();renderDashboard();await refresh();
  }catch(e){message(err,e.message||'Erro ao salvar.')}
 }
 document.addEventListener('click',e=>{
