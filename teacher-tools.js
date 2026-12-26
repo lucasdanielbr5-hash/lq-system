@@ -1,14 +1,17 @@
 /* Ferramentas rápidas para todas as contas autenticadas: calculadora, lembretes e bloco de notas. */
 (() => {
 'use strict';
-if(window.__lqeTeacherToolsBooted && document.getElementById('lqe-tools-launcher'))return;
+if(window.__lqeTeacherToolsBooted && document.getElementById('lqe-tools-launcher')?.dataset.lqeHandlersReady==='1')return;
 window.__lqeTeacherToolsBooted=true;
 (async()=>{
  try{
   const db=window.lqeNewsDb;
-  const auth=db?.auth?.getUser ? await db.auth.getUser() : null;
-  const user=auth?.data?.user || {id:'local'};
-  if(window.__lqeTeacherToolsReady || document.getElementById('lqe-tools-launcher'))return;
+  const auth=db?.auth?.getSession ? await db.auth.getSession() : null;
+  const user=auth?.data?.session?.user || auth?.data?.user || {id:'local'};
+  if(window.__lqeTeacherToolsReady && document.getElementById('lqe-tools-launcher')?.dataset.lqeHandlersReady==='1')return;
+  document.getElementById('lqe-tools-launcher')?.remove();
+  document.getElementById('lqe-tools-panel')?.remove();
+  document.getElementById('lqe-tools-style')?.remove();
   start(user);
   window.__lqeTeacherToolsReady=true;
  }catch(error){
@@ -38,8 +41,8 @@ function start(user){
  '.lqe-tools-toast{position:fixed;right:24px;bottom:90px;z-index:99990;width:min(340px,calc(100vw - 32px));padding:15px 16px;border:1px solid #dce9df;border-radius:13px;background:#fff;box-shadow:0 12px 36px #102b2430;color:#263b30}.lqe-tools-toast b{display:block;font-size:12px;margin-bottom:4px}.lqe-tools-toast p{margin:0;color:#637369;font-size:11px;line-height:1.45}',
  '@media(max-width:600px){#lqe-tools-launcher{right:16px;bottom:16px;width:50px;height:50px;border-radius:16px}#lqe-tools-panel{right:12px;bottom:76px;max-height:calc(100dvh - 94px)}.lqe-tools-body{padding:14px}.lqe-tools-toast{right:12px;bottom:76px}}'
  ].join('');
- const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
- const launcher=document.createElement('button');launcher.id='lqe-tools-launcher';launcher.type='button';launcher.title='Ferramentas do professor';launcher.setAttribute('aria-label','Abrir ferramentas do professor');
+ const style=document.createElement('style');style.id='lqe-tools-style';style.textContent=css;document.head.appendChild(style);
+ const launcher=document.createElement('button');launcher.id='lqe-tools-launcher';launcher.type='button';launcher.title='Ferramentas do professor';launcher.setAttribute('aria-label','Abrir ferramentas do professor');launcher.setAttribute('aria-controls','lqe-tools-panel');launcher.setAttribute('aria-expanded','false');
  launcher.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4L14 13l-3-3z"/><path d="m15 5 4-4 4 4-4 4"/></svg>';document.body.appendChild(launcher);
  const panel=document.createElement('section');panel.id='lqe-tools-panel';panel.hidden=true;panel.setAttribute('aria-label','Ferramentas do professor');panel.innerHTML='<header class="lqe-tools-head"><div><strong>Ferramentas</strong><small>Seu apoio rápido durante os atendimentos</small></div><button class="lqe-tools-close" type="button" aria-label="Fechar">×</button></header><div class="lqe-tools-body" id="lqe-tools-content"></div>';document.body.appendChild(panel);
  const body=panel.querySelector('#lqe-tools-content');
@@ -82,8 +85,14 @@ function start(user){
  }
  function notesView(){body.innerHTML=back+'<h3 class="lqe-tools-section-title">Bloco de notas</h3><p class="lqe-tools-muted">Anotações salvas automaticamente neste navegador e nesta conta.</p><div class="lqe-tools-field"><label for="lqe-notes-area">Suas anotações</label><textarea id="lqe-notes-area" placeholder="Escreva uma ideia, tarefa ou algo para retomar depois...">'+esc(notes)+'</textarea></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><small id="lqe-notes-status" style="color:#829087;font-size:10px">Salvo automaticamente</small><button type="button" class="lqe-tools-secondary" data-notes-clear>Limpar bloco</button></div>';}
 
- function close(){panel.hidden=true}function open(){panel.hidden=false;home()}
- launcher.addEventListener('click',()=>{enableReminderAudio();if(panel.hidden)open();else close();});
+ function close(){panel.hidden=true;launcher.setAttribute('aria-expanded','false')}
+ function open(){panel.hidden=false;launcher.setAttribute('aria-expanded','true');home()}
+ document.addEventListener('click',event=>{
+  const trigger=event.target instanceof Element ? event.target.closest('#lqe-tools-launcher') : null;
+  if(!trigger)return;
+  event.preventDefault();event.stopPropagation();enableReminderAudio();
+  if(panel.hidden)open();else close();
+ },true);
  panel.querySelector('.lqe-tools-close').addEventListener('click',close);
  let reminderAudio=null;
  async function getReminderAudio(){
@@ -116,6 +125,102 @@ function start(user){
  function check(){let changed=false;reminders.forEach(x=>{if(!x.fired&&new Date(x.when).getTime()<=Date.now()){x.fired=true;changed=true;notify(x)}});if(changed)write('reminders',reminders)}
  document.addEventListener('click',event=>{if(event.target.closest('[data-toast-close]'))event.target.closest('.lqe-tools-toast')?.remove()});
 
+ 
+ function showCalcResult(message,isError=false){
+  const result=body.querySelector('#lqe-calc-result');
+  if(result){result.textContent=message;result.style.color=isError?'#b54747':'#36734c'}
+ }
+ function runCalculator(){
+  const input=body.querySelector('#lqe-calc-expression');if(!input)return;
+  try{const value=parseMath(input.value);showCalcResult('= '+value.toLocaleString('pt-BR',{maximumFractionDigits:10}));}
+  catch(error){showCalcResult(error?.message||'Expressão inválida.',true)}
+ }
+ function insertCalculatorKey(value){
+  const input=body.querySelector('#lqe-calc-expression');if(!input)return;
+  const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
+  if(value==='C'){input.value='';input.focus();showCalcResult('');return}
+  if(value==='back'){
+   const from=start===end?Math.max(0,start-1):start;
+   input.value=input.value.slice(0,from)+input.value.slice(end);
+   input.setSelectionRange(from,from);
+  }else{
+   input.value=input.value.slice(0,start)+value+input.value.slice(end);
+   const cursor=start+value.length;input.setSelectionRange(cursor,cursor);
+  }
+  input.focus();runCalculator();
+ }
+ function calculateFees(){
+  const target=Number(body.querySelector('#lqe-fee-target')?.value);
+  const rate=Number(body.querySelector('#lqe-fee-rate')?.value);
+  const fixed=Number(body.querySelector('#lqe-fee-fixed')?.value||0);
+  const result=body.querySelector('#lqe-fee-result');if(!result)return;
+  if(!Number.isFinite(target)||target<=0||!Number.isFinite(rate)||rate<0||rate>=100||!Number.isFinite(fixed)||fixed<0){
+   result.className='lqe-tools-result';result.style.color='#b54747';result.textContent='Confira o valor e as taxas informadas.';return;
+  }
+  const gross=(target+fixed)/(1-rate/100),fee=gross*rate/100+fixed;
+  result.className='lqe-tools-result';result.style.color='#2f6844';
+  result.innerHTML='<div>Valor a cobrar: '+esc(money(gross))+'</div><small style="display:block;margin-top:5px;font-weight:600">Taxas estimadas: '+esc(money(fee))+' · Você recebe: '+esc(money(target))+'</small>';
+ }
+ panel.addEventListener('click',async event=>{
+  const target=event.target instanceof Element?event.target.closest('button'):null;if(!target)return;
+  if(target.matches('[data-tools-home]')){home();return}
+  const tool=target.closest('[data-tool]')?.dataset.tool;
+  if(tool==='calc'){calcView();return}
+  if(tool==='reminders'){remindersView();return}
+  if(tool==='notes'){notesView();return}
+  const key=target.closest('[data-calc-key]')?.dataset.calcKey;
+  if(key!==undefined){insertCalculatorKey(key);return}
+  if(target.matches('[data-calc-run]')){runCalculator();return}
+  const tab=target.closest('[data-calc-tab]');
+  if(tab){
+   const selected=tab.dataset.calcTab;
+   body.querySelectorAll('[data-calc-tab]').forEach(button=>button.setAttribute('aria-selected',button===tab?'true':'false'));
+   const general=body.querySelector('#lqe-calc-general'),fees=body.querySelector('#lqe-calc-fees');
+   if(general)general.hidden=selected!=='general';
+   if(fees)fees.hidden=selected!=='fees';
+   return;
+  }
+  if(target.matches('[data-fee-run]')){calculateFees();return}
+  if(target.matches('[data-reminder-test]')){
+   const status=body.querySelector('#lqe-reminder-audio-status');
+   const ok=await playReminderSound();
+   if(status)status.textContent=ok?'Som de campainha ativado. O lembrete emitirá o mesmo aviso.':'O navegador bloqueou o áudio. Clique novamente ou confira as permissões de som.';
+   return;
+  }
+  const deleteId=target.closest('[data-reminder-delete]')?.dataset.reminderDelete;
+  if(deleteId){
+   const index=reminders.findIndex(item=>String(item.id)===String(deleteId));
+   if(index>=0){reminders.splice(index,1);write('reminders',reminders);remindersView()}
+   return;
+  }
+  if(target.matches('[data-notes-clear]')){notes='';write('notes',notes);notesView();return}
+ });
+ panel.addEventListener('submit',event=>{
+  if(event.target?.id!=='lqe-reminder-form')return;
+  event.preventDefault();
+  const textValue=String(body.querySelector('#lqe-reminder-text')?.value||'').trim();
+  const dateValue=String(body.querySelector('#lqe-reminder-when')?.value||'').trim();
+  const when=new Date(dateValue);
+  if(!textValue||!dateValue||Number.isNaN(when.getTime())){toastReminder('Confira a descrição e a data do lembrete.');return}
+  if(when.getTime()<=Date.now()){toastReminder('Escolha um horário futuro para o lembrete.');return}
+  const id=window.crypto?.randomUUID?.()||('rem-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
+  reminders.push({id,text:textValue,when:when.toISOString(),fired:false});
+  write('reminders',reminders);remindersView();toastReminder('Lembrete salvo.');
+ });
+ panel.addEventListener('input',event=>{
+  if(event.target?.id==='lqe-notes-area'){
+   notes=event.target.value;write('notes',notes);
+   const status=body.querySelector('#lqe-notes-status');if(status)status.textContent='Salvo automaticamente';
+  }
+ });
+ panel.addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&event.target?.id==='lqe-calc-expression'){event.preventDefault();runCalculator()}
+ });
+ function toastReminder(message){
+  const toast=document.createElement('div');toast.className='lqe-tools-toast';toast.textContent=message;
+  document.body.appendChild(toast);window.setTimeout(()=>toast.remove(),3200);
+ }
+
  function tidyAgendaButton(){
  document.querySelectorAll('button,a,[role="button"]').forEach(el=>{
  const label=(el.textContent||'').replace(/[←→➜➔]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
@@ -126,6 +231,7 @@ function start(user){
  });
  }
  tidyAgendaButton();new MutationObserver(tidyAgendaButton).observe(document.body,{childList:true,subtree:true});
+ launcher.dataset.lqeHandlersReady='1';
  home();check();window.setInterval(check,12000);document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden)close()});
 }
 })();
