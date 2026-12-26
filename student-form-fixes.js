@@ -190,6 +190,15 @@
       if (event.target.closest('#sidebar .nav-item[data-page="students"],#sidebar .nav-item[data-page="waitlist"]')) {
         window.setTimeout(scan, 160);
         window.setTimeout(scan, 420);
+        return;
+      }
+      const action = event.target.closest('#page-content button,#page-content a');
+      if (action && (activePage('students') || activePage('waitlist'))) {
+        const label = normalize(action.innerText || action.textContent || action.getAttribute('aria-label'));
+        if (/novo aluno|adicionar aluno|editar aluno|novo cadastro|editar cadastro|incluir na fila|adicionar a fila/.test(label)) {
+          window.setTimeout(scan, 160);
+          window.setTimeout(scan, 420);
+        }
       }
     });
   }
