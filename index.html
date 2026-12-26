@@ -7431,7 +7431,10 @@ function lqeRenderClinicBirthdays() {
   }
   const root = document.querySelector('#page-content');
   if (!root) return;
-  const update = () => { try { lqeRenderClinicBirthdays(); } catch(error) { console.warn('[Legado] Aniversariantes:',error); } };
+  const update = () => {
+    if (!document.querySelector('#sidebar .nav-item.is-active[data-page="dashboard"]')) return;
+    try { lqeRenderClinicBirthdays(); } catch(error) { console.warn('[Legado] Aniversariantes:',error); }
+  };
   new MutationObserver(update).observe(root,{childList:true,subtree:true});
   window.setInterval(update, 1500);
   document.addEventListener('click',event=>{if(event.target.closest('.nav-item[data-page="dashboard"]'))window.setTimeout(update,160);});
