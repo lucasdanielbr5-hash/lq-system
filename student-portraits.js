@@ -43,10 +43,6 @@
     '#workspace #page-content .student-table .student-ident{gap:11px!important;min-height:42px!important}',
     '#workspace #page-content .student-table .student-ident strong{font-size:12px!important}',
     '#workspace #page-content .student-table .student-ident small{font-size:10px!important}',
-    '.lqe-student-area-tabs{display:flex;align-items:center;gap:5px;margin:0 0 14px;padding:4px;border:1px solid #e9eeea;border-radius:9px;background:#fafbfa;width:max-content;max-width:100%}',
-    '.lqe-student-area-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 13px;border:0;border-radius:6px;background:transparent;color:#7e8981;font-family:inherit;font-size:10px;font-weight:600;cursor:pointer;white-space:nowrap}',
-    '.lqe-student-area-tabs button.is-active{background:#eaf3ed;color:#35694e;box-shadow:0 1px 2px #152b1b0b}',
-    '.lqe-student-area-tabs button:hover:not(.is-active){background:#f0f3f0}',
     '.lqe-avatar-picker{width:min(94vw,510px);padding:20px;border:0;border-radius:16px;background:#fff;color:#34443a;box-shadow:0 16px 55px #0003}',
     '.lqe-avatar-picker::backdrop{background:#18221b66}',
     '.lqe-avatar-picker h3{margin:0;text-align:left;font-size:15px}',
@@ -57,7 +53,6 @@
     '.lqe-avatar-choice img{width:42px;height:42px;border-radius:50%;object-fit:cover}',
     '.lqe-avatar-picker-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}',
     '.lqe-avatar-picker-footer button{padding:7px 12px;border:1px solid #e2e7e3;border-radius:7px;background:#fff;color:#56645a;font-family:inherit;font-size:10px;font-weight:600;cursor:pointer}',
-    '@media(max-width:760px){.lqe-student-area-tabs{width:100%}.lqe-student-area-tabs button{flex:1;justify-content:center}}'
   ].join('\n');
   document.head.appendChild(css);
 
