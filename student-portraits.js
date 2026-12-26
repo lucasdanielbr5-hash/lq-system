@@ -69,65 +69,46 @@
   const compact=document.createElement('style');
   compact.id='lqe-compact-student-list';
   compact.textContent=`
-    /* Referência visual: tabela SaaS compacta, sem cartões nem fotos. */
-    #workspace #page-content .student-table-avatar,
-    #workspace #page-content .avatar-student,
-    #workspace #page-content .student-photo-avatar,
-    #workspace #page-content .student-ident img{display:none!important}
+    /* Tabela SaaS inspirada na referência: avatar pequeno + nome em linha. */
     #workspace #page-content .student-ident{
-      display:inline-flex!important;align-items:center!important;gap:0!important;
-      width:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;
+      display:inline-flex!important;align-items:center!important;gap:9px!important;
+      width:auto!important;min-width:160px!important;min-height:0!important;max-width:none!important;
       margin:0!important;padding:0!important;overflow:visible!important;
       border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
       color:inherit!important;text-align:left!important
     }
-    #workspace #page-content .student-ident>span:last-child{
-      display:inline!important;min-width:0!important;flex:0 1 auto!important
+    #workspace #page-content .student-table-avatar,
+    #workspace #page-content .avatar-student{
+      display:inline-flex!important;position:relative!important;flex:0 0 34px!important;
+      width:34px!important;height:34px!important;min-width:34px!important;
+      overflow:hidden!important;border:1px solid #e8ece9!important;border-radius:50%!important;
+      background:#f1f4f2!important;box-shadow:none!important;cursor:pointer!important
     }
-    #workspace #page-content .student-ident strong{
-      display:inline!important;margin:0!important;padding:0!important;
-      max-width:none!important;overflow:visible!important;white-space:normal!important;
-      color:#34433a!important;font-size:11px!important;font-weight:650!important
+    #workspace #page-content .student-table-avatar img,
+    #workspace #page-content .avatar-student img{
+      display:block!important;position:absolute!important;inset:0!important;
+      width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important
     }
-    #workspace #page-content .student-ident small{
-      display:inline!important;margin:0 0 0 7px!important;
-      color:#89938d!important;font-size:9px!important;font-weight:400!important
+    #workspace #page-content .student-ident>span:last-child{display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important}
+    #workspace #page-content .student-ident strong{display:block!important;margin:0!important;padding:0!important;max-width:none!important;white-space:nowrap!important;color:#34433a!important;font-size:11px!important;font-weight:650!important}
+    #workspace #page-content .student-ident small{display:block!important;margin:0!important;color:#89938d!important;font-size:9px!important;font-weight:400!important}
+    #workspace #page-content .data-table,#workspace #page-content .student-table{
+      width:100%!important;min-width:760px!important;border-collapse:collapse!important;border-spacing:0!important;background:#fff!important
     }
-    #workspace #page-content .data-table,
-    #workspace #page-content .student-table{
-      width:100%!important;min-width:0!important;border-collapse:collapse!important;
-      border-spacing:0!important;background:#fff!important
+    #workspace #page-content .data-table thead th,#workspace #page-content .student-table thead th{
+      padding:10px 12px!important;background:#fafbfa!important;border-bottom:1px solid #e9eeea!important;
+      color:#818b84!important;font-size:9px!important;font-weight:700!important;letter-spacing:.045em!important;text-transform:uppercase!important;white-space:nowrap!important
     }
-    #workspace #page-content .data-table thead th,
-    #workspace #page-content .student-table thead th{
-      padding:11px 14px!important;background:#f7f9f8!important;
-      border-bottom:1px solid #e8ede9!important;color:#78857d!important;
-      font-size:9px!important;font-weight:700!important;letter-spacing:.045em!important;
-      text-transform:uppercase!important;white-space:nowrap!important
+    #workspace #page-content .data-table tbody td,#workspace #page-content .student-table tbody td{
+      height:52px!important;padding:8px 12px!important;border-bottom:1px solid #edf1ee!important;
+      background:#fff!important;color:#536158!important;font-size:10px!important;vertical-align:middle!important
     }
-    #workspace #page-content .data-table tbody td,
-    #workspace #page-content .student-table tbody td{
-      height:auto!important;min-height:0!important;padding:11px 14px!important;
-      border-bottom:1px solid #edf1ee!important;background:#fff!important;
-      color:#536158!important;font-size:11px!important;vertical-align:middle!important
-    }
-    #workspace #page-content .data-table tbody tr:hover td,
-    #workspace #page-content .student-table tbody tr:hover td{background:#fafcfb!important}
-    #workspace #page-content .data-table tbody tr:last-child td,
-    #workspace #page-content .student-table tbody tr:last-child td{border-bottom:0!important}
-    #workspace #page-content .data-table td>strong,
-    #workspace #page-content .student-table td>strong{font-size:11px!important}
-    #workspace #page-content .data-table td>small,
-    #workspace #page-content .student-table td>small{margin-top:3px!important;font-size:9px!important}
-    #workspace #page-content .data-table .kind-tag,
-    #workspace #page-content .student-table .kind-tag{padding:4px 8px!important;border-radius:5px!important;font-size:9px!important}
-    #workspace #page-content .data-table .student-ident,
-    #workspace #page-content .student-table .student-ident{min-width:0!important}
+    #workspace #page-content .data-table tbody tr:hover td,#workspace #page-content .student-table tbody tr:hover td{background:#fafcfb!important}
+    #workspace #page-content .data-table tbody tr:last-child td,#workspace #page-content .student-table tbody tr:last-child td{border-bottom:0!important}
+    #workspace #page-content .data-table td>strong,#workspace #page-content .student-table td>strong{font-size:10px!important}
+    #workspace #page-content .data-table td>small,#workspace #page-content .student-table td>small{margin-top:2px!important;font-size:9px!important}
     #workspace #page-content .lqe-list-search{display:none!important}
-    @media(max-width:760px){
-      #workspace #page-content .data-table,
-      #workspace #page-content .student-table{min-width:640px!important}
-    }
+    @media(max-width:760px){#workspace #page-content .data-table,#workspace #page-content .student-table{min-width:700px!important}}
   `;
   document.head.appendChild(compact);
 
@@ -182,7 +163,29 @@
     const isWaitlist=root.classList.contains('lqe-waitlist-readable')||!!document.querySelector('#sidebar .nav-item.is-active[data-page="waitlist"]');
     const isStudents=!!document.querySelector('#sidebar .nav-item.is-active[data-page="students"],#sidebar .nav-item.is-active[data-page="alunos"]');
     if(!isWaitlist&&!isStudents)return;
-    root.querySelectorAll('.lqe-list-search').forEach(el=>el.remove());
+    const table=tableFor();
+    const selector=table==='students'?'.student-table,table.data-table':'.waitlist-table,table.data-table';
+    root.querySelectorAll(selector).forEach(tbl=>{
+      tbl.querySelectorAll('tbody tr').forEach(row=>{
+        const cell=row.querySelector('td:first-child');if(!cell)return;
+        let ident=cell.querySelector('.student-ident');
+        if(!ident){
+          const strong=cell.querySelector('strong');
+          if(!strong)return;
+          ident=document.createElement('span');ident.className='student-ident';
+          const parent=strong.parentElement;
+          while(parent&&parent!==cell&&parent.children.length===1&&parent.tagName!=='BUTTON'){}
+          cell.insertBefore(ident,cell.firstChild);
+          const textWrap=document.createElement('span');
+          const siblings=Array.from(cell.childNodes).filter(n=>n!==ident);
+          siblings.forEach(n=>textWrap.appendChild(n));
+          ident.appendChild(textWrap);
+        }
+        let avatar=ident.querySelector('.student-table-avatar,.avatar-student');
+        if(!avatar){avatar=document.createElement('span');avatar.className='student-table-avatar';ident.prepend(avatar);}
+        apply(avatar,row);
+      });
+    });
   }
   let scheduled=false;function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;scan()})}
   new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
