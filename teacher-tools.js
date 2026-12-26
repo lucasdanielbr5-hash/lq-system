@@ -40,7 +40,7 @@ function start(user){
  note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>',doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h10l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M17 3v5h4M9 13h7M9 17h7"/></svg>'
  };
  const back='<button class="lqe-tools-back" type="button" data-tools-home>Todas as ferramentas</button>';
- function home(){body.innerHTML='<div class="lqe-tools-grid"><button class="lqe-tools-choice" type="button" data-tool="calc">'+icons.calc+'<b>Calculadora</b></button><button class="lqe-tools-choice" type="button" data-tool="reminders">'+icons.clock+'<b>Lembretes</b></button><button class="lqe-tools-choice" type="button" data-tool="notes">'+icons.note+'<b>Bloco de notas</b></button><button class="lqe-tools-choice" type="button" data-tool="documents">'+icons.doc+'<b>Documentos</b></button></div>';}
+ function home(){body.innerHTML='<div class="lqe-tools-grid"><button class="lqe-tools-choice" type="button" data-tool="calc">'+icons.calc+'<b>Calculadora</b></button><button class="lqe-tools-choice" type="button" data-tool="reminders">'+icons.clock+'<b>Lembretes</b></button><button class="lqe-tools-choice" type="button" data-tool="notes">'+icons.note+'<b>Bloco de notas</b></button></div>';}
  function calcView(){
  body.innerHTML=back+'<h3 class="lqe-tools-section-title">Calculadora</h3><p class="lqe-tools-muted">Use o teclado ou digite uma expressão.</p><div class="lqe-tools-tabs"><button class="lqe-tools-tab" data-calc-tab="general" aria-selected="true">Calculadora</button><button class="lqe-tools-tab" data-calc-tab="fees" aria-selected="false">Taxas da maquininha</button></div>'+
  '<div id="lqe-calc-general"><div class="lqe-calc-shell"><div class="lqe-calc-display"><small>EXPRESSÃO</small><input id="lqe-calc-expression" aria-label="Visor da calculadora" placeholder="0" autocomplete="off" inputmode="decimal"><div id="lqe-calc-result" aria-live="polite"></div></div><div class="lqe-calc-keys">'+
@@ -73,48 +73,39 @@ function start(user){
  }
  function notesView(){body.innerHTML=back+'<h3 class="lqe-tools-section-title">Bloco de notas</h3><p class="lqe-tools-muted">Anotações salvas automaticamente neste navegador e nesta conta.</p><div class="lqe-tools-field"><label for="lqe-notes-area">Suas anotações</label><textarea id="lqe-notes-area" placeholder="Escreva uma ideia, tarefa ou algo para retomar depois...">'+esc(notes)+'</textarea></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><small id="lqe-notes-status" style="color:#829087;font-size:10px">Salvo automaticamente</small><button type="button" class="lqe-tools-secondary" data-notes-clear>Limpar bloco</button></div>';}
 
- function documentsView(){
- body.innerHTML=back+'<h3 class="lqe-tools-section-title">Gerar documentos</h3><p class="lqe-tools-muted">Preencha os dados e gere uma declaração, um encaminhamento ou um recibo pronto para copiar ou imprimir.</p>'+
- '<div class="lqe-tools-field"><label for="lqe-doc-type">Tipo de documento</label><select id="lqe-doc-type"><option value="declaration">Declaração de atendimento</option><option value="referral">Encaminhamento</option><option value="receipt">Recibo</option></select></div>'+
- '<div class="lqe-tools-field"><label for="lqe-doc-professional">Nome do(a) profissional</label><input id="lqe-doc-professional" placeholder="Nome completo"></div>'+
- '<div class="lqe-tools-row"><div class="lqe-tools-field"><label for="lqe-doc-registration">Registro profissional (opcional)</label><input id="lqe-doc-registration" placeholder="Nº / conselho"></div><div class="lqe-tools-field"><label for="lqe-doc-city">Cidade</label><input id="lqe-doc-city" value="Londrina"></div></div>'+
- '<div class="lqe-tools-field"><label for="lqe-doc-person">Nome do aluno / responsável</label><input id="lqe-doc-person" placeholder="Nome completo"></div>'+
- '<div class="lqe-tools-field"><label for="lqe-doc-extra" id="lqe-doc-extra-label">Informações do atendimento</label><textarea id="lqe-doc-extra" style="min-height:82px" placeholder="Data, período ou finalidade do documento"></textarea></div>'+
- '<div class="lqe-tools-field" id="lqe-doc-value-wrap" hidden><label for="lqe-doc-value">Valor recebido (R$)</label><input id="lqe-doc-value" type="number" min="0" step="0.01" placeholder="0,00"></div>'+
- '<div class="lqe-tools-field"><label for="lqe-doc-date">Data de emissão</label><input id="lqe-doc-date" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div>'+
- '<button class="lqe-tools-primary" type="button" data-doc-generate>Gerar documento</button><div id="lqe-doc-output" style="display:none;margin-top:14px"><div id="lqe-doc-preview" style="padding:16px;border:1px solid #dfe7e1;border-radius:9px;background:#fff;color:#263b30;font:12px/1.7 Georgia,serif;white-space:pre-wrap"></div><div class="lqe-tools-row" style="margin-top:10px"><button class="lqe-tools-secondary" type="button" data-doc-copy>Copiar texto</button><button class="lqe-tools-secondary" type="button" data-doc-print>Imprimir / PDF</button></div></div>';
- const type=body.querySelector('#lqe-doc-type'),value=body.querySelector('#lqe-doc-value-wrap'),label=body.querySelector('#lqe-doc-extra-label');
- const update=()=>{value.hidden=type.value!=='receipt';label.textContent=type.value==='referral'?'Motivo e profissional / serviço de destino':type.value==='receipt'?'Descrição do serviço / pagamento':'Informações do atendimento';};
- type.addEventListener('change',update);update();
- }
  function close(){panel.hidden=true}function open(){panel.hidden=false;home()}
- launcher.addEventListener('click',()=>panel.hidden?open():close());panel.querySelector('.lqe-tools-close').addEventListener('click',close);
+ let reminderAudio=null;
+ function enableReminderAudio(){
+ try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;if(!reminderAudio)reminderAudio=new Audio();if(reminderAudio.state==='suspended')reminderAudio.resume().catch(()=>{});}catch(_){}
+ }
+ function playReminderSound(){
+ try{
+ const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+ if(!reminderAudio)reminderAudio=new Audio();
+ if(reminderAudio.state==='suspended')reminderAudio.resume().catch(()=>{});
+ const ctx=reminderAudio,now=ctx.currentTime;
+ [0,0.32,0.64].forEach((offset,index)=>{
+ const osc=ctx.createOscillator(),gain=ctx.createGain(),at=now+offset;
+ osc.type='sine';osc.frequency.setValueAtTime(index===1?880:740,at);
+ gain.gain.setValueAtTime(0.0001,at);gain.gain.exponentialRampToValueAtTime(0.22,at+0.025);gain.gain.exponentialRampToValueAtTime(0.0001,at+0.22);
+ osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+0.24);
+ });
+ }catch(_){}
+ }
+ launcher.addEventListener('click',()=>{enableReminderAudio();panel.hidden?open():close()});panel.querySelector('.lqe-tools-close').addEventListener('click',close);
  document.addEventListener('click',event=>{
  if(event.target.closest('[data-tools-home]')){home();return}
- const choice=event.target.closest('[data-tool]');if(choice){if(choice.dataset.tool==='calc')calcView();if(choice.dataset.tool==='reminders')remindersView();if(choice.dataset.tool==='notes')notesView();if(choice.dataset.tool==='documents')documentsView();return}
+ const choice=event.target.closest('[data-tool]');if(choice){if(choice.dataset.tool==='calc')calcView();if(choice.dataset.tool==='reminders')remindersView();if(choice.dataset.tool==='notes')notesView();return}
  const tab=event.target.closest('[data-calc-tab]');if(tab){panel.querySelectorAll('[data-calc-tab]').forEach(x=>x.setAttribute('aria-selected',String(x===tab)));body.querySelector('#lqe-calc-general').hidden=tab.dataset.calcTab!=='general';body.querySelector('#lqe-calc-fees').hidden=tab.dataset.calcTab!=='fees';return}
  const calcKey=event.target.closest('[data-calc-key]');if(calcKey){const input=body.querySelector('#lqe-calc-expression'),key=calcKey.dataset.calcKey;if(key==='C')input.value='';else if(key==='back')input.value=input.value.slice(0,-1);else input.value+=key;input.focus();body.querySelector('#lqe-calc-result').textContent='';return}if(event.target.closest('[data-calc-run]')){const out=body.querySelector('#lqe-calc-result'),input=body.querySelector('#lqe-calc-expression');try{const result=parseMath(input.value);input.value=String(result);out.textContent='= '+result.toLocaleString('pt-BR',{maximumFractionDigits:10})}catch(e){out.textContent=e.message}return}
  if(event.target.closest('[data-fee-run]')){const target=Number(body.querySelector('#lqe-fee-target').value),rate=Number(body.querySelector('#lqe-fee-rate').value),fixed=Number(body.querySelector('#lqe-fee-fixed').value||0),parts=Number(body.querySelector('#lqe-fee-installments').value),out=body.querySelector('#lqe-fee-result');if(!(target>0)||!Number.isFinite(rate)||rate<0||rate>=100||!Number.isFinite(fixed)||fixed<0){out.className='lqe-tools-muted';out.textContent='Confira o valor desejado e as taxas informadas.';return}const charge=(target+fixed)/(1-rate/100),fee=charge-target;out.className='lqe-tools-result';out.innerHTML='<div>Valor a cobrar: '+money(charge)+'</div><div style="margin-top:5px;font-size:11px;font-weight:600">Taxa estimada: '+money(fee)+' · '+parts+'x de '+money(charge/parts)+'</div><div style="margin-top:5px;font-size:10px;font-weight:500">Valor líquido estimado: '+money(target)+'</div>';return}
 
- if(event.target.closest('[data-doc-generate]')){
- const val=id=>body.querySelector('#'+id)?.value?.trim()||'',type=val('lqe-doc-type'),professional=val('lqe-doc-professional'),registration=val('lqe-doc-registration'),city=val('lqe-doc-city'),person=val('lqe-doc-person'),extra=val('lqe-doc-extra'),date=val('lqe-doc-date'),amount=Number(val('lqe-doc-value'));
- if(!professional||!person||!date||!extra){alert('Preencha os campos obrigatórios do documento.');return}
- const dateText=new Date(date+'T12:00:00').toLocaleDateString('pt-BR');
- let title='',paragraph='';
- if(type==='declaration'){title='DECLARAÇÃO DE ATENDIMENTO';paragraph='Declaramos, para os devidos fins, que '+person+' esteve em atendimento psicopedagógico. Informações: '+extra+'.';}
- else if(type==='referral'){title='ENCAMINHAMENTO';paragraph='Encaminho '+person+' para avaliação / acompanhamento. Motivo e destino: '+extra+'.';}
- else{if(!val('lqe-doc-value')||!Number.isFinite(amount)||amount<0){alert('Informe o valor recebido.');return}title='RECIBO';paragraph='Recebi de '+person+' a importância de '+money(amount)+', referente a: '+extra+'.';}
- const textDoc=title+'\n\n'+paragraph+'\n\n'+city+', '+dateText+'.\n\n________________________________\n'+professional+(registration?'\n'+registration:'');
- body.querySelector('#lqe-doc-preview').textContent=textDoc;body.querySelector('#lqe-doc-output').style.display='block';return;
- }
- if(event.target.closest('[data-doc-copy]')){const content=body.querySelector('#lqe-doc-preview').textContent;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(content).then(()=>alert('Documento copiado.')).catch(()=>alert('Não foi possível copiar automaticamente.'));else alert('A cópia automática não está disponível.');return}
- if(event.target.closest('[data-doc-print]')){const content=body.querySelector('#lqe-doc-preview').textContent,win=window.open('','_blank','width=800,height=700');if(!win){alert('Permita a abertura de janelas para imprimir.');return}win.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Documento</title><style>body{font:16px/1.8 Georgia,serif;color:#222;margin:3cm;white-space:pre-wrap}</style><body></body></html>');win.document.body.textContent=content;win.document.close();win.focus();win.print();return}
  const del=event.target.closest('[data-reminder-delete]');if(del){const i=reminders.findIndex(x=>x.id===del.dataset.reminderDelete);if(i>=0)reminders.splice(i,1);write('reminders',reminders);remindersView();return}
  if(event.target.closest('[data-notes-clear]')){if(confirm('Limpar todas as anotações deste bloco?')){notes='';write('notes',notes);notesView()}return}
  });
  body.addEventListener('submit',event=>{if(event.target.id!=='lqe-reminder-form')return;event.preventDefault();const text=body.querySelector('#lqe-reminder-text').value.trim(),when=body.querySelector('#lqe-reminder-when').value;if(!text||!when)return;const time=new Date(when).getTime();if(!Number.isFinite(time)||time<=Date.now()){alert('Escolha um horário futuro.');return}reminders.push({id:String(Date.now())+'_'+Math.random().toString(36).slice(2,7),text,when:new Date(time).toISOString(),fired:false});write('reminders',reminders);remindersView()});
  body.addEventListener('input',event=>{if(event.target.id==='lqe-notes-area'){notes=event.target.value;write('notes',notes);const status=body.querySelector('#lqe-notes-status');if(status)status.textContent='Salvo agora'}});
- function notify(item){const toast=document.createElement('div');toast.className='lqe-tools-toast';toast.innerHTML='<b>⏰ Lembrete</b><p>'+esc(item.text)+'</p><button type="button" class="lqe-tools-secondary" data-toast-close style="margin-top:10px">Entendi</button>';toast.querySelector('[data-toast-close]').addEventListener('click',()=>toast.remove());document.body.appendChild(toast);window.setTimeout(()=>toast.remove(),18000);if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Lembrete · Legado que Ensina',{body:item.text})}catch(_){}}}
+ function notify(item){playReminderSound();const toast=document.createElement('div');toast.className='lqe-tools-toast';toast.innerHTML='<b>⏰ Lembrete</b><p>'+esc(item.text)+'</p><button type="button" class="lqe-tools-secondary" data-toast-close style="margin-top:10px">Entendi</button>';toast.querySelector('[data-toast-close]').addEventListener('click',()=>toast.remove());document.body.appendChild(toast);window.setTimeout(()=>toast.remove(),18000);if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Lembrete · Legado que Ensina',{body:item.text})}catch(_){}}}
  function check(){let changed=false;reminders.forEach(x=>{if(!x.fired&&new Date(x.when).getTime()<=Date.now()){x.fired=true;changed=true;notify(x)}});if(changed)write('reminders',reminders)}
  document.addEventListener('click',event=>{if(event.target.closest('[data-toast-close]'))event.target.closest('.lqe-tools-toast')?.remove()});
 
