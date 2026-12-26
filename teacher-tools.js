@@ -1,11 +1,11 @@
-/* Ferramentas rápidas do professor: calculadora, lembretes e bloco de notas. */
+/* Ferramentas rápidas para todas as contas autenticadas: calculadora, lembretes e bloco de notas. */
 (() => {
 'use strict';
 if(window.__lqeTeacherToolsBooted)return;window.__lqeTeacherToolsBooted=true;
 const wait=window.setInterval(async()=>{
  const db=window.lqeNewsDb;if(!db||window.__lqeTeacherToolsReady)return;
- try{const auth=await db.auth.getUser();const user=auth?.data?.user;if(!user)return;const role=await db.rpc('is_master_account');if(role.error)return;if(role.data===true){window.clearInterval(wait);return;}window.__lqeTeacherToolsReady=true;window.clearInterval(wait);start(user);}
- catch(error){console.warn('[Ferramentas do professor] Validação de acesso:',error);}
+ try{const auth=await db.auth.getUser();const user=auth?.data?.user;if(!user)return;window.__lqeTeacherToolsReady=true;window.clearInterval(wait);start(user);}
+ catch(error){console.warn('[Ferramentas] Validação de acesso:',error);}
 },700);
 function start(user){
  const key='lqe_teacher_tools_v1_'+String(user.id||'teacher');
