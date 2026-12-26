@@ -193,6 +193,19 @@
     "  #workspace #page-content .lqe-spreadsheet-table .student-indicator--contract{width:auto!important;min-width:0!important;max-width:130px!important;flex:0 0 auto!important;padding:4px 7px!important}",
     "  @media(max-width:760px){#workspace #page-content .lqe-spreadsheet-table{min-width:1175px!important}#workspace #page-content .lqe-spreadsheet-table thead th{padding:10px 11px!important;font-size:9px!important}#workspace #page-content .lqe-spreadsheet-table tbody td{padding:10px 11px!important;font-size:10px!important}}"
   ].join('');
+  css.textContent += [
+    "  /* Reduz a altura de cada linha/aluno sem transformar a tabela em cartões. */",
+    "  #workspace #page-content .lqe-spreadsheet-table tbody td{padding-top:7px!important;padding-bottom:7px!important;line-height:1.3!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table tbody td:first-child{padding-top:6px!important;padding-bottom:6px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table .student-ident{gap:9px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table .student-table-avatar{width:42px!important;height:42px!important;min-width:42px!important;flex-basis:42px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table .student-indicator-list{margin-top:3px!important;gap:4px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table .student-indicator{height:22px!important;min-height:22px!important;width:22px!important;min-width:22px!important;max-width:22px!important;flex-basis:22px!important;padding:3px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table .student-indicator svg{width:13px!important;height:13px!important;flex-basis:13px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table .student-indicator--presence{height:22px!important;min-height:22px!important;width:auto!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important;padding:3px 6px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-table .student-indicator--contract{height:22px!important;min-height:22px!important;width:auto!important;min-width:0!important;max-width:130px!important;flex:0 0 auto!important;padding:3px 6px!important}",
+    "  @media(max-width:760px){#workspace #page-content .lqe-spreadsheet-table tbody td{padding-top:6px!important;padding-bottom:6px!important}#workspace #page-content .lqe-spreadsheet-table .student-table-avatar{width:40px!important;height:40px!important;min-width:40px!important;flex-basis:40px!important}}"
+  ].join('');
   document.head.appendChild(css);
 
   function rowName(row) {
