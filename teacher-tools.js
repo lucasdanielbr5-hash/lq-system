@@ -1,12 +1,21 @@
 /* Ferramentas rápidas para todas as contas autenticadas: calculadora, lembretes e bloco de notas. */
 (() => {
 'use strict';
-if(window.__lqeTeacherToolsBooted)return;window.__lqeTeacherToolsBooted=true;
-const wait=window.setInterval(async()=>{
- const db=window.lqeNewsDb;if(!db||window.__lqeTeacherToolsReady)return;
- try{const auth=await db.auth.getUser();const user=auth?.data?.user;if(!user)return;window.__lqeTeacherToolsReady=true;window.clearInterval(wait);start(user);}
- catch(error){console.warn('[Ferramentas] Validação de acesso:',error);}
-},700);
+if(window.__lqeTeacherToolsBooted && document.getElementById('lqe-tools-launcher'))return;
+window.__lqeTeacherToolsBooted=true;
+(async()=>{
+ try{
+  const db=window.lqeNewsDb;
+  const auth=db?.auth?.getUser ? await db.auth.getUser() : null;
+  const user=auth?.data?.user || {id:'local'};
+  if(window.__lqeTeacherToolsReady || document.getElementById('lqe-tools-launcher'))return;
+  start(user);
+  window.__lqeTeacherToolsReady=true;
+ }catch(error){
+  console.error('[Ferramentas] Falha ao iniciar:',error);
+  window.__lqeTeacherToolsBooted=false;
+ }
+})();
 function start(user){
  const key='lqe_teacher_tools_v1_'+String(user.id||'teacher');
  const read=(name,fallback)=>{try{return JSON.parse(localStorage.getItem(key+'_'+name))??fallback}catch(_){return fallback}};
