@@ -207,6 +207,28 @@
     "  @media(max-width:760px){#workspace #page-content .lqe-spreadsheet-table tbody td{padding-top:6px!important;padding-bottom:6px!important}#workspace #page-content .lqe-spreadsheet-table .student-table-avatar{width:40px!important;height:40px!important;min-width:40px!important;flex-basis:40px!important}}"
   ].join('');
   css.textContent += [
+    "  /* Fila de espera: mesma linguagem de planilha, com linhas compactas e colunas equilibradas. */",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist{display:table!important;width:100%!important;min-width:1040px!important;table-layout:auto!important;border-collapse:separate!important;border-spacing:0!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist thead th{height:38px!important;padding:8px 11px!important;white-space:nowrap!important;background:#f0f4f0!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist tbody tr{height:1px!important;min-height:0!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist tbody td{height:auto!important;min-height:0!important;padding:5px 10px!important;vertical-align:middle!important;font-size:10px!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist thead th:first-child,#workspace #page-content .lqe-spreadsheet-waitlist tbody td:first-child{position:sticky!important;left:0!important;z-index:2!important;width:290px!important;min-width:290px!important;background:#fff!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist thead th:first-child{z-index:5!important;background:#f0f4f0!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist tbody tr:nth-child(even) td:first-child{background:#f9fbf9!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist tbody tr:hover td:first-child{background:#f1f7f2!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist thead th:not(:first-child),#workspace #page-content .lqe-spreadsheet-waitlist tbody td:not(:first-child){min-width:125px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist thead th:last-child,#workspace #page-content .lqe-spreadsheet-waitlist tbody td:last-child{min-width:145px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist .student-ident{display:flex!important;align-items:center!important;gap:8px!important;min-height:0!important;min-width:0!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist .student-ident>span:last-child{min-width:0!important;gap:1px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist .student-ident strong{font-size:11px!important;line-height:1.15!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist .student-ident small{font-size:9px!important;line-height:1.1!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist .student-table-avatar{width:34px!important;height:34px!important;min-width:34px!important;flex:0 0 34px!important;border-radius:5px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist .student-table-avatar>img{border-radius:5px!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist .status-badge{padding:3px 6px!important;font-size:9px!important;line-height:1.1!important}",
+    "  #workspace #page-content .lqe-spreadsheet-waitlist button{min-height:26px!important;padding:4px 7px!important;font-size:9px!important;line-height:1.1!important}",
+    "  @media(max-width:760px){#workspace #page-content .lqe-spreadsheet-waitlist{min-width:1040px!important;width:1040px!important}#workspace #page-content .lqe-spreadsheet-waitlist tbody td{padding:4px 8px!important}#workspace #page-content .lqe-spreadsheet-waitlist thead th{padding:8px!important}}"
+  ].join('');
+  css.textContent += [
     "  /* Compactação extra das linhas da planilha. */",
     "  #workspace #page-content .lqe-spreadsheet-table tbody td{padding-top:4px!important;padding-bottom:4px!important;line-height:1.2!important}",
     "  #workspace #page-content .lqe-spreadsheet-table tbody td:first-child{padding-top:3px!important;padding-bottom:3px!important}",
