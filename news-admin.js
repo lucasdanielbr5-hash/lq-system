@@ -18,7 +18,7 @@ async function refresh(){
   const result=await db.from('platform_news').select('*').eq('published',true).order('created_at',{ascending:false});
   if(result.error)throw result.error;rows=result.data||[];
   if(active('admin')){const all=await db.from('platform_news').select('*').order('created_at',{ascending:false});if(all.error)throw all.error;adminRows=all.data||[]}
-  render();
+  render();if(active('admin'))renderList();
  }catch(e){console.error('[Notícias]',e);const m=document.querySelector('#lqe-news-status');message(m,'Não foi possível carregar as notícias.')}
  finally{busy=false}
 }
@@ -79,7 +79,7 @@ document.addEventListener('click',e=>{
  const del=e.target.closest('[data-news-delete]');if(del&&confirm('Excluir esta notícia?')){db.from('platform_news').delete().eq('id',del.dataset.newsDelete).select().then(r=>{if(r.error||!r.data?.length)alert('Não foi possível excluir a notícia.');else refresh()});return}
  const fmt=e.target.closest('[data-news-format]');if(fmt){document.getElementById('lqe-news-content').focus();document.execCommand(fmt.dataset.newsFormat,false,null);return}
  if(e.target.closest('[data-news-cancel]')){document.getElementById('lqe-news-editor').innerHTML='';current=null}
- if(e.target.closest('.nav-item[data-page="dashboard"]')){dashboardSnapshot=null;setTimeout(()=>{render();},100)}
+ if(e.target.closest('.nav-item[data-page="dashboard"]')){dashboardSnapshot=null;setTimeout(()=>{render();refresh();},100)}
  if(e.target.closest('.nav-item[data-page="admin"]'))setTimeout(()=>{render();refresh()},100);
 },true);
 document.addEventListener('submit',e=>{if(e.target.id==='lqe-news-form'){e.preventDefault();save(e.target)}},true);
