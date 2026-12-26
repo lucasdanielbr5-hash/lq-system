@@ -44,15 +44,30 @@
     '#workspace #page-content .student-table .student-ident strong{font-size:12px!important}',
     '#workspace #page-content .student-table .student-ident small{font-size:10px!important}',
     '#workspace #page-content .student-table .status-badge{padding:7px 12px!important;border-radius:7px!important;font-size:10px!important;font-weight:700!important;line-height:1.35!important}',
-    '#workspace #page-content .student-indicator-list{display:flex!important;width:max-content!important;max-width:none!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;gap:7px!important;margin:0!important;overflow:visible!important;white-space:nowrap!important}',
-    '#workspace #page-content .student-indicator-list .student-indicator{position:static!important;margin:0!important;align-self:center!important;white-space:nowrap!important}',
-    '#workspace #page-content .student-table{width:100%!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important}',
-    '#workspace #page-content .student-table thead th:nth-child(2),#workspace #page-content .student-table tbody td:nth-child(2){width:155px!important;min-width:145px!important;max-width:165px!important;text-align:left!important}',
-    '#workspace #page-content .student-table thead th:nth-child(3),#workspace #page-content .student-table tbody td:nth-child(3){width:145px!important;min-width:135px!important;max-width:155px!important;text-align:left!important}',
-    '#workspace #page-content .student-table thead th:nth-child(2),#workspace #page-content .student-table thead th:nth-child(3){white-space:nowrap!important}',
-    '#workspace #page-content .student-table tbody td:nth-child(2),#workspace #page-content .student-table tbody td:nth-child(3){white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.35!important}',
-    '#workspace #page-content .student-table tbody td:nth-child(2)>*,#workspace #page-content .student-table tbody td:nth-child(3)>*{max-width:100%!important;min-width:0!important}',
+
+
+
+
+
+
+
+
     '#workspace #page-content .student-table tbody td:first-child{white-space:normal!important}',
+    '#workspace #page-content .student-indicator-list{display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;gap:4px!important;margin:0!important;padding:0!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important}',
+    '#workspace #page-content .student-indicator-list .student-indicator{position:static!important;margin:0!important;align-self:center!important;white-space:nowrap!important;flex:0 0 auto!important}',
+    '#workspace #page-content .student-table{width:100%!important;min-width:1040px!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important}',
+    '#workspace #page-content .student-table thead th:nth-child(2),#workspace #page-content .student-table tbody td:nth-child(2){width:155px!important;min-width:155px!important;max-width:155px!important;text-align:left!important;padding-left:8px!important;padding-right:8px!important}',
+    '#workspace #page-content .student-table thead th:nth-child(3),#workspace #page-content .student-table tbody td:nth-child(3){width:155px!important;min-width:145px!important;max-width:165px!important;text-align:left!important}',
+    '#workspace #page-content .student-table thead th:nth-child(4),#workspace #page-content .student-table tbody td:nth-child(4){width:145px!important;min-width:135px!important;max-width:155px!important;text-align:left!important}',
+    '#workspace #page-content .student-table thead th:nth-child(2),#workspace #page-content .student-table thead th:nth-child(3),#workspace #page-content .student-table thead th:nth-child(4){white-space:nowrap!important}',
+    '#workspace #page-content .student-table tbody td:nth-child(3),#workspace #page-content .student-table tbody td:nth-child(4){white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.35!important}',
+    '#workspace #page-content .student-table tbody td:nth-child(3)>*,#workspace #page-content .student-table tbody td:nth-child(4)>*{max-width:100%!important;min-width:0!important}',
+    '#workspace #page-content .student-table .student-indicator{height:27px!important;min-height:27px!important;min-width:27px!important;max-width:27px!important;gap:0!important;padding:4px!important;border-radius:7px!important;justify-content:center!important;font-size:8px!important}',
+    '#workspace #page-content .student-table .student-indicator svg{width:15px!important;height:15px!important;flex:0 0 15px!important}',
+    '#workspace #page-content .student-table .student-indicator:not(.student-indicator--presence):not(.student-indicator--contract)>span{display:none!important}',
+    '#workspace #page-content .student-table .student-indicator--presence{width:auto!important;min-width:58px!important;max-width:76px!important;padding:3px 5px!important;gap:3px!important}',
+    '#workspace #page-content .student-table .student-indicator--presence span{display:inline!important;font-size:8px!important}',
+    '#workspace #page-content .student-table .student-indicator--contract{width:auto!important;min-width:58px!important;max-width:70px!important;padding:3px 5px!important;font-size:8px!important}',
     '#workspace #page-content .student-indicator-list::-webkit-scrollbar{display:none!important}',
     '#workspace #page-content .student-indicator{position:static!important;display:inline-flex!important;width:auto!important;min-width:max-content!important;max-width:none!important;height:30px!important;min-height:30px!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:5px 9px!important;border:1px solid transparent!important;border-radius:8px!important;background:#f5f7f6;color:#637168;font-size:10px!important;font-weight:650!important;line-height:1!important;white-space:nowrap!important;box-shadow:0 1px 2px #203b2d0d}',
     '#workspace #page-content .student-indicator svg{display:block;width:16px;height:16px;flex:0 0 16px;stroke-width:1.8;filter:drop-shadow(0 1px 0 #ffffff80)}',
@@ -285,6 +300,18 @@
 
 
   let scheduled = false;
+  function repositionStudentIndicators(table) {
+    const header = table.querySelector('thead tr');
+    if (header) {
+      const indicatorHeader = Array.from(header.cells).find(cell => normalize(cell.textContent) === 'indicadores');
+      if (indicatorHeader && indicatorHeader.cellIndex > 1) header.insertBefore(indicatorHeader, header.cells[1] || null);
+    }
+    table.querySelectorAll('tbody tr').forEach(row => {
+      const indicatorCell = Array.from(row.cells).find(cell => cell.querySelector('.student-indicator-list'));
+      if (indicatorCell && indicatorCell.cellIndex > 1) row.insertBefore(indicatorCell, row.cells[1] || null);
+    });
+  }
+
   function schedule() {
     if (scheduled) return;
     scheduled = true;
@@ -301,6 +328,7 @@
       if (!waitlist) await loadAttendance();
       const selector = waitlist ? '.waitlist-table,table.data-table' : '.student-table,table.data-table';
       host.querySelectorAll(selector).forEach(table => {
+        if (!waitlist && table.classList.contains('student-table')) repositionStudentIndicators(table);
         table.querySelectorAll('tbody tr').forEach(row => { makeAvatar(row,type); });
       });
     });
