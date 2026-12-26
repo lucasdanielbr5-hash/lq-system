@@ -66,6 +66,25 @@
   @media(max-width:760px){#workspace #page-content .student-table,#workspace #page-content.lqe-waitlist-readable .waitlist-table,#workspace #page-content.lqe-waitlist-readable .data-table{min-width:680px}.lqe-list-search{position:sticky;top:0;z-index:3}}
   `;
   document.head.appendChild(layout);
+  const compact=document.createElement('style');
+  compact.id='lqe-compact-student-list';
+  compact.textContent=`
+    #workspace #page-content .student-table-avatar,
+    #workspace #page-content .avatar-student,
+    #workspace #page-content .student-photo-avatar{display:none!important}
+    #workspace #page-content .student-ident{display:inline-flex!important;min-width:0!important;min-height:0!important;max-width:none!important;gap:0!important;overflow:visible!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+    #workspace #page-content .student-ident>span:last-child{display:inline!important;min-width:0!important}
+    #workspace #page-content .student-ident strong{display:inline!important;max-width:none!important;overflow:visible!important;white-space:normal!important;font-size:12px!important;font-weight:600!important}
+    #workspace #page-content .student-ident small{display:inline!important;margin-left:7px!important;font-size:10px!important;color:#7b8580!important}
+    #workspace #page-content .student-table tbody td,
+    #workspace #page-content table.data-table tbody td{padding:10px 14px!important;vertical-align:middle!important}
+    #workspace #page-content .student-table tbody tr,
+    #workspace #page-content table.data-table tbody tr{height:auto!important;min-height:0!important}
+    #workspace #page-content .student-table .student-ident,
+    #workspace #page-content table.data-table .student-ident{min-width:0!important}
+  `;
+  document.head.appendChild(compact);
+
   function storageKey(row,name){
     const id=row.dataset.id||row.dataset.studentId||row.dataset.waitlistId||row.querySelector('[data-id]')?.dataset.id||name;
     return 'lqe-portrait-v1:'+document.querySelector('#page-content')?.classList.contains('lqe-waitlist-readable')+':'+id;
@@ -117,11 +136,7 @@
     const isWaitlist=root.classList.contains('lqe-waitlist-readable')||!!document.querySelector('#sidebar .nav-item.is-active[data-page="waitlist"]');
     const isStudents=!!document.querySelector('#sidebar .nav-item.is-active[data-page="students"],#sidebar .nav-item.is-active[data-page="alunos"]');
     if(!isWaitlist&&!isStudents)return;
-    const table=tableFor();if(!pending.has(table))load(table);installSearch(root,table,table);root.querySelectorAll(table==='students'?'.student-table':'.waitlist-table,.data-table').forEach(t=>{const headers=Array.from(t.querySelectorAll('thead th')).map(x=>x.textContent.trim());t.querySelectorAll('tbody tr').forEach(row=>Array.from(row.children).forEach((td,i)=>{if(headers[i])td.dataset.lqeLabel=headers[i];}));});const students=root.querySelectorAll('.student-table .student-ident,table.data-table tbody tr td:first-child');
-    students.forEach(ident=>{let avatar=ident.querySelector('.student-table-avatar,.avatar-student,.student-photo-avatar');if(!avatar){avatar=document.createElement('span');avatar.className='student-table-avatar';ident.prepend(avatar);}apply(avatar,ident.closest('tr')||ident);});
-    if(root.classList.contains('lqe-waitlist-readable')||document.querySelector('#sidebar .nav-item[data-page="waitlist"].active')){
-      root.querySelectorAll('tbody tr').forEach(row=>{const ident=row.querySelector('.student-ident')||row.querySelector('td');if(!ident)return;let avatar=ident.querySelector('.student-table-avatar,.avatar-student,.student-photo-avatar');if(!avatar){avatar=document.createElement('span');avatar.className='student-table-avatar';ident.prepend(avatar);}apply(avatar,row);});
-    }
+    root.querySelectorAll('.lqe-list-search').forEach(el=>el.remove());
   }
   let scheduled=false;function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;scan()})}
   new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
