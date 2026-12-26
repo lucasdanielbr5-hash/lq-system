@@ -7460,6 +7460,7 @@ function lqeRenderClinicBirthdays() {
   const refresh = () => {
     const root = pageRoot();
     if (!root) return;
+    if (!activePage('waitlist') && !activePage('documents')) return;
     root.classList.toggle('lqe-waitlist-readable', activePage('waitlist'));
 
     // Padroniza o botão com o mesmo tratamento visual dos CTAs de notícias.
@@ -7726,7 +7727,7 @@ function lqeRenderClinicBirthdays() {
 
   function apply() {
     const host = root();
-    if (!host) return;
+    if (!host || !document.querySelector('#sidebar .nav-item.is-active[data-page="students"]')) return;
     host.querySelectorAll('textarea,input:not([type]),input[type="text"]').forEach(field => {
       const context = fieldContext(field, host);
       const match = samples.find(([pattern]) => pattern.test(context));
@@ -7757,9 +7758,17 @@ function lqeRenderClinicBirthdays() {
     if (event.target.closest('#sidebar .nav-item[data-page="students"],#sidebar .nav-item[data-page="alunos"]')) {
       window.setTimeout(apply, 250);
       window.setTimeout(apply, 600);
+      return;
+    }
+    const action = event.target.closest('#page-content button,#page-content a');
+    if (action && document.querySelector('#sidebar .nav-item.is-active[data-page="students"]')) {
+      const label = String(action.innerText || action.textContent || action.getAttribute('aria-label') || '').toLowerCase();
+      if (/novo aluno|adicionar aluno|editar aluno|novo cadastro|editar cadastro/.test(label)) {
+        window.setTimeout(apply, 180);
+        window.setTimeout(apply, 420);
+      }
     }
   });
-  window.setInterval(apply, 900);
   window.setTimeout(apply, 350);
 })();
 SOURCES['main.js'] += "\nwindow.lqeNewsDb=supabase;window.dispatchEvent(new Event('lqe-news-db-ready'));\n";
