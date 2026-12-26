@@ -244,6 +244,8 @@
     const isWaitlist=root.classList.contains('lqe-waitlist-readable')||!!document.querySelector('#sidebar .nav-item.is-active[data-page="waitlist"]');
     const isStudents=!!document.querySelector('#sidebar .nav-item.is-active[data-page="students"],#sidebar .nav-item.is-active[data-page="alunos"]');
     if(!isWaitlist&&!isStudents)return;
+    root.classList.toggle('lqe-waitlist-readable',isWaitlist);
+    root.querySelectorAll('.lqe-list-search').forEach(el=>el.remove());
     const type=isWaitlist?'waitlist':'students';
     const selector=isWaitlist?'.waitlist-table,table.data-table':'.student-table,table.data-table';
     root.querySelectorAll(selector).forEach(table=>{
