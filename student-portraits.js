@@ -174,7 +174,6 @@
           if(!strong)return;
           ident=document.createElement('span');ident.className='student-ident';
           const parent=strong.parentElement;
-          while(parent&&parent!==cell&&parent.children.length===1&&parent.tagName!=='BUTTON'){}
           cell.insertBefore(ident,cell.firstChild);
           const textWrap=document.createElement('span');
           const siblings=Array.from(cell.childNodes).filter(n=>n!==ident);
