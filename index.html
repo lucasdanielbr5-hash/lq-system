@@ -7754,6 +7754,7 @@ function lqeRenderClinicBirthdays() {
   window.setInterval(apply, 900);
   window.setTimeout(apply, 350);
 })();
+SOURCES['main.js'] += "\nwindow.lqeNewsDb=supabase;window.dispatchEvent(new Event('lqe-news-db-ready'));\n";
 try {
   const entry = await buildModule('main.js');
   await import(entry);
@@ -9493,5 +9494,6 @@ try {
 }
 </style>
 
+<script src="./news-admin.js"></script>
 </body>
 </html>
