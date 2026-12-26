@@ -7372,6 +7372,7 @@ async function buildModule(path) {
 function lqeRenderClinicBirthdays() {
   const root = document.querySelector('#page-content');
   if (!root || !document.querySelector('.nav-item.is-active[data-page="dashboard"]')) return;
+  if (root.querySelector('.clinic-news-detail')) { root.querySelectorAll('.lqe-clinic-birthdays').forEach(el => el.remove()); return; }
   const students = (typeof state !== 'undefined' && Array.isArray(state.students)) ? state.students : (Array.isArray(window.students) ? window.students : []);
   const month = new Date().getMonth() + 1;
   const birthdays = students.map(student => {
