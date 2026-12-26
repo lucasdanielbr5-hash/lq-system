@@ -7501,11 +7501,24 @@ async function buildModule(path) {
   let source = SOURCES[path];
   if (typeof source !== 'string') throw new Error('[Legado] Não foi possível localizar o módulo principal para os aniversariantes.');
   source += `
-function lqeRenderClinicBirthdays() {
+async function lqeRenderClinicBirthdays() {
   const root = document.querySelector('#page-content');
   if (!root || !document.querySelector('.nav-item.is-active[data-page="dashboard"]')) return;
   if (root.querySelector('.clinic-news-detail')) { root.querySelectorAll('.lqe-clinic-birthdays').forEach(el => el.remove()); return; }
-  const students = (typeof state !== 'undefined' && Array.isArray(state.students)) ? state.students : (Array.isArray(window.students) ? window.students : []);
+  let students = (typeof state !== 'undefined' && Array.isArray(state.students)) ? state.students : (Array.isArray(window.students) ? window.students : []);
+  try {
+    const client = window.lqeNewsDb;
+    if (client && !window.__lqeBirthdayPhotoPromise) {
+      window.__lqeBirthdayPhotoPromise = client.from('students').select('id,photo_url,avatar_key,gender').limit(500)
+        .then(({data,error}) => { if (error) throw error; return Array.isArray(data) ? data : []; })
+        .catch(error => { console.warn('[Legado] Fotos dos aniversariantes:',error); return []; });
+    }
+    const portraits = window.__lqeBirthdayPhotoPromise ? await window.__lqeBirthdayPhotoPromise : [];
+    if (portraits.length) {
+      const byId = new Map(portraits.map(item => [String(item.id),item]));
+      students = students.map(student => ({...student,...(byId.get(String(student.id || student.student_id)) || {})}));
+    }
+  } catch(error) { console.warn('[Legado] Não foi possível completar as fotos dos aniversariantes.',error); }
   const month = new Date().getMonth() + 1;
   const birthdays = students.map(student => {
     const raw = student.birth_date || student.date_of_birth || '';
@@ -7518,6 +7531,8 @@ function lqeRenderClinicBirthdays() {
     id: student.id || student.student_id || '',
     name: typeof studentName === 'function' ? studentName(student) : (student.name || student.full_name || student.student_name || 'Aluno'),
     photo: student.photo_url || '',
+    avatar: student.avatar_key || '',
+    gender: student.gender || '',
     day
   })));
   if (!section) {
@@ -7548,8 +7563,8 @@ function lqeRenderClinicBirthdays() {
   section.innerHTML = '<div class="lqe-birthday-heading"><div><span>CALENDÁRIO DA TURMA</span><h2>Aniversariantes do mês</h2><p>Alunos que fazem aniversário em ' + esc(monthName) + '.</p></div><b>' + birthdays.length + '</b></div>' +
     (birthdays.length ? '<div class="lqe-birthday-grid">' + birthdays.map(({student,day}) => {
       const name = typeof studentName === 'function' ? studentName(student) : (student.name || student.full_name || student.student_name || 'Aluno');
-      const photo = String(student.photo_url || '').trim();
-      const safePhoto = /^(https?:\\/\\/|data:image\\/)/i.test(photo) ? photo : '';
+      const portrait = typeof window.lqeStudentAvatarSource === 'function' ? window.lqeStudentAvatarSource(student) : String(student.photo_url || '');
+      const safePhoto = /^(https?:\\/\\/|data:image\\/)/i.test(portrait) ? portrait : '';
       const initials = String(name).trim().split(/\\s+/).slice(0,2).map(part=>part[0]||'').join('').toUpperCase();
       return '<button type="button" class="lqe-birthday-student" aria-label="Abrir Muralia para ' + esc(name) + '">' + (safePhoto ? '<img src="' + esc(safePhoto) + '" alt="" loading="lazy">' : '<span class="lqe-birthday-initials">' + esc(initials || 'A') + '</span>') + '<div><strong>' + esc(name) + '</strong><small>Dia ' + String(day).padStart(2,'0') + '</small></div><span class="lqe-birthday-cake">🎂</span></button>';
     }).join('') + '</div>' : '<p class="lqe-birthday-empty">Nenhum aniversariante cadastrado neste mês.</p>');
