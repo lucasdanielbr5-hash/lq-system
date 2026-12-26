@@ -44,17 +44,17 @@
     '#workspace #page-content .student-table .student-ident strong{font-size:12px!important}',
     '#workspace #page-content .student-table .student-ident small{font-size:10px!important}',
     '#workspace #page-content .student-table .status-badge{padding:7px 12px!important;border-radius:7px!important;font-size:10px!important;font-weight:700!important;line-height:1.35!important}',
-    '#workspace #page-content .student-indicator-list{display:flex;min-width:150px;max-width:290px;align-items:center;flex-wrap:wrap;gap:5px}',
-    '#workspace #page-content .student-indicator{display:inline-flex;min-height:22px;align-items:center;gap:4px;padding:4px 6px;border:1px solid #e7ece8;border-radius:7px;background:#f8faf8;color:#637168;font-size:8px;font-weight:650;line-height:1.2;white-space:nowrap}',
-    '#workspace #page-content .student-indicator svg{width:15px;height:15px;flex:0 0 15px}',
-    '#workspace #page-content .student-indicator-list{margin-top:7px}',
-    '#workspace #page-content .student-indicator{min-width:26px;min-height:26px;justify-content:center;padding:5px 7px;border-radius:8px;font-size:9px}',
-    '#workspace #page-content .student-indicator--insurance{border-color:#cce7d3;background:#e8f5ec;color:#25804d}',
-    '#workspace #page-content .student-indicator--presence{border-color:#dce8e0;background:#f2f7f3;color:#476b54}',
-    '#workspace #page-content .student-indicator--accessibility{border-color:#d9e7f0;background:#eef5fa;color:#47728f}',
-    '#workspace #page-content .student-indicator--image-ok{border-color:#cce7d3;background:#e8f5ec;color:#25804d}',
-    '#workspace #page-content .student-indicator--image-no{border-color:#e5e9e6;background:#f5f6f5;color:#8a938d}',
-    '#workspace #page-content .student-indicator--contract{border-color:#eadfca;background:#faf6ed;color:#8b7044}',
+    '#workspace #page-content .student-indicator-list{display:flex!important;width:max-content;max-width:100%;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;gap:7px!important;margin-top:8px;overflow:visible}',
+    '#workspace #page-content .student-indicator{display:inline-flex!important;min-width:30px;min-height:30px;flex:0 0 auto;align-items:center;justify-content:center;gap:5px;padding:4px 7px;border:1px solid transparent;border-radius:10px;background:#f5f7f6;color:#637168;font-size:9px;font-weight:750;line-height:1;white-space:nowrap;box-shadow:0 1px 2px #203b2d0d}',
+    '#workspace #page-content .student-indicator svg{display:block;width:18px;height:18px;flex:0 0 18px;stroke-width:1.75;filter:drop-shadow(0 1px 0 #ffffff80)}',
+    
+    
+    '#workspace #page-content .student-indicator--insurance{border-color:#b9dfc5;background:linear-gradient(145deg,#effaf2,#dff2e5);color:#19834a}',
+    '#workspace #page-content .student-indicator--presence{border-color:#cbded1;background:linear-gradient(145deg,#f5faf6,#e7f1e9);color:#3d7654}',
+    '#workspace #page-content .student-indicator--accessibility{border-color:#c8ddeb;background:linear-gradient(145deg,#f2f8fc,#e2eff7);color:#36759a}',
+    '#workspace #page-content .student-indicator--image-ok{border-color:#b9dfc5;background:linear-gradient(145deg,#effaf2,#dff2e5);color:#19834a}',
+    '#workspace #page-content .student-indicator--image-no{border-color:#e5d5d2;background:linear-gradient(145deg,#fbf5f4,#f3e8e6);color:#a65e54}',
+    '#workspace #page-content .student-indicator--contract{border-color:#eadbbd;background:linear-gradient(145deg,#fcf9f1,#f5eddc);color:#92713a}',
     '.lqe-avatar-picker{width:min(94vw,510px);padding:20px;border:0;border-radius:16px;background:#fff;color:#34443a;box-shadow:0 16px 55px #0003}',
     '.lqe-avatar-picker::backdrop{background:#18221b66}',
     '.lqe-avatar-picker h3{margin:0;text-align:left;font-size:15px}',
@@ -115,11 +115,12 @@
     } catch (error) { console.warn('[Legado] Presença indisponível.', error); }
   }
   const indicatorPaths = {
-    insurance: '<path d="M12 3v18M5 10l7-7 7 7"/>',
-    presence: '<path d="M4 19V5m0 14h16M7 14l4-4 3 3 5-7"/>',
-    accessibility: '<circle cx="12" cy="5" r="2"/><path d="M4 9h16M12 7v14m0-8-5 7m5-7 5 7"/>',
-    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/>',
-    contract: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h6"/>'
+    insurance: '<path d="M12 2.8 19 6v5.1c0 4.6-2.9 8-7 10.1-4.1-2.1-7-5.5-7-10.1V6l7-3.2Z"/><path d="M8.5 12h7m-3-3 3 3-3 3"/>',
+    presence: '<path d="M4 19.5h16"/><path d="M6.5 16V11m5 5V6m5 10v-3"/><path d="m5 8 5-4 4 3 5-5"/>',
+    accessibility: '<circle cx="12" cy="4.2" r="2.1"/><path d="M4.5 9.2h15M12 7v13.5m0-7.2-4.8 6.2M12 13.3l4.8 6.2"/>',
+    'image-ok': '<rect x="2.8" y="4.2" width="18.4" height="15.6" rx="3"/><circle cx="8.4" cy="9.2" r="1.8"/><path d="m4.5 17 4.2-4 3.1 2.7 2.2-2 3.5 3.3"/><path d="m15.8 7.3 1.6 1.6 3-3.2"/>',
+    'image-no': '<rect x="2.8" y="4.2" width="18.4" height="15.6" rx="3"/><circle cx="8.4" cy="9.2" r="1.8"/><path d="m4.5 17 4.2-4 3.1 2.7 2.2-2 3.5 3.3"/><path d="m16 7 4 4m0-4-4 4"/>',
+    contract: '<rect x="4" y="3.5" width="16" height="18" rx="2.5"/><path d="M8 2v4m8-4v4M4 8.5h16"/><path d="m8 13 2 2 4-4m-6 7h8"/>'
   };
   function indicator(kind, title, textValue) {
     const el = document.createElement('span');
