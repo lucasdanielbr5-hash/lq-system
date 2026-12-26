@@ -2,7 +2,9 @@
 (() => {
   const root = () => document.getElementById('page-content');
   const db = () => window.lqeNewsDb;
+  const activePage = name => !!document.querySelector('#sidebar .nav-item.is-active[data-page="' + name + '"]');
   let hookedClient = null;
+  let scheduled = false;
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
   function fieldLabel(field) {
@@ -21,19 +23,28 @@
   }
 
   function findStudentForm() {
+    const isStudents = activePage('students');
+    const isWaitlist = activePage('waitlist');
+    if (!isStudents && !isWaitlist) return null;
+    const host = root();
+    if (!host) return null;
     const selectors = 'form,[role="dialog"],dialog,.modal,.modal-content,.modal-body';
-    const candidates = Array.from(document.querySelectorAll(selectors)).filter(node => {
+    const candidates = [
+      ...(host.matches(selectors) ? [host] : []),
+      ...host.querySelectorAll(selectors),
+      ...document.querySelectorAll('dialog[open],[role="dialog"][aria-modal="true"],.modal.show')
+    ].filter((node,index,list) => list.indexOf(node)===index).filter(node => {
       if (node.querySelector('[data-lqe-student-gender]')) return false;
+      if (node.getClientRects && node.getClientRects().length===0) return false;
       const fields = Array.from(node.querySelectorAll('input:not([type="hidden"]),select,textarea'));
-      if (fields.length < 3) return false;
+      if (fields.length < 2) return false;
       const labels = fields.map(fieldLabel).join(' ');
-      const text = normalize((node.innerText || node.textContent || '').slice(0, 1800));
+      const text = normalize((node.innerText || node.textContent || '').slice(0,1200));
       const hasName = /nome do aluno|nome completo|student.?name|\bnome\b/.test(labels);
-      const hasOtherStudentField = /responsavel|guardian|escola|school|nascimento|birth/.test(labels + ' ' + text);
-      const identity = normalize((node.id || '') + ' ' + (typeof node.className === 'string' ? node.className : ''));
-      return hasName && (hasOtherStudentField || /student|aluno/.test(identity));
+      const hasStudentContext = /responsavel|guardian|escola|school|nascimento|birth|fila de espera|prioridade/.test(labels+' '+text);
+      return hasName && hasStudentContext;
     });
-    candidates.sort((a,b) => (a.innerText || '').length - (b.innerText || '').length);
+    candidates.sort((a,b) => a.querySelectorAll('input,select,textarea').length-b.querySelectorAll('input,select,textarea').length);
     return candidates[0] || null;
   }
 
@@ -58,14 +69,15 @@
   async function prefillGender(form, select, nameField) {
     const client = db();
     if (!client) return;
+    const table = select.dataset.lqeTable || 'students';
     const id = studentId(form);
     const name = String(nameField?.value || '').trim();
     if (!id && !name) return;
-    const token = id ? 'id:' + id : 'name:' + name.toLowerCase();
+    const token = table+':'+(id ? 'id:' + id : 'name:' + name.toLowerCase());
     if (select.dataset.lqePrefillToken === token) return;
     select.dataset.lqePrefillToken = token;
     try {
-      let query = client.from('students').select('id,gender');
+      let query = client.from(table).select('id,gender');
       if (id) query = query.eq('id', id).limit(1);
       else query = query.eq('name', name).limit(2);
       const { data, error } = await query;
@@ -73,7 +85,7 @@
       const value = data[0].gender || '';
       if (value === 'masculino' || value === 'feminino') select.value = value;
     } catch (error) {
-      console.warn('[Legado] Não foi possível carregar o sexo salvo do aluno.', error);
+      console.warn('[Legado] Não foi possível carregar o sexo salvo do cadastro.', error);
     }
   }
 
@@ -92,6 +104,7 @@
     select.id = 'student-gender';
     select.name = 'gender';
     select.dataset.lqeStudentGender = '1';
+    select.dataset.lqeTable = activePage('waitlist') ? 'waitlist' : 'students';
     select.setAttribute('aria-label', 'Sexo do aluno');
     const options = [
       ['', 'Selecione'],
@@ -112,16 +125,19 @@
     prefillGender(form, select, nameField);
   }
 
-  function addGenderToPayload(payload) {
-    const selects = Array.from(document.querySelectorAll('[data-lqe-student-gender]'));
-    const select = selects.reverse().find(node => node.isConnected && !node.disabled && node.getClientRects().length > 0);
+  function addGenderToPayload(payload, table) {
+    const select = Array.from(document.querySelectorAll('[data-lqe-student-gender]'))
+      .reverse()
+      .find(node => node.isConnected && !node.disabled && node.dataset.lqeTable === table && node.getClientRects().length > 0);
     if (!select) return payload;
     const value = select.value || null;
     const changed = select.dataset.userChanged === '1';
     if (!value && !changed) return payload;
     const add = row => {
       if (!row || typeof row !== 'object' || Array.isArray(row)) return row;
-      return { ...row, gender: value };
+      const result = { ...row, gender: value };
+      if (changed) result.avatar_key = value === 'masculino' ? 'boy' : value === 'feminino' ? 'girl' : null;
+      return result;
     };
     return Array.isArray(payload) ? payload.map(add) : add(payload);
   }
@@ -132,13 +148,13 @@
     const originalFrom = client.from.bind(client);
     client.from = function(table, ...args) {
       const builder = originalFrom(table, ...args);
-      if (table !== 'students') return builder;
+      if (table !== 'students' && table !== 'waitlist') return builder;
       const wrap = target => new Proxy(target, {
         get(object, property) {
           const value = Reflect.get(object, property, object);
           if (['insert','upsert','update'].includes(String(property)) && typeof value === 'function') {
             return (...params) => {
-              if (params.length) params[0] = addGenderToPayload(params[0]);
+              if (params.length) params[0] = addGenderToPayload(params[0], table);
               return wrap(value.apply(object, params));
             };
           }
@@ -153,6 +169,7 @@
   function scan() {
     const host = root();
     if (!host) return;
+    if (!activePage('students') && !activePage('waitlist')) return;
     const form = findStudentForm();
     if (form) addGenderField(form);
   }
@@ -160,15 +177,19 @@
   function start() {
     installDatabaseHook();
     scan();
-    const host = document.body;
+    const host = root();
     if (host && !host.dataset.lqeStudentFormObserver) {
       host.dataset.lqeStudentFormObserver = '1';
-      new MutationObserver(() => scan()).observe(host, { childList: true, subtree: true });
+      new MutationObserver(() => {
+        if (scheduled) return;
+        scheduled = true;
+        requestAnimationFrame(() => { scheduled = false; scan(); });
+      }).observe(host, { childList: true, subtree: true });
     }
     document.addEventListener('click', event => {
-      if (event.target.closest('#sidebar .nav-item[data-page="students"],#sidebar .nav-item[data-page="alunos"]')) {
-        window.setTimeout(scan, 120);
-        window.setTimeout(scan, 400);
+      if (event.target.closest('#sidebar .nav-item[data-page="students"],#sidebar .nav-item[data-page="waitlist"]')) {
+        window.setTimeout(scan, 160);
+        window.setTimeout(scan, 420);
       }
     });
   }
