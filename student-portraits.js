@@ -120,37 +120,46 @@
     '.lqe-avatar-picker-footer button{padding:7px 12px;border:1px solid #e2e7e3;border-radius:7px;background:#fff;color:#56645a;font-family:inherit;font-size:10px;font-weight:600;cursor:pointer}',
   ].join('\n');
   css.textContent += `
-  /* Nova composição: fichas de aluno em desktop e mobile. */
-  #workspace #page-content .lqe-directory-table{width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0 10px!important;background:transparent!important}
-  #workspace #page-content .lqe-directory-table thead th{padding:0 12px 6px!important;border:0!important;background:transparent!important;color:#829087!important;font-size:10px!important;font-weight:700!important;letter-spacing:.075em!important;text-transform:uppercase!important}
-  #workspace #page-content .lqe-directory-table tbody tr{display:grid!important;grid-template-columns:minmax(260px,2fr) minmax(105px,.8fr) minmax(135px,1.05fr) minmax(135px,1.05fr) minmax(95px,.75fr) minmax(110px,.85fr)!important;align-items:stretch!important;margin:0 0 9px!important;border:1px solid #e7eee8!important;border-radius:15px!important;background:#fff!important;box-shadow:0 2px 8px rgba(25,55,39,.04)!important;overflow:hidden!important;transition:box-shadow .18s,border-color .18s!important}
-  #workspace #page-content .lqe-directory-table tbody tr:hover{border-color:#c9dbce!important;box-shadow:0 7px 20px rgba(25,55,39,.08)!important}
-  #workspace #page-content .lqe-directory-table tbody td{display:flex!important;align-items:center!important;min-width:0!important;min-height:86px!important;padding:12px!important;border:0!important;border-right:1px solid #eff3ef!important;background:transparent!important;color:#46564b!important;font-size:11px!important;line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere!important}
-  #workspace #page-content .lqe-directory-table tbody td:first-child{padding:12px 15px!important}
-  #workspace #page-content .lqe-directory-table tbody td:last-child{justify-content:center!important;border-right:0!important}
-  #workspace #page-content .lqe-directory-table .student-ident{gap:13px!important;align-items:center!important}
-  #workspace #page-content .lqe-directory-table .student-table-avatar{width:64px!important;height:64px!important;min-width:64px!important;flex-basis:64px!important;border-radius:15px!important;background:#f0f5f1!important;box-shadow:0 0 0 1px #e7eee8!important}
-  #workspace #page-content .lqe-directory-table .student-ident strong{font-size:13px!important;font-weight:750!important;color:#20372b!important;line-height:1.35!important}
-  #workspace #page-content .lqe-directory-table .student-ident small{font-size:10px!important;color:#849087!important}
-  #workspace #page-content .lqe-directory-table .student-indicator-list{display:flex!important;flex-wrap:wrap!important;gap:5px!important;margin-top:7px!important;overflow:visible!important}
-  #workspace #page-content .lqe-directory-table .student-indicator{width:27px!important;min-width:27px!important;height:27px!important;min-height:27px!important;padding:5px!important;border:1px solid #e6ece7!important;border-radius:8px!important;background:#f7faf7!important}
-  #workspace #page-content .lqe-directory-table tbody td:nth-child(2),#workspace #page-content .lqe-directory-table tbody td:nth-child(3),#workspace #page-content .lqe-directory-table tbody td:nth-child(4){color:#536359!important;font-size:11px!important}
-  #workspace #page-content .lqe-directory-table .status-badge{padding:7px 10px!important;border-radius:8px!important;font-size:10px!important;font-weight:700!important;white-space:nowrap!important}
-  #workspace #page-content .lqe-directory-table .student-indicator--insurance{border-color:#b8dfc5!important;background:#edf8f0!important;color:#21834b!important}
-  #workspace #page-content .lqe-directory-table .student-indicator--accessibility{border-color:#c7dfed!important;background:#eff7fb!important;color:#39789b!important}
-  #workspace #page-content .lqe-directory-table .student-indicator--presence{border-color:#c8dfcf!important;background:#eff7f1!important;color:#39774f!important}
-  @media(max-width:1050px){#workspace #page-content .lqe-directory-table tbody tr{grid-template-columns:minmax(225px,1.6fr) minmax(95px,.75fr) minmax(115px,1fr) minmax(115px,1fr) minmax(85px,.7fr) minmax(95px,.75fr)!important}#workspace #page-content .lqe-directory-table tbody td{padding:10px 8px!important}}
+  /* Tabela em estilo planilha: linhas contínuas, colunas e rolagem horizontal. */
+  #workspace #page-content .lqe-spreadsheet-scroll{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:auto!important;overflow-y:visible!important;border:1px solid #e1e8e2!important;border-radius:8px!important;background:#fff!important;box-shadow:none!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important}
+  #workspace #page-content .lqe-spreadsheet-table{display:table!important;width:100%!important;min-width:1080px!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;background:#fff!important;margin:0!important}
+  #workspace #page-content .lqe-spreadsheet-table thead th{position:sticky!important;top:0!important;z-index:3!important;padding:12px 13px!important;background:#f1f5f1!important;color:#637267!important;font-size:10px!important;font-weight:750!important;letter-spacing:.045em!important;text-transform:uppercase!important;text-align:left!important;white-space:nowrap!important;border-right:1px solid #e4ebe5!important;border-bottom:1px solid #dce5de!important}
+  #workspace #page-content .lqe-spreadsheet-table thead th:first-child{left:0!important;z-index:5!important}
+  #workspace #page-content .lqe-spreadsheet-table thead th:nth-child(1),#workspace #page-content .lqe-spreadsheet-table tbody td:nth-child(1){width:34%!important;min-width:350px!important}
+  #workspace #page-content .lqe-spreadsheet-table thead th:nth-child(2),#workspace #page-content .lqe-spreadsheet-table tbody td:nth-child(2){width:15%!important;min-width:155px!important}
+  #workspace #page-content .lqe-spreadsheet-table thead th:nth-child(3),#workspace #page-content .lqe-spreadsheet-table tbody td:nth-child(3){width:17%!important;min-width:170px!important}
+  #workspace #page-content .lqe-spreadsheet-table thead th:nth-child(4),#workspace #page-content .lqe-spreadsheet-table tbody td:nth-child(4){width:15%!important;min-width:150px!important}
+  #workspace #page-content .lqe-spreadsheet-table thead th:nth-child(5),#workspace #page-content .lqe-spreadsheet-table tbody td:nth-child(5){width:9%!important;min-width:105px!important}
+  #workspace #page-content .lqe-spreadsheet-table thead th:nth-child(6),#workspace #page-content .lqe-spreadsheet-table tbody td:nth-child(6){width:10%!important;min-width:125px!important}
+  #workspace #page-content .lqe-spreadsheet-table tbody tr{display:table-row!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
+  #workspace #page-content .lqe-spreadsheet-table tbody tr:nth-child(even){background:#fafcfb!important}
+  #workspace #page-content .lqe-spreadsheet-table tbody tr:hover{background:#f3f8f4!important;box-shadow:none!important}
+  #workspace #page-content .lqe-spreadsheet-table tbody td{display:table-cell!important;height:auto!important;min-height:0!important;padding:13px!important;vertical-align:middle!important;background:inherit!important;color:#46564b!important;font-size:11px!important;line-height:1.4!important;white-space:normal!important;overflow-wrap:anywhere!important;border-right:1px solid #edf1ed!important;border-bottom:1px solid #e8eee9!important;border-top:0!important;border-left:0!important}
+  #workspace #page-content .lqe-spreadsheet-table tbody td:first-child{position:sticky!important;left:0!important;z-index:2!important;min-width:350px!important;padding:10px 13px!important;background:#fff!important}
+  #workspace #page-content .lqe-spreadsheet-table tbody tr:nth-child(even) td:first-child{background:#fafcfb!important}
+  #workspace #page-content .lqe-spreadsheet-table tbody tr:hover td:first-child{background:#f3f8f4!important}
+  #workspace #page-content .lqe-spreadsheet-table tbody td:last-child,#workspace #page-content .lqe-spreadsheet-table thead th:last-child{border-right:0!important}
+  #workspace #page-content .lqe-spreadsheet-table .student-ident{display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;margin:0!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  #workspace #page-content .lqe-spreadsheet-table .student-ident>span:last-child{display:flex!important;min-width:0!important;max-width:100%!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;overflow:hidden!important}
+  #workspace #page-content .lqe-spreadsheet-table .student-ident strong{max-width:100%!important;color:#26382e!important;font-size:12px!important;font-weight:700!important;line-height:1.3!important}
+  #workspace #page-content .lqe-spreadsheet-table .student-ident small{color:#758179!important;font-size:10px!important;line-height:1.25!important}
+  #workspace #page-content .lqe-spreadsheet-table .student-table-avatar{width:54px!important;height:54px!important;min-width:54px!important;flex:0 0 54px!important;border-radius:7px!important;background:#f0f5f1!important;box-shadow:0 0 0 1px #e4ebe5!important}
+  #workspace #page-content .lqe-spreadsheet-table .student-indicator-list{display:flex!important;width:max-content!important;max-width:100%!important;min-width:0!important;align-items:center!important;justify-content:flex-start!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:5px!important;margin:6px 0 0 66px!important;padding:0!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important}
+  #workspace #page-content .lqe-spreadsheet-table .student-indicator{display:inline-flex!important;width:25px!important;min-width:25px!important;max-width:25px!important;height:25px!important;min-height:25px!important;flex:0 0 25px!important;align-items:center!important;justify-content:center!important;padding:4px!important;border:1px solid #e3eae4!important;border-radius:5px!important;background:#f6f9f6!important;color:#718078!important;font-size:9px!important;line-height:1!important}
+  #workspace #page-content .lqe-spreadsheet-table .student-indicator svg{width:14px!important;height:14px!important}
+  #workspace #page-content .lqe-spreadsheet-table .student-indicator--insurance{border-color:#b8dfc5!important;background:#edf8f0!important;color:#21834b!important}
+  #workspace #page-content .lqe-spreadsheet-table .student-indicator--accessibility{border-color:#c7dfed!important;background:#eff7fb!important;color:#39789b!important}
+  #workspace #page-content .lqe-spreadsheet-table .student-indicator--presence{border-color:#c8dfcf!important;background:#eff7f1!important;color:#39774f!important}
+  #workspace #page-content .lqe-spreadsheet-table .status-badge{display:inline-flex!important;align-items:center!important;padding:6px 9px!important;border-radius:5px!important;font-size:10px!important;font-weight:700!important;white-space:nowrap!important}
+  #workspace #page-content .lqe-spreadsheet-table button{white-space:nowrap!important}
   @media(max-width:760px){
-    #workspace #page-content .lqe-directory-table{display:block!important;min-width:0!important;width:100%!important}
-    #workspace #page-content .lqe-directory-table thead{display:none!important}
-    #workspace #page-content .lqe-directory-table tbody{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:11px!important;width:100%!important}
-    #workspace #page-content .lqe-directory-table tbody tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0!important;margin:0!important;border-radius:14px!important}
-    #workspace #page-content .lqe-directory-table tbody td{min-height:58px!important;padding:10px 12px!important;border-right:0!important;border-bottom:1px solid #eff3ef!important;align-items:flex-start!important;flex-direction:column!important;justify-content:center!important;font-size:11px!important}
-    #workspace #page-content .lqe-directory-table tbody td:first-child{grid-column:1/-1!important;min-height:98px!important;padding:13px 14px!important;flex-direction:row!important;align-items:center!important;border-bottom:1px solid #eaf0eb!important}
-    #workspace #page-content .lqe-directory-table .student-table-avatar{width:68px!important;height:68px!important;min-width:68px!important;flex-basis:68px!important}
-    #workspace #page-content .lqe-directory-table tbody td:before{content:attr(data-label);display:block;margin-bottom:4px;color:#8a968d;font-size:9px;font-weight:750;letter-spacing:.055em;text-transform:uppercase}
-    #workspace #page-content .lqe-directory-table tbody td:first-child:before,#workspace #page-content .lqe-directory-table tbody td:last-child:before{display:none!important}
-    #workspace #page-content .lqe-directory-table tbody td:last-child{grid-column:1/-1!important;min-height:48px!important;align-items:flex-end!important;flex-direction:row!important;justify-content:flex-end!important;border-bottom:0!important}
+    #workspace #page-content .lqe-spreadsheet-scroll{border-radius:6px!important}
+    #workspace #page-content .lqe-spreadsheet-table{min-width:1080px!important;width:1080px!important}
+    #workspace #page-content .lqe-spreadsheet-table thead th{padding:10px 11px!important;font-size:9px!important}
+    #workspace #page-content .lqe-spreadsheet-table tbody td{padding:10px 11px!important;font-size:10px!important}
+    #workspace #page-content .lqe-spreadsheet-table tbody td:first-child{min-width:350px!important}
+    #workspace #page-content .lqe-spreadsheet-table .student-table-avatar{width:48px!important;height:48px!important;min-width:48px!important;flex-basis:48px!important}
+    #workspace #page-content .lqe-spreadsheet-table .student-indicator-list{margin-left:60px!important}
   }`;
   document.head.appendChild(css);
 
@@ -375,11 +384,16 @@
       if (!waitlist) await loadAttendance();
       const selector = waitlist ? '.waitlist-table,table.data-table' : '.student-table,table.data-table';
       host.querySelectorAll(selector).forEach(table => {
-        table.classList.add('lqe-directory-table');
-        const labels = Array.from(table.querySelectorAll('thead th')).map(th => String(th.textContent || '').trim());
+        table.classList.add('lqe-directory-table','lqe-spreadsheet-table');
+        if (!table.parentElement?.classList.contains('lqe-spreadsheet-scroll')) {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'lqe-spreadsheet-scroll';
+          table.parentNode.insertBefore(wrapper,table);
+          wrapper.appendChild(table);
+        }
         table.querySelectorAll('tbody tr').forEach(row => {
           makeAvatar(row,type);
-          Array.from(row.cells || []).forEach((cell,index) => { if(index>0 && labels[index]) cell.dataset.label = labels[index]; });
+          if (!waitlist) renderStudentIndicators(row,findRecord(type,row));
         });
       });
     });
