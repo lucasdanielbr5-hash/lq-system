@@ -28,22 +28,21 @@
   const css = document.createElement('style');
   css.id = 'lqe-student-compact-avatar-styles';
   css.textContent = [
-    '#workspace #page-content .student-ident{display:inline-flex!important;align-items:center!important;gap:7px!important;min-width:125px!important;min-height:0!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important}',
+    '#workspace #page-content .student-ident,#workspace #page-content.lqe-waitlist-readable .student-ident{display:inline-flex!important;align-items:center!important;gap:11px!important;min-width:125px!important;min-height:42px!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important}',
     '#workspace #page-content .student-ident>span:last-child{display:flex!important;flex-direction:column!important;gap:1px!important;min-width:0!important}',
-    '#workspace #page-content .student-ident strong{display:block!important;margin:0!important;padding:0!important;max-width:none!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:#303a34!important;font-size:10px!important;font-weight:650!important;line-height:1.25!important}',
-    '#workspace #page-content .student-ident small{display:block!important;margin:0!important;color:#8a918c!important;font-size:8px!important;font-weight:400!important;line-height:1.25!important}',
+    '#workspace #page-content .student-ident strong,#workspace #page-content.lqe-waitlist-readable .student-ident strong{display:block!important;margin:0!important;padding:0!important;max-width:none!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:#303a34!important;font-size:12px!important;font-weight:650!important;line-height:1.25!important}',
+    '#workspace #page-content .student-ident small,#workspace #page-content.lqe-waitlist-readable .student-ident small{display:block!important;margin:0!important;color:#8a918c!important;font-size:10px!important;font-weight:400!important;line-height:1.25!important}',
     '#workspace #page-content .student-table-avatar,#workspace #page-content .avatar-student,#workspace #page-content.lqe-waitlist-readable .student-table-avatar,#workspace #page-content.lqe-waitlist-readable .avatar-student{display:inline-flex!important;position:relative!important;flex:0 0 22px!important;width:22px!important;height:22px!important;min-width:22px!important;overflow:visible!important;border:0!important;border-radius:50%!important;background:#f1f4f2!important;box-shadow:none!important;cursor:default!important}',
     '#workspace #page-content .student-table-avatar>img,#workspace #page-content .avatar-student>img,#workspace #page-content.lqe-waitlist-readable .student-table-avatar>img,#workspace #page-content.lqe-waitlist-readable .avatar-student>img{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important}',
     '#workspace #page-content .student-avatar-edit{display:grid!important;place-items:center!important;position:absolute!important;right:-5px!important;bottom:-4px!important;z-index:2!important;width:13px!important;height:13px!important;min-width:13px!important;min-height:13px!important;padding:0!important;border:1px solid #fff!important;border-radius:50%!important;background:#e9efea!important;color:#587362!important;box-shadow:0 1px 3px #0002!important;cursor:pointer!important}',
     '#workspace #page-content .student-avatar-edit svg{width:8px!important;height:8px!important;stroke-width:2.2!important}',
     '#workspace #page-content .student-avatar-edit:hover{background:#dce9df!important}',
-    '#workspace #page-content .student-table tbody td,#workspace #page-content table.data-table tbody td{height:36px!important;padding:4px 9px!important;vertical-align:middle!important}',
+    '#workspace #page-content .student-table tbody td,#workspace #page-content.lqe-waitlist-readable .waitlist-table tbody td,#workspace #page-content.lqe-waitlist-readable table.data-table tbody td{height:auto!important;min-height:0!important;padding:16px 14px!important;font-size:12px!important;vertical-align:middle!important}',
     '#workspace #page-content.lqe-waitlist-readable .student-table tbody td,#workspace #page-content.lqe-waitlist-readable table.data-table tbody td{height:auto!important;padding-top:16px!important;padding-bottom:16px!important;font-size:12px!important;vertical-align:middle!important}',
     '#workspace #page-content .student-table tbody td{height:auto!important;padding-top:16px!important;padding-bottom:16px!important;font-size:12px!important;vertical-align:middle!important}',
     '#workspace #page-content .student-table .student-ident{gap:11px!important;min-height:42px!important}',
     '#workspace #page-content .student-table .student-ident strong{font-size:12px!important}',
     '#workspace #page-content .student-table .student-ident small{font-size:10px!important}',
-    '#workspace #page-content.lqe-waitlist-readable .student-table-avatar,#workspace #page-content.lqe-waitlist-readable .avatar-student{width:22px!important;height:22px!important;min-width:22px!important;flex-basis:22px!important}',
     '.lqe-student-area-tabs{display:flex;align-items:center;gap:5px;margin:0 0 14px;padding:4px;border:1px solid #e9eeea;border-radius:9px;background:#fafbfa;width:max-content;max-width:100%}',
     '.lqe-student-area-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 13px;border:0;border-radius:6px;background:transparent;color:#7e8981;font-family:inherit;font-size:10px;font-weight:600;cursor:pointer;white-space:nowrap}',
     '.lqe-student-area-tabs button.is-active{background:#eaf3ed;color:#35694e;box-shadow:0 1px 2px #152b1b0b}',
@@ -211,34 +210,6 @@
     picker.showModal();
   }
 
-  function installAreaTabs(host) {
-    let nav = host.querySelector('.lqe-student-area-tabs');
-    if (!nav) {
-      nav = document.createElement('nav');
-      nav.className = 'lqe-student-area-tabs';
-      nav.setAttribute('aria-label','Área de alunos e prontuários');
-      [
-        {page:'students',label:'Alunos e prontuários'},
-        {page:'waitlist',label:'Lista de espera'}
-      ].forEach(tab => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.areaPage = tab.page;
-        button.textContent = tab.label;
-        button.addEventListener('click',() => {
-          const target = document.querySelector('#sidebar .nav-item[data-page="'+tab.page+'"]');
-          if (target && !activePage(tab.page)) target.click();
-        });
-        nav.appendChild(button);
-      });
-      host.insertBefore(nav,host.firstChild);
-    }
-    nav.querySelectorAll('button[data-area-page]').forEach(button => {
-      const active = activePage(button.dataset.areaPage);
-      button.classList.toggle('is-active',active);
-      button.setAttribute('aria-current',active ? 'page' : 'false');
-    });
-  }
 
   let scheduled = false;
   function schedule() {
@@ -251,7 +222,6 @@
       const students = activePage('students');
       const waitlist = activePage('waitlist');
       if (!students && !waitlist) return;
-      installAreaTabs(host);
       host.classList.toggle('lqe-waitlist-readable',waitlist);
       const type = waitlist ? 'waitlist' : 'students';
       await loadRecords(type);
