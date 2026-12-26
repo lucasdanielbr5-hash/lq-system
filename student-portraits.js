@@ -69,14 +69,7 @@
   const compact=document.createElement('style');
   compact.id='lqe-compact-student-list';
   compact.textContent=`
-    /* Tabela SaaS inspirada na referência: avatar pequeno + nome em linha. */
-    #workspace #page-content .student-ident{
-      display:inline-flex!important;align-items:center!important;gap:9px!important;
-      width:auto!important;min-width:160px!important;min-height:0!important;max-width:none!important;
-      margin:0!important;padding:0!important;overflow:visible!important;
-      border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
-      color:inherit!important;text-align:left!important
-    }
+    /* Estrutura nova da listagem: abas de situação, cabeçalho e linhas compactas. */
     #workspace #page-content .student-table-avatar,
     #workspace #page-content .avatar-student{
       display:inline-flex!important;position:relative!important;flex:0 0 34px!important;
@@ -86,29 +79,85 @@
     }
     #workspace #page-content .student-table-avatar img,
     #workspace #page-content .avatar-student img{
-      display:block!important;position:absolute!important;inset:0!important;
-      width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important
+      display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+      object-fit:cover!important;object-position:center!important;border-radius:50%!important
     }
-    #workspace #page-content .student-ident>span:last-child{display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important}
-    #workspace #page-content .student-ident strong{display:block!important;margin:0!important;padding:0!important;max-width:none!important;white-space:nowrap!important;color:#34433a!important;font-size:11px!important;font-weight:650!important}
-    #workspace #page-content .student-ident small{display:block!important;margin:0!important;color:#89938d!important;font-size:9px!important;font-weight:400!important}
-    #workspace #page-content .data-table,#workspace #page-content .student-table{
-      width:100%!important;min-width:760px!important;border-collapse:collapse!important;border-spacing:0!important;background:#fff!important
+    #workspace #page-content .student-ident{
+      display:inline-flex!important;align-items:center!important;gap:9px!important;
+      min-width:170px!important;min-height:0!important;max-width:none!important;
+      padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;
+      background:transparent!important;box-shadow:none!important;text-align:left!important
     }
-    #workspace #page-content .data-table thead th,#workspace #page-content .student-table thead th{
+    #workspace #page-content .student-ident>span:last-child{
+      display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important
+    }
+    #workspace #page-content .student-ident strong{
+      display:block!important;margin:0!important;padding:0!important;max-width:none!important;
+      overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+      color:#34433a!important;font-size:11px!important;font-weight:650!important
+    }
+    #workspace #page-content .student-ident small{
+      display:block!important;margin:0!important;color:#89938d!important;font-size:9px!important;font-weight:400!important
+    }
+    #workspace #page-content .student-table,
+    #workspace #page-content table.data-table{
+      width:100%!important;min-width:760px!important;border-collapse:collapse!important;
+      border-spacing:0!important;background:#fff!important
+    }
+    #workspace #page-content .student-table thead th,
+    #workspace #page-content table.data-table thead th{
       padding:10px 12px!important;background:#fafbfa!important;border-bottom:1px solid #e9eeea!important;
-      color:#818b84!important;font-size:9px!important;font-weight:700!important;letter-spacing:.045em!important;text-transform:uppercase!important;white-space:nowrap!important
+      color:#818b84!important;font-size:9px!important;font-weight:700!important;letter-spacing:.045em!important;
+      text-transform:uppercase!important;white-space:nowrap!important;text-align:left!important
     }
-    #workspace #page-content .data-table tbody td,#workspace #page-content .student-table tbody td{
+    #workspace #page-content .student-table tbody td,
+    #workspace #page-content table.data-table tbody td{
       height:52px!important;padding:8px 12px!important;border-bottom:1px solid #edf1ee!important;
       background:#fff!important;color:#536158!important;font-size:10px!important;vertical-align:middle!important
     }
-    #workspace #page-content .data-table tbody tr:hover td,#workspace #page-content .student-table tbody tr:hover td{background:#fafcfb!important}
-    #workspace #page-content .data-table tbody tr:last-child td,#workspace #page-content .student-table tbody tr:last-child td{border-bottom:0!important}
-    #workspace #page-content .data-table td>strong,#workspace #page-content .student-table td>strong{font-size:10px!important}
-    #workspace #page-content .data-table td>small,#workspace #page-content .student-table td>small{margin-top:2px!important;font-size:9px!important}
+    #workspace #page-content .student-table tbody tr:hover td,
+    #workspace #page-content table.data-table tbody tr:hover td{background:#fafcfb!important}
+    #workspace #page-content .student-table tbody tr:last-child td,
+    #workspace #page-content table.data-table tbody tr:last-child td{border-bottom:0!important}
+    #workspace #page-content .student-table td>strong,
+    #workspace #page-content table.data-table td>strong{font-size:10px!important}
+    #workspace #page-content .student-table td>small,
+    #workspace #page-content table.data-table td>small{margin-top:2px!important;font-size:9px!important}
     #workspace #page-content .lqe-list-search{display:none!important}
-    @media(max-width:760px){#workspace #page-content .data-table,#workspace #page-content .student-table{min-width:700px!important}}
+    #workspace #page-content .lqe-status-tabs-row th{
+      padding:0!important;background:#fff!important;border-bottom:1px solid #e8ede9!important
+    }
+    #workspace #page-content .lqe-status-tabs{
+      display:flex!important;align-items:stretch!important;gap:5px!important;overflow-x:auto!important;
+      padding:9px 10px 0!important;background:#fff!important
+    }
+    #workspace #page-content .lqe-status-tab{
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+      min-height:34px!important;padding:0 15px!important;flex:0 0 auto!important;
+      border:0!important;border-bottom:2px solid transparent!important;border-radius:7px 7px 0 0!important;
+      background:#f8f9f8!important;color:#768279!important;font-size:10px!important;font-weight:650!important;
+      white-space:nowrap!important;cursor:pointer!important
+    }
+    #workspace #page-content .lqe-status-tab span{
+      display:inline-grid!important;min-width:20px!important;height:18px!important;place-items:center!important;
+      padding:0 5px!important;border-radius:10px!important;background:#edf1ee!important;color:#768279!important;
+      font-size:9px!important;font-weight:700!important
+    }
+    #workspace #page-content .lqe-status-tab.is-active{
+      border-bottom-color:#428066!important;background:#f2f7f3!important;color:#326c55!important
+    }
+    #workspace #page-content .lqe-status-tab.is-active span{background:#dcece1!important;color:#326c55!important}
+    #workspace #page-content .student-table .status-badge,
+    #workspace #page-content table.data-table .status-badge{
+      display:inline-flex!important;align-items:center!important;min-height:22px!important;
+      padding:4px 9px!important;border:1px solid transparent!important;border-radius:6px!important;
+      font-size:9px!important;font-weight:650!important;line-height:1.2!important
+    }
+    @media(max-width:760px){
+      #workspace #page-content .student-table,#workspace #page-content table.data-table{min-width:700px!important}
+      #workspace #page-content .lqe-status-tabs{padding-left:7px!important}
+      #workspace #page-content .lqe-status-tab{padding:0 12px!important}
+    }
   `;
   document.head.appendChild(compact);
 
@@ -158,32 +207,62 @@
       input.addEventListener('input',filter);filter();
     });
   }
+  function installStatusTabs(table, type){
+    const head=table.tHead||table.querySelector('thead');
+    if(!head||head.querySelector('.lqe-status-tabs-row'))return;
+    const bodyRows=Array.from(table.querySelectorAll('tbody tr'));
+    const statusFor=row=>{
+      const cells=Array.from(row.cells||[]);
+      const statusCell=cells.length>=2?cells[cells.length-2]:null;
+      return String(statusCell?.innerText||'').replace(/\\s+/g,' ').trim()||'Sem situação';
+    };
+    const statuses=[...new Set(bodyRows.map(statusFor))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+    const counts=new Map(statuses.map(status=>[status,bodyRows.filter(row=>statusFor(row)===status).length]));
+    const row=document.createElement('tr');row.className='lqe-status-tabs-row';
+    const cell=document.createElement('th');cell.colSpan=Math.max(1,head.querySelectorAll('tr:last-child th, tr:last-child td').length||table.querySelectorAll('thead th').length);
+    const nav=document.createElement('div');nav.className='lqe-status-tabs';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Filtrar por situação');
+    const options=[{value:'__all__',label:'Todos',count:bodyRows.length},...statuses.map(status=>({value:status,label:status,count:counts.get(status)}))];
+    const current=table.dataset.lqeStatusFilter||'__all__';
+    const select=value=>{
+      table.dataset.lqeStatusFilter=value;
+      nav.querySelectorAll('button').forEach(button=>{
+        const active=button.dataset.statusFilter===value;
+        button.classList.toggle('is-active',active);
+        button.setAttribute('aria-selected',String(active));
+      });
+      bodyRows.forEach(item=>{item.hidden=value!=='__all__'&&statusFor(item)!==value;});
+    };
+    options.forEach(option=>{
+      const button=document.createElement('button');button.type='button';button.className='lqe-status-tab';button.dataset.statusFilter=option.value;button.setAttribute('role','tab');
+      const label=document.createElement('span');label.textContent=String(option.count);button.append(document.createTextNode(option.label),label);
+      button.addEventListener('click',()=>select(option.value));nav.appendChild(button);
+    });
+    cell.appendChild(nav);row.appendChild(cell);head.insertBefore(row,head.firstChild);select(current);
+  }
   function scan(){
     const root=document.querySelector('#page-content');if(!root)return;
     const isWaitlist=root.classList.contains('lqe-waitlist-readable')||!!document.querySelector('#sidebar .nav-item.is-active[data-page="waitlist"]');
     const isStudents=!!document.querySelector('#sidebar .nav-item.is-active[data-page="students"],#sidebar .nav-item.is-active[data-page="alunos"]');
     if(!isWaitlist&&!isStudents)return;
-    const table=tableFor();
-    const selector=table==='students'?'.student-table,table.data-table':'.waitlist-table,table.data-table';
-    root.querySelectorAll(selector).forEach(tbl=>{
-      tbl.querySelectorAll('tbody tr').forEach(row=>{
+    const type=isWaitlist?'waitlist':'students';
+    const selector=isWaitlist?'.waitlist-table,table.data-table':'.student-table,table.data-table';
+    root.querySelectorAll(selector).forEach(table=>{
+      table.querySelectorAll('tbody tr').forEach(row=>{
         const cell=row.querySelector('td:first-child');if(!cell)return;
         let ident=cell.querySelector('.student-ident');
         if(!ident){
-          const strong=cell.querySelector('strong');
-          if(!strong)return;
+          const strong=cell.querySelector('strong');if(!strong)return;
           ident=document.createElement('span');ident.className='student-ident';
-          const parent=strong.parentElement;
-          cell.insertBefore(ident,cell.firstChild);
           const textWrap=document.createElement('span');
-          const siblings=Array.from(cell.childNodes).filter(n=>n!==ident);
-          siblings.forEach(n=>textWrap.appendChild(n));
-          ident.appendChild(textWrap);
+          const nodes=Array.from(cell.childNodes);
+          nodes.forEach(node=>{if(node.nodeType===Node.ELEMENT_NODE&&node.matches('.student-table-avatar,.avatar-student'))return;textWrap.appendChild(node);});
+          ident.appendChild(textWrap);cell.insertBefore(ident,cell.firstChild);
         }
         let avatar=ident.querySelector('.student-table-avatar,.avatar-student');
         if(!avatar){avatar=document.createElement('span');avatar.className='student-table-avatar';ident.prepend(avatar);}
         apply(avatar,row);
       });
+      installStatusTabs(table,type);
     });
   }
   let scheduled=false;function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;scan()})}
