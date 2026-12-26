@@ -120,10 +120,10 @@ function start(user){
 
  function tidyAgendaButton(){
  document.querySelectorAll('button,a,[role="button"]').forEach(el=>{
- const label=(el.textContent||'').replace(/[←→➜➔]/g,'').replace(/\\s+/g,' ').trim().toLowerCase();
+ const label=(el.textContent||'').replace(/[←→➜➔]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
  if(label==='ver agenda'||label==='ver agenda completa'){
  el.style.setProperty('display','flex','important');el.style.setProperty('align-items','center','important');el.style.setProperty('justify-content','center','important');el.style.setProperty('text-align','center','important');el.style.setProperty('gap','0','important');
- el.querySelectorAll('svg').forEach(svg=>svg.remove());el.textContent=el.textContent.replace(/[←→➜➔]/g,'').trim();
+ el.querySelectorAll('svg').forEach(svg=>svg.remove());const clean=el.textContent.replace(/[←→➜➔]/g,'').trim();if(el.textContent!==clean)el.textContent=clean;
  }
  });
  }
