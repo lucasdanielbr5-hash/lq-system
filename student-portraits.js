@@ -27,27 +27,37 @@
   layout.textContent=`
   /* Lista de cadastro: linhas contínuas, sem transformar cada aluno em card. */
   #workspace #page-content .student-table,
+  #workspace #page-content table.data-table,
   #workspace #page-content.lqe-waitlist-readable .waitlist-table,
   #workspace #page-content.lqe-waitlist-readable .data-table{width:100%;min-width:760px;border-collapse:collapse;text-align:left}
   #workspace #page-content .student-table thead th,
+  #workspace #page-content table.data-table thead th,
   #workspace #page-content.lqe-waitlist-readable thead th{padding:13px 15px;background:#f7f9f7;border-bottom:1px solid #e4ebe5;color:#78857c;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
   #workspace #page-content .student-table tbody tr,
+  #workspace #page-content table.data-table tbody tr,
   #workspace #page-content.lqe-waitlist-readable tbody tr{background:#fff;transition:background .15s ease}
   #workspace #page-content .student-table tbody tr:hover,
+  #workspace #page-content table.data-table tbody tr:hover,
   #workspace #page-content.lqe-waitlist-readable tbody tr:hover{background:#f8fbf8}
   #workspace #page-content .student-table tbody td,
+  #workspace #page-content table.data-table tbody td,
   #workspace #page-content.lqe-waitlist-readable tbody td{padding:12px 15px;border-bottom:1px solid #edf1ed;vertical-align:middle;font-size:12px}
   #workspace #page-content .student-table tbody tr:last-child td,
+  #workspace #page-content table.data-table tbody tr:last-child td,
   #workspace #page-content.lqe-waitlist-readable tbody tr:last-child td{border-bottom:0}
   #workspace #page-content .student-table .student-ident,
+  #workspace #page-content table.data-table tbody td:first-child .student-ident,
   #workspace #page-content.lqe-waitlist-readable .student-ident{display:flex;align-items:center;gap:14px;min-width:230px;max-width:none;min-height:96px;overflow:visible}
   #workspace #page-content .student-table .student-table-avatar,
+  #workspace #page-content table.data-table tbody td:first-child .student-table-avatar,
   #workspace #page-content.lqe-waitlist-readable .student-table-avatar,
   #workspace #page-content.lqe-waitlist-readable .avatar-student{width:72px!important;height:96px!important;min-width:72px!important;flex:0 0 72px!important;border-radius:8px!important;overflow:hidden!important;border:1px solid #e0e8e1;box-shadow:0 2px 6px #172d2514;cursor:pointer}
   #workspace #page-content .student-table .student-table-avatar img,
+  #workspace #page-content table.data-table tbody td:first-child .student-table-avatar img,
   #workspace #page-content.lqe-waitlist-readable .student-table-avatar img,
   #workspace #page-content.lqe-waitlist-readable .avatar-student img{width:100%!important;height:100%!important;object-fit:cover!important;position:absolute;inset:0}
   #workspace #page-content .student-table .student-ident strong,
+  #workspace #page-content table.data-table tbody td:first-child .student-ident strong,
   #workspace #page-content.lqe-waitlist-readable .student-ident strong{font-size:13px!important;max-width:none!important;white-space:normal!important}
   .lqe-list-search{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #e2e9e3;border-radius:12px;background:#fff}
   .lqe-list-search input{width:100%;min-width:0;min-height:40px;padding:9px 12px;border:1px solid #e0e8e1;border-radius:8px;background:#fbfcfb;color:#24372c;font:inherit;font-size:12px;outline:none}
