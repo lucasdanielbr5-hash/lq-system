@@ -467,7 +467,26 @@
       if (!host) return;
       const students = activePage('students');
       const waitlist = activePage('waitlist');
-      if (!students && !waitlist) return;
+      if (!students && !waitlist) {
+        // Em qualquer tela do sistema, exibe a foto quando uma linha de lista
+        // corresponder com segurança a um aluno cadastrado.
+        await loadRecords('students');
+        host.querySelectorAll('table tbody tr').forEach(row => {
+          if (findRecord('students',row)) makeAvatar(row,'students');
+        });
+        host.querySelectorAll('button,a,[role="button"]').forEach(button => {
+          const label = normalize(button.textContent).replace(/\\s+/g,' ');
+          if (label !== 'ver agenda') return;
+          button.querySelectorAll('svg,[class*="arrow"],[class*="chevron"]').forEach(icon => icon.remove());
+          button.style.setProperty('display','flex','important');
+          button.style.setProperty('align-items','center','important');
+          button.style.setProperty('justify-content','center','important');
+          button.style.setProperty('text-align','center','important');
+          button.style.setProperty('margin-left','auto','important');
+          button.style.setProperty('margin-right','auto','important');
+        });
+        return;
+      }
       host.classList.toggle('lqe-waitlist-readable',waitlist);
       const type = waitlist ? 'waitlist' : 'students';
       await loadRecords(type);
