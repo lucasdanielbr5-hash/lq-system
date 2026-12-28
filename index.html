@@ -9936,6 +9936,86 @@ try {
 }
 </style>
 
+
+<style id="lqe-finance-attendances-horizontal-actions">
+/* Financeiro > Atendimentos: valor, situação e ações em linha horizontal. */
+.workspace.finance-mode .finance-session-card{
+  grid-template-columns:minmax(0,1fr) minmax(410px,470px)!important;
+  align-items:center!important;
+}
+.workspace.finance-mode .finance-session-value{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  flex-wrap:nowrap!important;
+  gap:7px!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:8px 10px!important;
+}
+.workspace.finance-mode .finance-session-value>strong,
+.workspace.finance-mode .finance-session-value>span,
+.workspace.finance-mode .finance-session-value>button,
+.workspace.finance-mode .finance-session-value>.finance-session-payment-actions{
+  flex:0 0 auto!important;
+  min-width:max-content!important;
+  white-space:nowrap!important;
+}
+.workspace.finance-mode .finance-session-payment-actions{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+  width:auto!important;
+  min-width:max-content!important;
+}
+.workspace.finance-mode .finance-session-payment-actions button,
+.workspace.finance-mode .finance-session-value>button,
+.workspace.finance-mode .finance-session-register,
+.workspace.finance-mode .finance-session-small-action{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:max-content!important;
+  margin:0!important;
+  white-space:nowrap!important;
+}
+@media(max-width:1100px){
+  .workspace.finance-mode .finance-session-card{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    align-items:start!important;
+  }
+  .workspace.finance-mode .finance-session-identity{
+    grid-column:1!important;
+    grid-row:1!important;
+  }
+  .workspace.finance-mode .finance-session-value{
+    grid-column:1!important;
+    grid-row:2!important;
+    width:100%!important;
+    flex-wrap:nowrap!important;
+  }
+}
+@media(max-width:560px){
+  .workspace.finance-mode .finance-session-value{
+    flex-wrap:wrap!important;
+    justify-content:flex-start!important;
+  }
+  .workspace.finance-mode .finance-session-payment-actions{
+    flex-wrap:nowrap!important;
+    overflow-x:auto!important;
+    max-width:100%!important;
+    padding-bottom:2px!important;
+  }
+}
+</style>
+
 </body>
 </html>
 
