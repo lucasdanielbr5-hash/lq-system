@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const VERSION = 'v1';
+  const VERSION = 'v2';
   const STORAGE_PREFIX = 'lqe:product-tour:' + VERSION + ':';
   const DESKTOP_BREAKPOINT = 991;
   const sleep = ms => new Promise(resolve => window.setTimeout(resolve, ms));
@@ -156,29 +156,41 @@
   }
 
   function addRestartButton() {
-    const host = document.querySelector('#page-content .profile-side-column');
-    if (!host || document.getElementById('lqe-tour-restart')) return;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.id = 'lqe-tour-restart';
-    button.className = 'lqe-tour-restart lqe-tour-profile-restart';
-    button.setAttribute('aria-label', 'Ver tutorial do sistema');
-    button.setAttribute('title', 'Ver tutorial do sistema');
-    button.innerHTML = '<span aria-hidden="true">▶</span><span>Ver tutorial do sistema</span>';
-    button.addEventListener('click', () => startTour(true));
-    const resetControl = Array.from(host.querySelectorAll('button,a,[role="button"]')).find(control =>
+    const page = document.getElementById('page-content');
+    const profileActive = !!document.querySelector('#sidebar .nav-item.is-active[data-page="profile"]');
+    if (!page || !profileActive) return;
+
+    let button = page.querySelector('#lqe-tour-restart');
+    if (!button) {
+      button = document.createElement('button');
+      button.type = 'button';
+      button.id = 'lqe-tour-restart';
+      button.className = 'lqe-tour-restart lqe-tour-profile-restart';
+      button.setAttribute('aria-label', 'Ver tutorial do sistema');
+      button.setAttribute('title', 'Ver tutorial do sistema');
+      button.innerHTML = '<span aria-hidden="true">▶</span><span>Ver tutorial do sistema</span>';
+      button.addEventListener('click', () => startTour(true));
+    }
+
+    const accountPanel = Array.from(page.querySelectorAll('.profile-side-column .panel,.profile-side-column section,.panel,section'))
+      .filter(element => /conta e acesso/i.test(String(element.innerText || element.textContent || '')))
+      .sort((a,b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];
+
+    const resetControl = Array.from((accountPanel || page).querySelectorAll('button,a,[role="button"]')).find(control =>
       /redefinir senha por e-mail|redefinir senha|enviar link.*senha/i.test(String(control.innerText || control.textContent || ''))
     );
-    if (resetControl) resetControl.insertAdjacentElement('afterend', button);
-    else {
-      const accountPanel = Array.from(host.querySelectorAll('.panel')).find(panel =>
-        /conta e acesso/i.test(String(panel.innerText || panel.textContent || ''))
-      );
-      (accountPanel || host).appendChild(button);
+
+    if (resetControl) {
+      if (button.parentElement !== resetControl.parentElement || button.previousElementSibling !== resetControl) {
+        resetControl.insertAdjacentElement('afterend',button);
+      }
+    } else {
+      const host = accountPanel || page.querySelector('.profile-side-column') || page;
+      if (button.parentElement !== host) host.appendChild(button);
     }
   }
 
-  function createTourUI() {
+  function createTourUI() {  function createTourUI() {
     if (root) return;
     root = document.createElement('div');
     root.id = 'lqe-product-tour';
