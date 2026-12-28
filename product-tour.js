@@ -8,7 +8,7 @@
   const sleep = ms => new Promise(resolve => window.setTimeout(resolve, ms));
   const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const steps = [
+  const allSteps = [
     {
       page: 'dashboard',
       title: 'Visão clínica',
@@ -40,9 +40,23 @@
     {
       page: 'evaluations',
       title: 'Avaliações e intervenções',
-      description: 'Acesse os recursos para estruturar avaliações, acompanhar resultados e planejar intervenções pedagógicas.',
+      description: 'Conheça os instrumentos de sondagem, os recursos pedagógicos disponíveis e o histórico das aplicações realizadas com cada aluno.',
       selectors: ['.page-heading', '.evaluation-model-promo', '.evaluation-model-grid', '.empty-state', '#page-content h1'],
       fallback: 'evaluations'
+    },
+    {
+      page: 'interventions',
+      title: 'Intervenções pedagógicas',
+      description: 'Organize propostas de intervenção, consulte os recursos disponíveis e acompanhe o planejamento das próximas ações.',
+      selectors: ['.page-heading', '.intervention-grid', '.intervention-card', '.empty-state', '#page-content h1'],
+      fallback: 'interventions'
+    },
+    {
+      page: 'recommended',
+      title: 'Recomendados',
+      description: 'Explore a curadoria de ferramentas externas de apoio. Cada recomendação reúne o objetivo do recurso e o acesso à plataforma oficial.',
+      selectors: ['.recommended-intro', '.recommended-grid', '.recommended-card', '#page-content h1'],
+      fallback: 'recommended'
     },
     {
       page: 'finance',
@@ -60,12 +74,20 @@
     },
     {
       page: 'profile',
-      title: 'Seu perfil e configurações',
-      description: 'Revise seus dados profissionais e configurações da conta. Você pode voltar a este guia pelo botão de ajuda no cabeçalho.',
-      selectors: ['.profile-identity', '.profile-page-grid', '.page-heading', '#page-content h1'],
+      title: 'Perfil do professor',
+      description: 'Revise seus dados profissionais, informações para documentos e a chave Pix. Nesta tela também fica o botão para rever o tutorial sempre que precisar.',
+      selectors: ['.profile-identity', '.profile-side-column', '.lqe-tour-profile-restart', '.profile-page-grid', '#page-content h1'],
       fallback: 'profile'
+    },
+    {
+      page: 'admin',
+      title: 'Administração da plataforma',
+      description: 'Área exclusiva de administradores: gerencie professores e permissões, publique comunicados exibidos no sistema e consulte o relatório de segurança e acessos.',
+      selectors: ['.lqe-admin-tabs', '.master-kpi-grid', '.master-teacher-grid', '.master-access-audit', '#page-content h1'],
+      fallback: 'admin'
     }
   ];
+  let steps = allSteps;
 
   let root = null;
   let card = null;
@@ -134,18 +156,26 @@
   }
 
   function addRestartButton() {
-    const actions = document.querySelector('.topbar-actions');
-    if (!actions || document.getElementById('lqe-tour-restart')) return;
+    const host = document.querySelector('#page-content .profile-side-column');
+    if (!host || document.getElementById('lqe-tour-restart')) return;
     const button = document.createElement('button');
     button.type = 'button';
     button.id = 'lqe-tour-restart';
-    button.className = 'lqe-tour-restart';
-    button.setAttribute('aria-label', 'Refazer tutorial guiado');
-    button.setAttribute('title', 'Refazer tutorial');
-    button.innerHTML = '<span aria-hidden="true">?</span><span class="lqe-tour-restart-label">Ajuda</span>';
+    button.className = 'lqe-tour-restart lqe-tour-profile-restart';
+    button.setAttribute('aria-label', 'Ver tutorial do sistema');
+    button.setAttribute('title', 'Ver tutorial do sistema');
+    button.innerHTML = '<span aria-hidden="true">▶</span><span>Ver tutorial do sistema</span>';
     button.addEventListener('click', () => startTour(true));
-    const profileButton = document.getElementById('topbar-profile');
-    actions.insertBefore(button, profileButton || null);
+    const resetControl = Array.from(host.querySelectorAll('button,a,[role="button"]')).find(control =>
+      /redefinir senha por e-mail|redefinir senha|enviar link.*senha/i.test(String(control.innerText || control.textContent || ''))
+    );
+    if (resetControl) resetControl.insertAdjacentElement('afterend', button);
+    else {
+      const accountPanel = Array.from(host.querySelectorAll('.panel')).find(panel =>
+        /conta e acesso/i.test(String(panel.innerText || panel.textContent || ''))
+      );
+      (accountPanel || host).appendChild(button);
+    }
   }
 
   function createTourUI() {
@@ -500,11 +530,26 @@
     }
   }
 
+  async function hasAdminAccess() {
+    const menu = document.getElementById('master-nav');
+    if (menu && !menu.classList.contains('is-hidden')) return true;
+    const client = window.lqeNewsDb;
+    if (!client || typeof client.rpc !== 'function') return false;
+    try {
+      const result = await client.rpc('is_master_account');
+      return !result.error && result.data === true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   async function startTour(manual) {
     if (startPromise) return startPromise;
     startPromise = (async () => {
       const userId = await currentUserKey();
       if (!userId && !manual) return;
+      const adminAllowed = await hasAdminAccess();
+      steps = adminAllowed ? allSteps.slice() : allSteps.filter(step => step.page !== 'admin');
       storageKey = userId ? STORAGE_PREFIX + userId : '';
       createTourUI();
       currentIndex = 0;
@@ -604,8 +649,10 @@
     const pageContent = document.getElementById('page-content');
     if (pageContent) {
       enhanceEmptyStates(pageContent);
-      new MutationObserver(() => enhanceEmptyStates(pageContent))
-        .observe(pageContent, { childList: true, subtree: true });
+      new MutationObserver(() => {
+        enhanceEmptyStates(pageContent);
+        addRestartButton();
+      }).observe(pageContent, { childList: true, subtree: true });
     }
     window.addEventListener('lqe-news-db-ready', () => {
       addRestartButton();
