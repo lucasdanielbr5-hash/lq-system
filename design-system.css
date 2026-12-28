@@ -1,8 +1,56 @@
-/* Legado que Ensina — Design System
-   Camada global compartilhada. Regras específicas de páginas continuam nos módulos legados. */
+/* Legado que Ensina — Design System central.
+   Tokens globais e regras de consistência. Os estilos funcionais de cada módulo permanecem separados. */
 
 :root {
-  /* Identidade e superfícies */
+  /* Paleta oficial única — identidade roxa do sistema */
+  --ink: #29243a !important;
+  --ink-soft: #49445a !important;
+  --muted: #777386 !important;
+  --muted-light: #a09bad !important;
+  --line: #e9e6ef !important;
+  --line-strong: #d9d3e4 !important;
+  --canvas: #f7f6fa !important;
+  --surface: #ffffff !important;
+  --surface-soft: #f5f3f9 !important;
+  --green-950: #34264b !important;
+  --green-900: #463260 !important;
+  --green-800: #62458a !important;
+  --green-700: #7656a5 !important;
+  --green-600: #8b70b7 !important;
+  --green-100: #eee8f6 !important;
+  --green-50: #f7f3fb !important;
+  --blue-100: #e8f1f7 !important;
+  --blue-700: #39728d !important;
+  --sand-100: #fff5df !important;
+  --sand-700: #98712c !important;
+  --lilac-100: #eee8f7 !important;
+  --lilac-700: #70539a !important;
+  --rose-100: #f8e9e6 !important;
+  --rose-700: #a4574c !important;
+  --teal-100: #e1f3f1 !important;
+  --teal-700: #267d78 !important;
+
+  /* Tipografia — Poppins como única família */
+  --font-body: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  --font-display: var(--font-body) !important;
+  --font-heading: var(--font-body) !important;
+  --ds-font-family: var(--font-body);
+  --ds-font-xs: 10px;
+  --ds-font-sm: 11px;
+  --ds-font-md: 12px;
+  --ds-font-lg: 14px;
+  --ds-font-xl: 17px;
+  --ds-font-2xl: 24px;
+  --ds-font-3xl: 30px;
+  --ds-title: var(--ink);
+  --ds-body: var(--ink-soft);
+  --ds-text-secondary: var(--ink-soft);
+  --ds-muted: var(--muted);
+  --ds-placeholder: var(--muted-light);
+  --ds-link: var(--green-800);
+  --ds-button-text: #ffffff;
+
+  /* Superfícies, estados e bordas */
   --ds-brand: var(--green-800);
   --ds-brand-strong: var(--green-950);
   --ds-brand-hover: var(--green-700);
@@ -11,14 +59,10 @@
   --ds-surface-soft: var(--surface-soft);
   --ds-background: var(--canvas);
   --ds-text: var(--ink);
-  --ds-text-secondary: var(--ink-soft);
-  --ds-muted: var(--muted);
   --ds-border-color: var(--line);
   --ds-border-strong: var(--line-strong);
-
-  /* Estados semânticos */
-  --ds-success: var(--teal-700, var(--green-800));
-  --ds-success-soft: var(--teal-100, var(--green-100));
+  --ds-success: var(--teal-700);
+  --ds-success-soft: var(--teal-100);
   --ds-warning: var(--sand-700);
   --ds-warning-soft: var(--sand-100);
   --ds-danger: var(--rose-700);
@@ -26,25 +70,12 @@
   --ds-info: var(--blue-700);
   --ds-info-soft: var(--blue-100);
 
-  /* Tipografia — Poppins é a família única da aplicação */
-  --font-body: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: var(--font-body);
-  --font-heading: var(--font-body);
-  --ds-font-family: var(--font-body);
-  --ds-font-xs: 10px;
-  --ds-font-sm: 12px;
-  --ds-font-md: 13px;
-  --ds-font-lg: 16px;
-  --ds-font-xl: 20px;
-  --ds-font-2xl: 26px;
-  --ds-font-3xl: 32px;
-
-  /* Geometria e espaçamento */
+  /* Geometria comum */
   --ds-control-radius: 8px;
   --ds-status-radius: 6px;
-  --ds-panel-radius: 12px;
-  --ds-card-radius: 16px;
-  --ds-modal-radius: 20px;
+  --ds-panel-radius: 14px;
+  --ds-card-radius: 14px;
+  --ds-modal-radius: 18px;
   --ds-pill-radius: 999px;
   --ds-input-height: 36px;
   --ds-button-height: 34px;
@@ -62,54 +93,154 @@
   --ds-modal-shadow: 0 18px 48px rgb(35 27 51 / 16%);
   --ds-focus-ring: color-mix(in srgb, var(--ds-brand) 32%, transparent);
 
-  /* Compatibilidade com os componentes já padronizados */
+  /* Compatibilidade com componentes já existentes */
   --standard-card-radius: var(--ds-card-radius);
   --standard-card-border: var(--ds-border-color);
   --standard-card-shadow: var(--ds-card-shadow);
   --standard-card-padding: 17px;
 }
 
-/* Mantém a tipografia realmente uniforme, inclusive em componentes injetados por JS. */
+/* Poppins cobre também os componentes criados dinamicamente por JavaScript. */
 body,
 body *:not(svg):not(svg *) {
   font-family: var(--ds-font-family) !important;
 }
 
-/* Controles nativos acompanham a cor principal da interface. */
-:where(input[type="checkbox"], input[type="radio"], progress) {
-  accent-color: var(--ds-brand);
+/* Shell único para conteúdo geral e Financeiro. */
+#workspace .page-content,
+#workspace #page-content {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 1540px !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+  padding: clamp(18px, 2.4vw, 34px) !important;
 }
 
-/* Foco consistente para navegação por teclado, sem mudar a geometria dos controles. */
-:where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+#workspace.finance-mode .finance-experience-inner {
+  width: 100% !important;
+  max-width: 1540px !important;
+  margin-inline: auto !important;
+}
+
+/* Hierarquia tipográfica e cores de texto da área profissional. */
+#workspace #page-content :is(h1,h2,h3,h4,h5,h6) {
+  color: var(--ds-title) !important;
+  font-family: var(--ds-font-family) !important;
+  letter-spacing: -.025em !important;
+  line-height: 1.3 !important;
+}
+#workspace #page-content h1 { font-size: clamp(24px, 2vw, 30px) !important; font-weight: 750 !important; }
+#workspace #page-content h2 { font-size: 17px !important; font-weight: 700 !important; }
+#workspace #page-content h3 { font-size: 14px !important; font-weight: 700 !important; }
+#workspace #page-content :is(h4,h5,h6) { font-size: 13px !important; font-weight: 700 !important; }
+
+#workspace #page-content :is(p,li,dd,dt,blockquote,figcaption) {
+  color: var(--ds-body) !important;
+}
+#workspace #page-content :is(small,.muted,.caption,.table-footnote,.field > small,.help-text,.form-help) {
+  color: var(--ds-muted) !important;
+  font-size: 10px !important;
+}
+#workspace #page-content :is(.field > span,.field > label,label,.form-label,.input-label) {
+  color: var(--ds-text-secondary) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+#workspace #page-content a:not(.button):not([role="button"]):not([class*="button"]) {
+  color: var(--ds-link);
+}
+
+/* Inputs e seletores compartilham altura, tipografia, superfície e borda. */
+#workspace #page-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),select),
+#modal-root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),select) {
+  box-sizing: border-box !important;
+  min-height: var(--ds-input-height) !important;
+  border-color: var(--ds-border-color) !important;
+  border-radius: var(--ds-control-radius) !important;
+  color: var(--ds-body) !important;
+  font-family: var(--ds-font-family) !important;
+  font-size: 12px !important;
+}
+#workspace #page-content textarea,
+#modal-root textarea {
+  box-sizing: border-box !important;
+  border-color: var(--ds-border-color) !important;
+  border-radius: var(--ds-control-radius) !important;
+  color: var(--ds-body) !important;
+  font-family: var(--ds-font-family) !important;
+  font-size: 12px !important;
+}
+#workspace #page-content :is(input,textarea)::placeholder,
+#modal-root :is(input,textarea)::placeholder {
+  color: var(--ds-placeholder) !important;
+  opacity: 1 !important;
+}
+#workspace #page-content :is(input,select,textarea):focus,
+#modal-root :is(input,select,textarea):focus {
+  border-color: var(--ds-brand) !important;
+  box-shadow: 0 0 0 3px var(--ds-focus-ring) !important;
+}
+
+/* Botões principais mantêm cores de ação sem variação arbitrária de fonte. */
+#workspace #page-content :is(button,.button,[role="button"]) {
+  font-family: var(--ds-font-family) !important;
+}
+#workspace #page-content :is(.button-primary,.button-success,.button-danger) {
+  min-height: var(--ds-button-height);
+  border-radius: var(--ds-control-radius) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+#workspace #page-content :is(.button-primary) {
+  background: var(--ds-brand) !important;
+  border-color: var(--ds-brand) !important;
+  color: var(--ds-button-text) !important;
+}
+#workspace #page-content :is(.button-primary):hover:not(:disabled) {
+  background: var(--ds-brand-hover) !important;
+  border-color: var(--ds-brand-hover) !important;
+}
+#workspace #page-content :is(button:not(.icon-button):not(.icon-button-dark):not(.calendar-nav):not(.calendar-day):not(.finance-session-small-action):not(.finance-session-register):not(.table-action):not(.modal-close)) {
+  font-size: 11px;
+}
+
+/* Cartões e painéis usam uma única geometria e a mesma linha de contorno. */
+#workspace #page-content :is(.panel,.metric-card,.finance-metric,.detail-card,.finance-session-card,.finance-reference-kpi,.finance-report-card,.finance-report-panel,.finance-chart-panel,.finance-chart,.finance-earning-card,.evaluation-model-card,.intervention-card,.recommended-card,.quick-link,.student-profile-nav-card) {
+  border-color: var(--ds-border-color) !important;
+  border-radius: var(--ds-card-radius) !important;
+}
+
+/* Estados semânticos continuam distinguíveis e utilizam a paleta oficial. */
+#workspace #page-content :is(.is-paid,.status-paid,.status-success,.is-success) { --ds-current-state: var(--ds-success); }
+#workspace #page-content :is(.is-overdue,.status-overdue,.status-danger,.is-danger) { --ds-current-state: var(--ds-danger); }
+#workspace #page-content :is(.is-pending,.status-pending,.status-warning,.is-warning) { --ds-current-state: var(--ds-warning); }
+:where(input[type="checkbox"],input[type="radio"],progress) { accent-color: var(--ds-brand); }
+
+/* Foco visível e acessibilidade de navegação. */
+:where(button,a,input,select,textarea,[role="button"],[tabindex]):focus-visible {
   outline: 3px solid var(--ds-focus-ring, rgb(98 69 138 / 32%));
   outline-offset: 2px;
 }
+:where(button,a,input,select,textarea) { -webkit-tap-highlight-color: transparent; }
 
-/* Evita realces e transições desnecessários em dispositivos de toque. */
-:where(button, a, input, select, textarea) {
-  -webkit-tap-highlight-color: transparent;
+@media (max-width: 760px) {
+  #workspace .page-content,
+  #workspace #page-content {
+    padding: 16px 12px 22px !important;
+  }
 }
-
-/* O sistema respeita a preferência de acessibilidade para movimento reduzido. */
 @media (prefers-reduced-motion: reduce) {
-  html:focus-within {
+  html:focus-within { scroll-behavior: auto !important; }
+  *,*::before,*::after {
     scroll-behavior: auto !important;
-  }
-
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
+    animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: .01ms !important;
   }
 }
-
-/* Mantém o indicador de foco perceptível em modos de alto contraste. */
 @media (forced-colors: active) {
-  :where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  :where(button,a,input,select,textarea,[role="button"],[tabindex]):focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
