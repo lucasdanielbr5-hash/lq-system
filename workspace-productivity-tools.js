@@ -391,25 +391,7 @@
     else homeView();
   }
 
-  function renderNoteWidget() {
-    if (!noteText.trim() || noteHidden) {
-      if (noteWidget) noteWidget.remove();
-      noteWidget = null;
-      return;
-    }
-    if (!noteWidget || !noteWidget.isConnected) {
-      noteWidget = document.createElement('aside');
-      noteWidget.className = 'lqe-note-widget';
-      noteWidget.setAttribute('aria-label','Anotações do professor');
-      document.body.appendChild(noteWidget);
-    }
-    noteWidget.innerHTML = '<header><strong>Minhas anotações</strong><div><button type="button" data-note-min aria-label="' + (noteMinimized ? 'Expandir' : 'Minimizar') + '">' + (noteMinimized ? '+' : '−') + '</button><button type="button" data-note-close aria-label="Fechar anotação">×</button></div></header>' +
-      (noteMinimized ? '' : '<textarea aria-label="Editar anotação" maxlength="20000">' + escapeHTML(noteText) + '</textarea><small>Salvamento automático</small>');
-    noteWidget.querySelector('[data-note-min]').onclick = () => { noteMinimized = !noteMinimized; renderNoteWidget(); };
-    noteWidget.querySelector('[data-note-close]').onclick = () => { noteHidden = true; safeWrite(noteHiddenKey(), true); renderNoteWidget(); };
-    const field = noteWidget.querySelector('textarea');
-    if (field) field.oninput = () => { noteText = field.value; saveNotes(); };
-  }
+  function renderNoteWidget() { noteWidget?.remove(); noteWidget = null; }
 
   function playReminderTone() {
     if (!alarmItem) return;
