@@ -43,7 +43,7 @@
         toolbar.classList.add('lqe-list-toolbar');
         (search.closest('.search-box,.search-field,.search-input-wrap') || search.parentElement)?.classList.add('lqe-list-search');
       }
-      if (csv) toolbar.appendChild(csv);
+      if (csv && (csv.parentElement !== toolbar || toolbar.lastElementChild !== csv)) toolbar.appendChild(csv);
     });
   }
 
@@ -317,7 +317,12 @@
           charts.className = 'lqe-dashboard-charts';
           primary.appendChild(charts);
         }
-        chartsList.forEach(panel => charts.appendChild(panel));
+        chartsList.forEach((panel,index) => {
+          const currentAtIndex = charts.children[index] || null;
+          if (panel.parentElement !== charts || currentAtIndex !== panel) {
+            charts.insertBefore(panel,currentAtIndex);
+          }
+        });
       }
     }
 
@@ -337,7 +342,12 @@
         };
         return rank(a)-rank(b);
       });
-      children.forEach(node => secondary.appendChild(node));
+      children.forEach((node,index) => {
+        const currentAtIndex = secondary.children[index] || null;
+        if (node.parentElement !== secondary || currentAtIndex !== node) {
+          secondary.insertBefore(node,currentAtIndex);
+        }
+      });
     }
 
     const news = root.querySelector('.clinic-news-section');
