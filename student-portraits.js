@@ -676,8 +676,11 @@
         }
         record.avatar_key = variant.id;
         if (type === 'students') record.photo_url = null;
-        const img = avatar.querySelector('img[data-lqe-avatar-image]');
-        if (img) img.src = variant.src;
+        const editButton = avatar.querySelector('.student-avatar-edit');
+        avatar.replaceChildren(document.createTextNode((String(record.name || name || '?').trim().charAt(0) || '?').toLocaleUpperCase('pt-BR')));
+        if (editButton) avatar.appendChild(editButton);
+        avatar.classList.remove('lqe-avatar-has-photo');
+        avatar.classList.add('lqe-avatar-has-initial');
         avatar.dataset.lqeAvatarKey = variant.id;
         picker.close();
       });
