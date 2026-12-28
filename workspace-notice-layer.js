@@ -9,6 +9,7 @@ function notices(){
  const host=document.getElementById('platform-announcement-host');if(!host)return;
  host.querySelectorAll('.platform-announcement').forEach(el=>{
   const copy=el.querySelector('.platform-announcement-copy')||el;
+  if(/\\bsupabase\\b|erro (?:interno|técnico) do sistema|falha de conexão com o banco/i.test(copy.textContent)){el.style.display='none';return}
   const key=storePrefix+hash((el.dataset.id||el.dataset.announcementId||'')+'|'+copy.textContent.trim());
   if(read(key)){el.style.display='none';return}
   if(el.querySelector('.lqe-announcement-close'))return;
