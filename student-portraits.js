@@ -490,7 +490,7 @@
     ident.className = 'student-ident lqe-readonly-student-ident';
     const nameWrap = document.createElement('span');
     nameWrap.className = 'lqe-list-student-name';
-    container.insertBefore(ident,nameNode);
+    nameNode.parentNode.insertBefore(ident,nameNode);
     ident.appendChild(nameWrap);
     nameWrap.appendChild(nameNode);
     readOnlyAvatar(ident,record);
@@ -544,6 +544,18 @@
       const record = findStudentRecordByLabel(node.dataset.studentName || node.textContent);
       if (!record || node.closest('.student-table,.waitlist-table,.lqe-spreadsheet-table')) return;
       wrapReadOnlyStudentName(node.parentElement,node,record);
+    });
+    host.querySelectorAll('.finance-session-identity,.appointment-card,.appointment-item,.attendance-item,.schedule-item,[role="listitem"]').forEach(item => {
+      if (item.querySelector('.student-ident,.student-table-avatar')) return;
+      const nameNode = Array.from(item.querySelectorAll('strong,b,a,span,p,[data-student-name]')).find(el => {
+        return el.children.length === 0 && !!findStudentRecordByLabel(el.dataset.studentName || el.textContent);
+      });
+      if (!nameNode) return;
+      const record = findStudentRecordByLabel(nameNode.dataset.studentName || nameNode.textContent);
+      let target = nameNode;
+      const link = nameNode.closest('a');
+      if (link && normalize(link.textContent) === normalize(record.name)) target = link;
+      wrapReadOnlyStudentName(item,target,record);
     });
     host.querySelectorAll('li').forEach(item => {
       if (item.querySelector('.student-ident,.student-table-avatar')) return;
