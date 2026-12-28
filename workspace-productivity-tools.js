@@ -448,6 +448,19 @@
     });
     const header = document.querySelector('.topbar');
     if (header) observer.observe(header, {childList:true,subtree:true});
+    const authClient = window.lqeNewsDb && window.lqeNewsDb.auth;
+    if (authClient && typeof authClient.onAuthStateChange === 'function') {
+      authClient.onAuthStateChange(async event => {
+        if (event === 'SIGNED_IN') {
+          await resolveScope();
+          checkReminders();
+        } else if (event === 'SIGNED_OUT') {
+          scope = 'browser';
+          reminders = [];
+          noteText = '';
+        }
+      });
+    }
     window.addEventListener('lqe-news-db-ready', async () => {
       await resolveScope();
       updateVersionFooter();
