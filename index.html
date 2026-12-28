@@ -9801,6 +9801,89 @@ try {
 .dashboard-primary .dashboard-insight-track{height:6px}
 @media(max-width:1000px){.dashboard-primary>.dashboard-analytics-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
+
+<style id="lqe-finance-attendances-layout-repair">
+/* Financeiro > Atendimentos: corrige a regra antiga de três colunas que comprimia os cartões. */
+.workspace.finance-mode .finance-sessions-panel{
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;overflow:visible!important;padding:18px 20px!important
+}
+.workspace.finance-mode .finance-sessions-panel-head{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  flex-wrap:wrap!important;gap:10px 16px!important;width:100%!important;min-width:0!important
+}
+.workspace.finance-mode .finance-sessions-list{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;padding-top:12px!important
+}
+.workspace.finance-mode .finance-session-card{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(220px,280px)!important;
+  align-items:center!important;gap:16px!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;box-sizing:border-box!important;padding:14px 15px!important;
+  border:1px solid #e7eee8!important;border-radius:12px!important;background:#fff!important
+}
+.workspace.finance-mode .finance-session-identity{
+  display:flex!important;align-items:flex-start!important;gap:12px!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;grid-column:1!important;
+  box-sizing:border-box!important
+}
+.workspace.finance-mode .finance-session-avatar{
+  display:grid!important;place-items:center!important;flex:0 0 52px!important;
+  width:52px!important;height:52px!important;min-width:52px!important;max-width:52px!important;
+  box-sizing:border-box!important
+}
+.workspace.finance-mode .finance-session-main{
+  display:grid!important;flex:1 1 auto!important;min-width:0!important;max-width:100%!important;
+  gap:5px!important;overflow-wrap:anywhere!important
+}
+.workspace.finance-mode .finance-session-name-row{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px 8px!important;
+  min-width:0!important;max-width:100%!important
+}
+.workspace.finance-mode .finance-session-name-row>strong{
+  min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;word-break:normal!important
+}
+.workspace.finance-mode .finance-session-meta{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px 10px!important;
+  min-width:0!important;max-width:100%!important
+}
+.workspace.finance-mode .finance-session-value{
+  display:grid!important;grid-column:2!important;grid-row:1!important;justify-items:end!important;
+  align-content:center!important;gap:7px!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;margin:0!important;padding:11px!important;box-sizing:border-box!important;
+  border:1px solid #e8eee9!important;border-radius:10px!important;background:#fafcfa!important
+}
+.workspace.finance-mode .finance-session-value>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+.workspace.finance-mode .finance-session-payment-actions{
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  flex-wrap:wrap!important;gap:6px!important;width:100%!important;min-width:0!important
+}
+.workspace.finance-mode .finance-session-register,
+.workspace.finance-mode .finance-session-small-action{max-width:100%!important;white-space:normal!important}
+@media(max-width:900px){
+  .workspace.finance-mode .finance-sessions-panel{padding:15px!important}
+  .workspace.finance-mode .finance-session-card{
+    grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;
+    align-items:start!important;gap:10px!important;padding:13px!important
+  }
+  .workspace.finance-mode .finance-session-identity{grid-column:1!important;grid-row:1!important}
+  .workspace.finance-mode .finance-session-value{
+    grid-column:1!important;grid-row:2!important;justify-items:start!important;
+    display:flex!important;align-items:center!important;justify-content:flex-start!important;
+    flex-wrap:wrap!important;gap:8px!important;padding:9px!important
+  }
+  .workspace.finance-mode .finance-session-payment-actions{justify-content:flex-start!important}
+}
+@media(max-width:480px){
+  .workspace.finance-mode .finance-sessions-panel{padding:12px!important}
+  .workspace.finance-mode .finance-session-card{padding:10px!important}
+  .workspace.finance-mode .finance-session-avatar{
+    flex-basis:46px!important;width:46px!important;height:46px!important;min-width:46px!important;max-width:46px!important
+  }
+  .workspace.finance-mode .finance-session-value{gap:7px!important}
+}
+</style>
+
 </body>
 </html>
 
