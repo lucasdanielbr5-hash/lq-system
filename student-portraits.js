@@ -436,7 +436,7 @@
     }
     const name = rowName(row);
     const record = findRecord(type,row) || (type === 'waitlist' ? findStudentRecordByLabel(name) : null);
-    const savedPhoto = record?.photo_url && /^https?:\\/\\//i.test(record.photo_url) ? record.photo_url : '';
+    const savedPhoto = record?.photo_url && /^https?:/i.test(record.photo_url) ? record.photo_url : '';
     let edit = avatar.querySelector('.student-avatar-edit');
     if (!edit) {
       edit = document.createElement('span');
@@ -488,9 +488,9 @@
     }
     const photo = String(record.photo_url || '').trim();
     avatar.replaceChildren();
-    avatar.classList.toggle('lqe-avatar-has-photo',/^https?:\\/\\//i.test(photo));
-    avatar.classList.toggle('lqe-avatar-has-initial',!/^https?:\\/\\//i.test(photo));
-    if (/^https?:\\/\\//i.test(photo)) {
+    avatar.classList.toggle('lqe-avatar-has-photo',/^https?:/i.test(photo));
+    avatar.classList.toggle('lqe-avatar-has-initial',!/^https?:/i.test(photo));
+    if (/^https?:/i.test(photo)) {
       const img = document.createElement('img');
       img.dataset.lqeAvatarImage = 'true';
       img.alt = '';
@@ -500,7 +500,7 @@
       avatar.appendChild(document.createTextNode((String(record.name || '?').trim().charAt(0) || '?').toLocaleUpperCase('pt-BR')));
     }
     avatar.dataset.lqeAvatarKey = record.avatar_key || 'initial';
-    avatar.title = /^https?:\\/\\//i.test(photo) ? 'Foto de ' + record.name : 'Avatar de ' + record.name;
+    avatar.title = /^https?:/i.test(photo) ? 'Foto de ' + record.name : 'Avatar de ' + record.name;
     ident.classList.add('lqe-readonly-student-ident');
   }
 
@@ -599,7 +599,7 @@
   function centerAgendaButtons(host) {
     host.querySelectorAll('button,a,[role="button"]').forEach(button => {
       const raw = normalize(button.textContent).replace(/[←→➜➝›»]/g,' ');
-      const label = raw.trim().split(/\\s+/).filter(Boolean).join(' ');
+      const label = raw.trim().split(/\s+/).filter(Boolean).join(' ');
       if (!label.includes('ver agenda')) return;
       button.classList.add('lqe-agenda-view-right');
       const walker = document.createTreeWalker(button,NodeFilter.SHOW_TEXT);
@@ -629,9 +629,9 @@
       if (!record || !avatar) return;
       const photo = String(record.photo_url || '').trim();
       avatar.replaceChildren();
-      avatar.classList.toggle('lqe-avatar-has-photo',/^https?:\\/\\//i.test(photo));
-      avatar.classList.toggle('lqe-avatar-has-initial',!/^https?:\\/\\//i.test(photo));
-      if (/^https?:\\/\\//i.test(photo)) {
+      avatar.classList.toggle('lqe-avatar-has-photo',/^https?:/i.test(photo));
+      avatar.classList.toggle('lqe-avatar-has-initial',!/^https?:/i.test(photo));
+      if (/^https?:/i.test(photo)) {
         const img = document.createElement('img');
         img.alt = '';
         img.src = photo;
@@ -640,7 +640,7 @@
       } else {
         avatar.textContent = (String(record.name || '?').trim().charAt(0) || '?').toLocaleUpperCase('pt-BR');
       }
-      avatar.title = /^https?:\\/\\//i.test(photo) ? 'Foto de ' + record.name : 'Avatar de ' + record.name;
+      avatar.title = /^https?:/i.test(photo) ? 'Foto de ' + record.name : 'Avatar de ' + record.name;
     });
   }
 
