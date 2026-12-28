@@ -6,7 +6,7 @@
   const write = (key,value) => { try { localStorage.setItem(key,String(value)); } catch (_) {} };
 
   document.addEventListener('click', event => {
-    const financeView = event.target.closest('[data-action="finance-open-view"][data-view]');
+    const financeView = event.target.closest('.finance-nav-item[data-view],[data-action="finance-open-view"][data-view]');
     if (financeView) write(FINANCE_KEY,financeView.dataset.view || 'transactions');
 
     const pageButton = event.target.closest('.nav-item[data-page]');
@@ -49,7 +49,7 @@
       if (!savedView) {
         financeViewRestored = true;
       } else {
-        const viewButton = Array.from(document.querySelectorAll('#page-content [data-action="finance-open-view"][data-view]'))
+        const viewButton = Array.from(document.querySelectorAll('#page-content .finance-nav-item[data-view],#page-content [data-action="finance-open-view"][data-view]'))
           .find(button => button.dataset.view === savedView);
         if (viewButton) {
           const active = viewButton.classList.contains('is-active') ||
