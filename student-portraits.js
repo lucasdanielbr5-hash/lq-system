@@ -744,7 +744,7 @@
   function handleExternalAvatarImageError(event) {
     const img = event.target;
     if (!(img instanceof HTMLImageElement) || img.dataset.lqeFallbackApplied === 'true') return;
-    if (!img.matches('.lqe-birthday-student img,.profile-photo-wrap img,.profile-photo,.user-avatar-image,.topbar-profile-photo,.student-profile-photo')) return;
+    if (!img.matches('.lqe-birthday-student img,.profile-photo-wrap img,.profile-photo-placeholder img,.profile-photo,.user-avatar-image,.topbar-profile-photo,.student-profile-photo,#sidebar-avatar img')) return;
     img.dataset.lqeFallbackApplied = 'true';
     const birthdayCard = img.closest('.lqe-birthday-student');
     const name = birthdayCard?.textContent?.trim() || img.alt || 'Usuário';
