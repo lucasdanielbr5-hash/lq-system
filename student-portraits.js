@@ -540,6 +540,11 @@
       const record = findStudentRecordByLabel(label);
       if (record) readOnlyAvatar(ident,record);
     });
+    host.querySelectorAll('.student-name,.appointment-student,[data-student-name]').forEach(node => {
+      const record = findStudentRecordByLabel(node.dataset.studentName || node.textContent);
+      if (!record || node.closest('.student-table,.waitlist-table,.lqe-spreadsheet-table')) return;
+      wrapReadOnlyStudentName(node.parentElement,node,record);
+    });
     host.querySelectorAll('li').forEach(item => {
       if (item.querySelector('.student-ident,.student-table-avatar')) return;
       const nameNode = Array.from(item.querySelectorAll('strong,b,a,[data-student-name]')).find(el => {
@@ -557,7 +562,7 @@
   function centerAgendaButtons(host) {
     host.querySelectorAll('button,a,[role="button"]').forEach(button => {
       const raw = normalize(button.textContent).replace(/[←→➜➝›»]/g,' ');
-      const label = raw.trim().split(/\\s+/).filter(Boolean).join(' ');
+      const label = raw.trim().split(/\s+/).filter(Boolean).join(' ');
       if (!label.includes('ver agenda')) return;
       button.classList.add('lqe-agenda-view-centered');
       const walker = document.createTreeWalker(button,NodeFilter.SHOW_TEXT);
@@ -566,7 +571,7 @@
       textNodes.forEach(node => {
         node.textContent = node.textContent.replace(/[←→➜➝›»]/g,' ');
       });
-      button.querySelectorAll('[class*="arrow"],[class*="chevron"],[data-lucide*="arrow"],[data-lucide*="chevron"]').forEach(icon => icon.remove());
+      button.querySelectorAll('svg,[class*="arrow"],[class*="chevron"],[data-lucide*="arrow"],[data-lucide*="chevron"]').forEach(icon => icon.remove());
       button.style.setProperty('display','flex','important');
       button.style.setProperty('align-items','center','important');
       button.style.setProperty('justify-content','center','important');
