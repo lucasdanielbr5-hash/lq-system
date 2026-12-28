@@ -284,35 +284,43 @@
     }`;
   document.head.appendChild(listAvatarCss);
   const avatarFallbackCss = document.createElement('style');
-  avatarFallbackCss.id = 'lqe-avatar-photo-or-initial';
+  avatarFallbackCss.id = 'lqe-avatar-photo-or-illustration';
   avatarFallbackCss.textContent = `
-    #workspace #page-content .student-table-avatar.lqe-avatar-has-initial,
-    #workspace #page-content .avatar-student.lqe-avatar-has-initial,
-    #workspace #page-content .finance-session-avatar.lqe-avatar-has-initial{
-      display:inline-flex!important;align-items:center!important;justify-content:center!important;
-      overflow:hidden!important;color:#477255!important;background:#edf4ee!important;
-      font-size:14px!important;font-weight:750!important;line-height:1!important
-    }
     #workspace #page-content .student-table-avatar.lqe-avatar-has-photo,
     #workspace #page-content .avatar-student.lqe-avatar-has-photo,
     #workspace #page-content .finance-session-avatar.lqe-avatar-has-photo,
     #workspace #page-content .student-table-avatar.lqe-avatar-has-illustration,
     #workspace #page-content .avatar-student.lqe-avatar-has-illustration,
-    #workspace #page-content .finance-session-avatar.lqe-avatar-has-illustration{overflow:hidden!important}
-    #workspace #page-content .student-table-avatar.lqe-avatar-has-illustration>img,
-    #workspace #page-content .avatar-student.lqe-avatar-has-illustration>img,
-    #workspace #page-content .finance-session-avatar.lqe-avatar-has-illustration>img{
-      display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
-      object-fit:cover!important;object-position:center!important;border-radius:inherit!important
+    #workspace #page-content .finance-session-avatar.lqe-avatar-has-illustration{
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important
     }
+    #workspace #page-content .lqe-avatar-inline-art,
+    #sidebar-avatar>.lqe-avatar-inline-art,
+    .profile-photo-placeholder>.lqe-avatar-inline-art,
+    .lqe-birthday-student>.lqe-avatar-inline-art{
+      display:block!important;width:100%!important;height:100%!important;max-width:100%!important;
+      object-fit:cover!important;border-radius:inherit!important;overflow:hidden!important
+    }
+    #workspace #page-content .student-table-avatar>img,
+    #workspace #page-content .avatar-student>img,
     #workspace #page-content .finance-session-avatar>img{
-      display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;
-      object-position:center!important;border-radius:inherit!important
-    }
-    #workspace #page-content .student-table-avatar.lqe-avatar-has-photo>img,
-    #workspace #page-content .avatar-student.lqe-avatar-has-photo>img{
       display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
       object-fit:cover!important;object-position:center!important;border-radius:inherit!important
+    }
+    #workspace #page-content .student-table-avatar.lqe-avatar-has-photo,
+    #workspace #page-content .avatar-student.lqe-avatar-has-photo,
+    #workspace #page-content .finance-session-avatar.lqe-avatar-has-photo{overflow:hidden!important}
+    #workspace #page-content .student-table-avatar.lqe-avatar-has-illustration>svg,
+    #workspace #page-content .avatar-student.lqe-avatar-has-illustration>svg,
+    #workspace #page-content .finance-session-avatar.lqe-avatar-has-illustration>svg{flex:0 0 100%!important}
+    #workspace #page-content .student-avatar-edit{z-index:3!important}
+    #sidebar-avatar{overflow:hidden!important;padding:0!important}
+    #sidebar-avatar>.lqe-avatar-inline-art{border-radius:inherit!important}
+    .profile-photo-placeholder{overflow:hidden}
+    .profile-photo-placeholder>.lqe-avatar-inline-art{width:100%;height:100%;border-radius:inherit}
+    .lqe-birthday-student>.lqe-avatar-inline-art{width:42px;height:42px;border-radius:50%}
+    .profile-photo.lqe-avatar-inline-art,.student-profile-photo.lqe-avatar-inline-art{
+      display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit
     }`;
   document.head.appendChild(avatarFallbackCss);
 
@@ -409,55 +417,74 @@
 
   function avatarVariant(record) {
     const saved = variants.find(v => v.id === record?.avatar_key);
-    if (record?.gender === 'masculino') {
-      return saved?.group === 'male' ? saved : variants.find(v => v.id === 'boy');
-    }
-    if (record?.gender === 'feminino') {
-      return saved?.group === 'female' ? saved : variants.find(v => v.id === 'girl');
-    }
+    const gender = normalize(record?.gender || record?.sex || record?.gender_identity || '');
+    const male = ['masculino','masculina','m','male','boy','menino'].includes(gender);
+    const female = ['feminino','feminina','f','female','girl','menina'].includes(gender);
+    if (male) return saved?.group === 'male' ? saved : variants.find(v => v.id === 'boy');
+    if (female) return saved?.group === 'female' ? saved : variants.find(v => v.id === 'girl');
     return saved || variants[0];
+  }
+
+  function illustrationElement(record,options = {}) {
+    const name = String(record?.name || options.name || 'Usuário').trim();
+    const variant = avatarVariant(record || {});
+    const holder = document.createElement('span');
+    holder.innerHTML = svgFor(variant);
+    const svg = holder.querySelector('svg');
+    if (!svg) return null;
+    svg.classList.add('lqe-avatar-inline-art');
+    svg.setAttribute('role','img');
+    svg.setAttribute('aria-label','Avatar ilustrado de ' + name);
+    svg.setAttribute('focusable','false');
+    svg.dataset.avatarVariant = variant.id;
+    return svg;
+  }
+
+  function mountInlineIllustration(avatar,record,options = {}) {
+    if (!avatar) return;
+    const svg = illustrationElement(record,options);
+    if (!svg) return;
+    avatar.replaceChildren(svg);
+    if (options.editButton) avatar.appendChild(options.editButton);
+    avatar.classList.remove('lqe-avatar-has-photo','lqe-avatar-has-initial');
+    avatar.classList.add('lqe-avatar-has-illustration');
+    avatar.dataset.lqeAvatarKey = record?.avatar_key || avatarVariant(record || {}).id;
+    avatar.dataset.lqeAvatarGender = record?.gender || record?.sex || '';
+    avatar.title = 'Avatar ilustrado de ' + String(record?.name || options.name || 'Usuário');
+    avatar.setAttribute('role','img');
+    avatar.setAttribute('aria-label',avatar.title);
+    return svg;
   }
 
   function renderAvatarContent(avatar,record,options = {}) {
     if (!avatar) return;
     const name = String(record?.name || options.name || '?').trim();
     const photoUrl = String(options.photoUrl ?? record?.photo_url ?? '').trim();
-    const variant = avatarVariant(record || {});
     const editButton = options.editButton || null;
-    const showInitial = () => {
-      avatar.replaceChildren(document.createTextNode((name.charAt(0) || '?').toLocaleUpperCase('pt-BR')));
-      if (editButton) avatar.appendChild(editButton);
-      avatar.classList.remove('lqe-avatar-has-photo','lqe-avatar-has-illustration');
-      avatar.classList.add('lqe-avatar-has-initial');
-      avatar.title = 'Avatar de ' + name;
-      avatar.dataset.lqeAvatarKey = record?.avatar_key || variant.id;
-    };
-    const showImage = (src,type) => {
-      avatar.replaceChildren();
-      const img = document.createElement('img');
-      img.dataset.lqeAvatarImage = 'true';
-      img.alt = '';
-      img.decoding = 'async';
-      img.loading = 'lazy';
-      img.src = src;
-      img.addEventListener('error',() => {
-        if (type === 'photo') {
-          showImage(variant.src,'illustration');
-          return;
-        }
-        showInitial();
-      },{once:true});
-      avatar.appendChild(img);
-      if (editButton) avatar.appendChild(editButton);
-      avatar.classList.toggle('lqe-avatar-has-photo',type === 'photo');
-      avatar.classList.toggle('lqe-avatar-has-illustration',type === 'illustration');
-      avatar.classList.remove('lqe-avatar-has-initial');
-      avatar.title = type === 'photo' ? 'Foto de ' + name : 'Avatar ilustrado de ' + name;
-      avatar.dataset.lqeAvatarKey = record?.avatar_key || variant.id;
-    };
+    if (!/^https?:\/\//i.test(photoUrl)) {
+      mountInlineIllustration(avatar,record,{name,editButton});
+      return;
+    }
 
-    if (/^https?:\/\//i.test(photoUrl)) showImage(photoUrl,'photo');
-    else showImage(variant.src,'illustration');
+    avatar.replaceChildren();
+    const img = document.createElement('img');
+    img.dataset.lqeAvatarImage = 'true';
+    img.alt = '';
+    img.decoding = 'async';
+    img.loading = 'lazy';
+    img.src = photoUrl;
+    img.addEventListener('error',() => {
+      mountInlineIllustration(avatar,record,{name,editButton});
+    },{once:true});
+    avatar.appendChild(img);
+    if (editButton) avatar.appendChild(editButton);
+    avatar.classList.add('lqe-avatar-has-photo');
+    avatar.classList.remove('lqe-avatar-has-illustration','lqe-avatar-has-initial');
+    avatar.dataset.lqeAvatarKey = record?.avatar_key || avatarVariant(record || {}).id;
+    avatar.dataset.lqeAvatarGender = record?.gender || record?.sex || '';
+    avatar.title = 'Foto de ' + name;
+    avatar.setAttribute('role','img');
+    avatar.setAttribute('aria-label',avatar.title);
   }
 
   window.lqeStudentAvatarSource = record => {
@@ -699,6 +726,35 @@
   }
 
 
+  function decorateProfileAvatarFallbacks() {
+    const sidebarAvatar = document.getElementById('sidebar-avatar');
+    if (sidebarAvatar && !sidebarAvatar.querySelector('img,svg')) {
+      const displayName = document.getElementById('sidebar-name')?.textContent?.trim() || 'Profissional';
+      mountInlineIllustration(sidebarAvatar,{name:displayName,gender:''});
+    }
+
+    document.querySelectorAll('.profile-photo-placeholder').forEach(placeholder => {
+      if (placeholder.querySelector('img,svg')) return;
+      const svg = illustrationElement({name:'Perfil profissional',gender:''});
+      if (svg) placeholder.replaceChildren(svg);
+      placeholder.classList.add('lqe-profile-avatar-fallback');
+    });
+  }
+
+  function handleExternalAvatarImageError(event) {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement) || img.dataset.lqeFallbackApplied === 'true') return;
+    if (!img.matches('.lqe-birthday-student img,.profile-photo-wrap img,.profile-photo,.user-avatar-image,.topbar-profile-photo,.student-profile-photo')) return;
+    img.dataset.lqeFallbackApplied = 'true';
+    const birthdayCard = img.closest('.lqe-birthday-student');
+    const name = birthdayCard?.textContent?.trim() || img.alt || 'Usuário';
+    const record = birthdayCard ? findStudentRecordByLabel(name) : null;
+    const svg = illustrationElement(record || {name,gender:''},{name});
+    if (!svg) return;
+    for (const className of img.classList) svg.classList.add(className);
+    img.replaceWith(svg);
+  }
+
   let scheduled = false;
   function schedule() {
     if (scheduled) return;
@@ -743,6 +799,13 @@
 
   const host = root();
   if (host) new MutationObserver(schedule).observe(host,{childList:true,subtree:true});
+  decorateProfileAvatarFallbacks();
+  document.addEventListener('error',handleExternalAvatarImageError,true);
+  const profileObserver = new MutationObserver(decorateProfileAvatarFallbacks);
+  const sidebarAvatar = document.getElementById('sidebar-avatar');
+  const modalRoot = document.getElementById('modal-root');
+  if (sidebarAvatar) profileObserver.observe(sidebarAvatar,{childList:true,subtree:true});
+  if (modalRoot) profileObserver.observe(modalRoot,{childList:true,subtree:true});
   document.addEventListener('click',event => {
     const nav = event.target.closest('#sidebar .nav-item[data-page="students"],#sidebar .nav-item[data-page="waitlist"]');
     if (nav) window.setTimeout(schedule,140);
