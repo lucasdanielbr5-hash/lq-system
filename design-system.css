@@ -155,6 +155,7 @@ body *:not(svg):not(svg *) {
 #workspace #page-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),select),
 #modal-root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),select) {
   box-sizing: border-box !important;
+  height: var(--ds-input-height) !important;
   min-height: var(--ds-input-height) !important;
   border-color: var(--ds-border-color) !important;
   border-radius: var(--ds-control-radius) !important;
@@ -186,11 +187,14 @@ body *:not(svg):not(svg *) {
 #workspace #page-content :is(button,.button,[role="button"]) {
   font-family: var(--ds-font-family) !important;
 }
-#workspace #page-content :is(.button-primary,.button-success,.button-danger) {
-  min-height: var(--ds-button-height);
+#workspace #page-content :is(.button,.button-primary,.button-secondary,.button-success,.button-quiet,.button-danger) {
+  height: var(--ds-button-height) !important;
+  min-height: var(--ds-button-height) !important;
+  padding-block: 7px !important;
   border-radius: var(--ds-control-radius) !important;
   font-size: 11px !important;
   font-weight: 700 !important;
+  line-height: 1.2 !important;
 }
 #workspace #page-content :is(.button-primary) {
   background: var(--ds-brand) !important;
@@ -205,6 +209,29 @@ body *:not(svg):not(svg *) {
   font-size: 11px;
 }
 
+/* Busca do Financeiro acompanha a altura comum dos campos. */
+#workspace #page-content .finance-reference-search {
+  height: var(--ds-input-height) !important;
+  min-height: var(--ds-input-height) !important;
+}
+#workspace #page-content .finance-reference-search input {
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+/* Tabelas compartilham o mesmo contraste, cabeçalho e ritmo de leitura. */
+#workspace #page-content table thead th {
+  color: var(--ds-muted) !important;
+  border-color: var(--ds-border-color) !important;
+  font-family: var(--ds-font-family) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+}
+#workspace #page-content table tbody td {
+  border-color: var(--ds-border-color) !important;
+  font-family: var(--ds-font-family) !important;
+  font-size: 11px !important;
+}
 /* Cartões e painéis usam uma única geometria e a mesma linha de contorno. */
 #workspace #page-content :is(.panel,.metric-card,.finance-metric,.detail-card,.finance-session-card,.finance-reference-kpi,.finance-report-card,.finance-report-panel,.finance-chart-panel,.finance-chart,.finance-earning-card,.evaluation-model-card,.intervention-card,.recommended-card,.quick-link,.student-profile-nav-card) {
   border-color: var(--ds-border-color) !important;
