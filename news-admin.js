@@ -82,7 +82,7 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('input',e=>{if(e.target.matches('[data-news-color]')){document.execCommand('foreColor',false,e.target.value);document.getElementById('lqe-news-content')?.focus();}},true);
 document.addEventListener('submit',e=>{if(e.target.id==='lqe-news-form'){e.preventDefault();save(e.target)}},true);
-function render(){renderDashboard()}
+function render(){renderDashboard();document.dispatchEvent(new Event('lqe:platform-news-updated'))}
 async function init(){if(!window.lqeNewsDb||db)return;db=window.lqeNewsDb;const style=document.createElement('style');style.textContent='#workspace .clinic-news-detail-hero h1{color:var(--ds-button-text)!important;text-shadow:var(--ds-text-shadow)!important}#workspace .clinic-news-detail-hero span,.clinic-news-category{color:var(--tag-fg,var(--ds-button-text))!important;background:var(--tag-bg,#7042a6)!important}#workspace .clinic-news-detail-hero:after{background:var(--ds-news-hero-overlay)!important}';document.head.appendChild(style);const r=root();if(r)new MutationObserver(render).observe(r,{childList:true,subtree:true});try{const role=await db.rpc('is_master_account');isAdmin=!role.error&&role.data===true}catch{isAdmin=false}refresh()}
 window.addEventListener('lqe-news-db-ready',init);init();
 })();

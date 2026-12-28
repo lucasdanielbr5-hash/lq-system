@@ -430,6 +430,15 @@
     if (news && news !== root.lastElementChild) root.appendChild(news);
   }
 
+  document.addEventListener('lqe:platform-news-updated',() => {
+    const root = pageRoot();
+    const panel = root?.querySelector('.lqe-admin-news-panel');
+    if (!panel) return;
+    const list = panel.querySelector('[data-admin-news-list]');
+    if (list) list.dataset.loaded = 'false';
+    loadAdminNews(panel);
+  });
+
   function apply() {
     if (running) return;
     running = true;
