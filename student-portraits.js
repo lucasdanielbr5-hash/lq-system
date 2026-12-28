@@ -442,17 +442,42 @@
 
   function mountInlineIllustration(avatar,record,options = {}) {
     if (!avatar) return;
+    const name = String(record?.name || options.name || 'Usuário').trim();
+    const variant = avatarVariant(record || {});
+    const avatarKey = String(record?.avatar_key || variant.id);
+    const gender = String(record?.gender || record?.sex || '');
+    const title = 'Avatar ilustrado de ' + name;
+    const existing = avatar.querySelector('svg.lqe-avatar-inline-art');
+
+    // Evita substituir o SVG idêntico: o MutationObserver da página observa
+    // childList e uma troca desnecessária reiniciava o próprio observador sem parar.
+    if (
+      existing &&
+      existing.dataset.avatarVariant === variant.id &&
+      avatar.dataset.lqeAvatarKey === avatarKey &&
+      avatar.dataset.lqeAvatarGender === gender
+    ) {
+      existing.setAttribute('aria-label','Avatar ilustrado de ' + name);
+      if (options.editButton && !avatar.contains(options.editButton)) {
+        avatar.appendChild(options.editButton);
+      }
+      avatar.title = title;
+      avatar.setAttribute('role','img');
+      avatar.setAttribute('aria-label',title);
+      return existing;
+    }
+
     const svg = illustrationElement(record,options);
     if (!svg) return;
     avatar.replaceChildren(svg);
     if (options.editButton) avatar.appendChild(options.editButton);
     avatar.classList.remove('lqe-avatar-has-photo','lqe-avatar-has-initial');
     avatar.classList.add('lqe-avatar-has-illustration');
-    avatar.dataset.lqeAvatarKey = record?.avatar_key || avatarVariant(record || {}).id;
-    avatar.dataset.lqeAvatarGender = record?.gender || record?.sex || '';
-    avatar.title = 'Avatar ilustrado de ' + String(record?.name || options.name || 'Usuário');
+    avatar.dataset.lqeAvatarKey = avatarKey;
+    avatar.dataset.lqeAvatarGender = gender;
+    avatar.title = title;
     avatar.setAttribute('role','img');
-    avatar.setAttribute('aria-label',avatar.title);
+    avatar.setAttribute('aria-label',title);
     return svg;
   }
 
@@ -463,6 +488,23 @@
     const editButton = options.editButton || null;
     if (!/^https?:\/\//i.test(photoUrl)) {
       mountInlineIllustration(avatar,record,{name,editButton});
+      return;
+    }
+
+    const avatarKey = String(record?.avatar_key || avatarVariant(record || {}).id);
+    const gender = String(record?.gender || record?.sex || '');
+    const photoTitle = 'Foto de ' + name;
+    const existingImage = avatar.querySelector('img[data-lqe-avatar-image="true"]');
+    if (
+      existingImage &&
+      existingImage.getAttribute('src') === photoUrl &&
+      avatar.dataset.lqeAvatarKey === avatarKey &&
+      avatar.dataset.lqeAvatarGender === gender
+    ) {
+      if (editButton && !avatar.contains(editButton)) avatar.appendChild(editButton);
+      avatar.title = photoTitle;
+      avatar.setAttribute('role','img');
+      avatar.setAttribute('aria-label',photoTitle);
       return;
     }
 
@@ -480,11 +522,11 @@
     if (editButton) avatar.appendChild(editButton);
     avatar.classList.add('lqe-avatar-has-photo');
     avatar.classList.remove('lqe-avatar-has-illustration','lqe-avatar-has-initial');
-    avatar.dataset.lqeAvatarKey = record?.avatar_key || avatarVariant(record || {}).id;
-    avatar.dataset.lqeAvatarGender = record?.gender || record?.sex || '';
-    avatar.title = 'Foto de ' + name;
+    avatar.dataset.lqeAvatarKey = avatarKey;
+    avatar.dataset.lqeAvatarGender = gender;
+    avatar.title = photoTitle;
     avatar.setAttribute('role','img');
-    avatar.setAttribute('aria-label',avatar.title);
+    avatar.setAttribute('aria-label',photoTitle);
   }
 
   window.lqeStudentAvatarSource = record => {
