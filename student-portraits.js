@@ -592,19 +592,19 @@
       {
         selector:'.agenda-appointment-card .agenda-student-heading',
         name:'.agenda-student-name > strong,.agenda-student-name [data-student-name],strong',
-        size:'student-photo-avatar--agenda',
+        size:'student-photo-avatar--small',
         anchor:'.agenda-student-name'
       },
       {
         selector:'.agenda-slot-student',
         name:'> strong,strong,[data-student-name]',
-        size:'student-photo-avatar--agenda',
+        size:'student-photo-avatar--small',
         anchor:'> strong'
       },
       {
         selector:'.agenda-upcoming-student',
         name:'.agenda-upcoming-identity > strong,strong,[data-student-name]',
-        size:'student-photo-avatar--agenda',
+        size:'student-photo-avatar--small',
         anchor:'.agenda-upcoming-identity'
       },
       {

@@ -1205,3 +1205,16 @@ body *:not(svg):not(svg *) {
   #workspace .lqe-admin-news-item { align-items:flex-start;flex-direction:column; }
   #workspace .lqe-admin-news-actions { width:100%; }
 }
+
+
+/* Agenda usa exatamente o avatar compacto do Dashboard. */
+#workspace .agenda-student-heading .student-photo-avatar--small,
+#workspace .agenda-slot-student .student-photo-avatar--small,
+#workspace .agenda-upcoming-student .student-photo-avatar--small,
+#workspace .agenda-upcoming-card .compact-student-block .student-photo-avatar--small {
+  width:32px!important;
+  height:32px!important;
+  min-width:32px!important;
+  flex:0 0 32px!important;
+  border-radius:10px!important;
+}
