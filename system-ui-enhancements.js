@@ -285,11 +285,23 @@
       }
       const newAppointment = root.querySelector('.dashboard-main-action');
       if (newAppointment && newAppointment.parentElement !== actions) actions.appendChild(newAppointment);
-      let report = Array.from(root.querySelectorAll('button,a,[role="button"]')).find(control =>
-        /criar relat[oó]rio/i.test(textOf(control)) &&
-        !control.classList.contains('dashboard-main-action') &&
-        !control.closest('.lqe-dashboard-header-actions')
-      );
+      // Reutiliza o botão já montado. Procurar apenas fora do cabeçalho
+      // fazia cada ciclo do MutationObserver criar mais um botão.
+      let report = actions.querySelector('.lqe-dashboard-report-action') ||
+        Array.from(actions.querySelectorAll('button,a,[role="button"]')).find(control =>
+          /criar relat[oó]rio/i.test(textOf(control)) &&
+          !control.classList.contains('dashboard-main-action')
+        ) ||
+        Array.from(root.querySelectorAll('button,a,[role="button"]')).find(control =>
+          /criar relat[oó]rio/i.test(textOf(control)) &&
+          !control.classList.contains('dashboard-main-action') &&
+          !control.closest('.lqe-dashboard-header-actions')
+        );
+      if (report) {
+        actions.querySelectorAll('.lqe-dashboard-report-action').forEach(duplicate => {
+          if (duplicate !== report) duplicate.remove();
+        });
+      }
       if (!report) {
         report = document.createElement('button');
         report.type = 'button';
