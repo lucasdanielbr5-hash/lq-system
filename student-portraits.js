@@ -295,7 +295,16 @@
     }
     #workspace #page-content .student-table-avatar.lqe-avatar-has-photo,
     #workspace #page-content .avatar-student.lqe-avatar-has-photo,
-    #workspace #page-content .finance-session-avatar.lqe-avatar-has-photo{overflow:hidden!important}
+    #workspace #page-content .finance-session-avatar.lqe-avatar-has-photo,
+    #workspace #page-content .student-table-avatar.lqe-avatar-has-illustration,
+    #workspace #page-content .avatar-student.lqe-avatar-has-illustration,
+    #workspace #page-content .finance-session-avatar.lqe-avatar-has-illustration{overflow:hidden!important}
+    #workspace #page-content .student-table-avatar.lqe-avatar-has-illustration>img,
+    #workspace #page-content .avatar-student.lqe-avatar-has-illustration>img,
+    #workspace #page-content .finance-session-avatar.lqe-avatar-has-illustration>img{
+      display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+      object-fit:cover!important;object-position:center!important;border-radius:inherit!important
+    }
     #workspace #page-content .finance-session-avatar>img{
       display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;
       object-position:center!important;border-radius:inherit!important
@@ -409,6 +418,48 @@
     return saved || variants[0];
   }
 
+  function renderAvatarContent(avatar,record,options = {}) {
+    if (!avatar) return;
+    const name = String(record?.name || options.name || '?').trim();
+    const photoUrl = String(options.photoUrl ?? record?.photo_url ?? '').trim();
+    const variant = avatarVariant(record || {});
+    const editButton = options.editButton || null;
+    const showInitial = () => {
+      avatar.replaceChildren(document.createTextNode((name.charAt(0) || '?').toLocaleUpperCase('pt-BR')));
+      if (editButton) avatar.appendChild(editButton);
+      avatar.classList.remove('lqe-avatar-has-photo','lqe-avatar-has-illustration');
+      avatar.classList.add('lqe-avatar-has-initial');
+      avatar.title = 'Avatar de ' + name;
+      avatar.dataset.lqeAvatarKey = record?.avatar_key || variant.id;
+    };
+    const showImage = (src,type) => {
+      avatar.replaceChildren();
+      const img = document.createElement('img');
+      img.dataset.lqeAvatarImage = 'true';
+      img.alt = '';
+      img.decoding = 'async';
+      img.loading = 'lazy';
+      img.src = src;
+      img.addEventListener('error',() => {
+        if (type === 'photo') {
+          showImage(variant.src,'illustration');
+          return;
+        }
+        showInitial();
+      },{once:true});
+      avatar.appendChild(img);
+      if (editButton) avatar.appendChild(editButton);
+      avatar.classList.toggle('lqe-avatar-has-photo',type === 'photo');
+      avatar.classList.toggle('lqe-avatar-has-illustration',type === 'illustration');
+      avatar.classList.remove('lqe-avatar-has-initial');
+      avatar.title = type === 'photo' ? 'Foto de ' + name : 'Avatar ilustrado de ' + name;
+      avatar.dataset.lqeAvatarKey = record?.avatar_key || variant.id;
+    };
+
+    if (/^https?:\/\//i.test(photoUrl)) showImage(photoUrl,'photo');
+    else showImage(variant.src,'illustration');
+  }
+
   window.lqeStudentAvatarSource = record => {
     const savedPhoto = String(record?.photo_url || '').trim();
     if (/^https?:\/\//i.test(savedPhoto)) return savedPhoto;
@@ -457,21 +508,7 @@
       edit.addEventListener('click',open);
       edit.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){open(event);}});
     }
-    avatar.replaceChildren();
-    avatar.classList.toggle('lqe-avatar-has-photo',!!savedPhoto);
-    avatar.classList.toggle('lqe-avatar-has-initial',!savedPhoto);
-    if (savedPhoto) {
-      const img = document.createElement('img');
-      img.dataset.lqeAvatarImage = 'true';
-      img.alt = '';
-      img.src = savedPhoto;
-      avatar.appendChild(img);
-    } else {
-      avatar.appendChild(document.createTextNode((String(name || '?').trim().charAt(0) || '?').toLocaleUpperCase('pt-BR')));
-    }
-    avatar.appendChild(edit);
-    avatar.dataset.lqeAvatarKey = record?.avatar_key || 'initial';
-    avatar.title = savedPhoto ? 'Foto de '+name : 'Avatar de '+name;
+    renderAvatarContent(avatar,record,{photoUrl:savedPhoto,name,editButton:edit});
   }
 
   function findStudentRecordByLabel(value) {
@@ -489,21 +526,7 @@
       avatar.className = 'student-table-avatar';
       ident.insertBefore(avatar,ident.firstChild);
     }
-    const photo = String(record.photo_url || '').trim();
-    avatar.replaceChildren();
-    avatar.classList.toggle('lqe-avatar-has-photo',/^https?:/i.test(photo));
-    avatar.classList.toggle('lqe-avatar-has-initial',!/^https?:/i.test(photo));
-    if (/^https?:/i.test(photo)) {
-      const img = document.createElement('img');
-      img.dataset.lqeAvatarImage = 'true';
-      img.alt = '';
-      img.src = photo;
-      avatar.appendChild(img);
-    } else {
-      avatar.appendChild(document.createTextNode((String(record.name || '?').trim().charAt(0) || '?').toLocaleUpperCase('pt-BR')));
-    }
-    avatar.dataset.lqeAvatarKey = record.avatar_key || 'initial';
-    avatar.title = /^https?:/i.test(photo) ? 'Foto de ' + record.name : 'Avatar de ' + record.name;
+    renderAvatarContent(avatar,record);
     ident.classList.add('lqe-readonly-student-ident');
   }
 
@@ -630,20 +653,7 @@
       const record = findStudentRecordByLabel(name);
       const avatar = card.querySelector('.finance-session-avatar');
       if (!record || !avatar) return;
-      const photo = String(record.photo_url || '').trim();
-      avatar.replaceChildren();
-      avatar.classList.toggle('lqe-avatar-has-photo',/^https?:/i.test(photo));
-      avatar.classList.toggle('lqe-avatar-has-initial',!/^https?:/i.test(photo));
-      if (/^https?:/i.test(photo)) {
-        const img = document.createElement('img');
-        img.alt = '';
-        img.src = photo;
-        img.loading = 'lazy';
-        avatar.appendChild(img);
-      } else {
-        avatar.textContent = (String(record.name || '?').trim().charAt(0) || '?').toLocaleUpperCase('pt-BR');
-      }
-      avatar.title = /^https?:/i.test(photo) ? 'Foto de ' + record.name : 'Avatar de ' + record.name;
+      renderAvatarContent(avatar,record);
     });
   }
 
@@ -677,11 +687,7 @@
         record.avatar_key = variant.id;
         if (type === 'students') record.photo_url = null;
         const editButton = avatar.querySelector('.student-avatar-edit');
-        avatar.replaceChildren(document.createTextNode((String(record.name || name || '?').trim().charAt(0) || '?').toLocaleUpperCase('pt-BR')));
-        if (editButton) avatar.appendChild(editButton);
-        avatar.classList.remove('lqe-avatar-has-photo');
-        avatar.classList.add('lqe-avatar-has-initial');
-        avatar.dataset.lqeAvatarKey = variant.id;
+        renderAvatarContent(avatar,record,{photoUrl:'',name,editButton});
         picker.close();
       });
       grid.appendChild(button);
