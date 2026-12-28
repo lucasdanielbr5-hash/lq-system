@@ -266,6 +266,8 @@
         art.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h5.5A2.5 2.5 0 0 1 20 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><path d="M12 11v6m-3-3h6"/></svg>';
         empty.prepend(art);
       }
+      const currentText = String(empty.textContent || '').toLocaleLowerCase('pt-BR');
+      if (/nenhum resultado|sem resultados|não encontramos|nao encontramos|não localizado|nao localizado|busca|filtro/.test(currentText)) return;
       if (!empty.querySelector('h3')) {
         const heading = document.createElement('h3');
         heading.className = 'lqe-empty-heading';
@@ -279,8 +281,6 @@
         empty.appendChild(message);
       }
       if (empty.querySelector('button,a,[role="button"]')) return;
-      const currentText = String(empty.textContent || '').toLocaleLowerCase('pt-BR');
-      if (/nenhum resultado|sem resultados|não encontramos|nao encontramos|não localizado|nao localizado|busca|filtro/.test(currentText)) return;
       const action = Array.from(container.querySelectorAll('button.button-primary,.button-primary,button[data-action]'))
         .find(button => {
           if (empty.contains(button) || !isVisible(button) || button.disabled) return false;
