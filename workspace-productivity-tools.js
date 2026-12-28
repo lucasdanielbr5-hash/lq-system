@@ -24,6 +24,12 @@
   let activeView = 'home';
   let toastTimer = 0;
   let checkTimer = 0;
+  let alarmItem = null;
+  let alarmTimer = 0;
+  let alarmContext = null;
+  let noteWidget = null;
+  let noteHidden = false;
+  let noteMinimized = false;
 
   const safeRead = (key, fallback) => {
     try {
@@ -72,6 +78,7 @@
     if (!Array.isArray(reminders)) reminders = [];
     noteText = safeRead(notesKey(), '');
     if (typeof noteText !== 'string') noteText = '';
+    renderNoteWidget();
     return scope;
   }
 
@@ -100,6 +107,7 @@
       window.dispatchEvent(new CustomEvent('lqe:open-product-tour'));
     });
     group.querySelector('#lqe-open-tools').addEventListener('click', () => openTools('home'));
+    renderNoteWidget();
   }
 
   function modalMarkup() {
@@ -342,6 +350,9 @@
   }
 
   function renderNotes() {
+    noteHidden = false;
+    noteMinimized = false;
+    renderNoteWidget();
     viewShell('Bloco de notas','Anote ideias e lembretes rápidos. O conteúdo é salvo automaticamente neste dispositivo.',
       '<div class="lqe-tool-field"><label for="lqe-notes-text">Suas anotações</label><textarea id="lqe-notes-text" maxlength="20000" placeholder="Escreva aqui...">' + escapeHTML(noteText) + '</textarea></div>' +
       '<p class="lqe-tool-note-status" id="lqe-notes-status" aria-live="polite">Salvo neste dispositivo.</p>' +
@@ -351,6 +362,8 @@
     let saveTimer = 0;
     field.addEventListener('input', () => {
       noteText = field.value;
+      noteHidden = false;
+      renderNoteWidget();
       status.textContent = 'Salvando...';
       window.clearTimeout(saveTimer);
       saveTimer = window.setTimeout(() => {
@@ -360,6 +373,7 @@
     main.querySelector('#lqe-notes-clear').addEventListener('click', () => {
       if (!window.confirm('Deseja apagar todas as anotações deste bloco?')) return;
       noteText = '';
+      renderNoteWidget();
       field.value = '';
       status.textContent = saveNotes() ? 'Anotações apagadas.' : 'Não foi possível salvar.';
     });
@@ -375,40 +389,83 @@
     else homeView();
   }
 
+  function renderNoteWidget() {
+    if (!noteText.trim() || noteHidden) {
+      if (noteWidget) noteWidget.remove();
+      noteWidget = null;
+      return;
+    }
+    if (!noteWidget || !noteWidget.isConnected) {
+      noteWidget = document.createElement('aside');
+      noteWidget.className = 'lqe-note-widget';
+      noteWidget.setAttribute('aria-label','Anotações do professor');
+      document.body.appendChild(noteWidget);
+    }
+    noteWidget.innerHTML = '<header><strong>Minhas anotações</strong><div><button type="button" data-note-min aria-label="' + (noteMinimized ? 'Expandir' : 'Minimizar') + '">' + (noteMinimized ? '+' : '−') + '</button><button type="button" data-note-close aria-label="Fechar anotação">×</button></div></header>' +
+      (noteMinimized ? '' : '<textarea aria-label="Editar anotação" maxlength="20000">' + escapeHTML(noteText) + '</textarea><small>Salvamento automático</small>');
+    noteWidget.querySelector('[data-note-min]').onclick = () => { noteMinimized = !noteMinimized; renderNoteWidget(); };
+    noteWidget.querySelector('[data-note-close]').onclick = () => { noteHidden = true; renderNoteWidget(); };
+    const field = noteWidget.querySelector('textarea');
+    if (field) field.oninput = () => { noteText = field.value; saveNotes(); };
+  }
+
   function playReminderTone() {
+    if (!alarmItem) return;
     try {
       const Audio = window.AudioContext || window.webkitAudioContext;
       if (!Audio) return;
-      const ctx = new Audio();
-      const now = ctx.currentTime;
+      alarmContext = alarmContext || new Audio();
+      if (alarmContext.state === 'suspended') alarmContext.resume().catch(() => {});
+      if (alarmContext.state !== 'running') return;
+      const ctx = alarmContext, now = ctx.currentTime;
       [0,0.22,0.44].forEach((offset,index) => {
-        const oscillator = ctx.createOscillator();
-        const gain = ctx.createGain();
-        oscillator.type = 'sine';
-        oscillator.frequency.setValueAtTime([880,1174,988][index], now + offset);
-        gain.gain.setValueAtTime(0.0001, now + offset);
-        gain.gain.exponentialRampToValueAtTime(0.14, now + offset + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
-        oscillator.connect(gain);
-        gain.connect(ctx.destination);
-        oscillator.start(now + offset);
-        oscillator.stop(now + offset + 0.2);
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime([880,1174,988][index],now+offset);
+        gain.gain.setValueAtTime(0.0001,now+offset);
+        gain.gain.exponentialRampToValueAtTime(0.14,now+offset+0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.18);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now+offset); osc.stop(now+offset+0.2);
       });
-      window.setTimeout(() => ctx.close().catch(() => {}), 1200);
     } catch (_) {}
   }
 
+  function stopReminderAlarm() {
+    if (alarmItem) {
+      alarmItem.dismissed = true;
+      alarmItem.notified = true;
+      saveReminders();
+    }
+    alarmItem = null;
+    window.clearInterval(alarmTimer);
+    alarmTimer = 0;
+    document.getElementById('lqe-reminder-alarm')?.remove();
+    if (alarmContext) { alarmContext.close().catch(()=>{}); alarmContext = null; }
+    const next = reminders.find(item => item.notified && !item.dismissed && new Date(item.at).getTime() <= Date.now());
+    if (next) deliverReminder(next);
+  }
+
   function deliverReminder(item) {
-    const message = item.title;
+    if (alarmItem) return;
+    alarmItem = item;
+    document.getElementById('lqe-reminder-alarm')?.remove();
+    const alert = document.createElement('div');
+    alert.id = 'lqe-reminder-alarm';
+    alert.setAttribute('role','alertdialog');
+    alert.setAttribute('aria-label','Lembrete agendado');
+    alert.innerHTML = '<section><div class="lqe-alarm-icon">♢</div><small>LEMBRETE AGENDADO</small><h2>Está na hora!</h2><p>' + escapeHTML(item.title) + '</p><span>' + escapeHTML(dateLabel(item.at)) + '</span><button type="button" id="lqe-dismiss-alarm">Fechar lembrete</button></section>';
+    document.body.appendChild(alert);
+    alert.querySelector('button').onclick = stopReminderAlarm;
+    alert.querySelector('button').focus();
     if ('Notification' in window && Notification.permission === 'granted') {
       try {
-        const notification = new Notification('Lembrete · Legado que Ensina', {body:message,tag:item.id,requireInteraction:true});
-        notification.onclick = () => { window.focus(); notification.close(); openTools('reminder'); };
-      } catch (_) { toast('Lembrete',message); }
-    } else {
-      toast('Lembrete · ' + dateLabel(item.at), message);
+        const notification = new Notification('Lembrete · Legado que Ensina',{body:item.title,tag:item.id,requireInteraction:true});
+        notification.onclick = () => { window.focus(); notification.close(); };
+      } catch (_) {}
     }
     playReminderTone();
+    alarmTimer = window.setInterval(playReminderTone,1800);
   }
 
   function checkReminders() {
@@ -416,7 +473,7 @@
     let changed = false;
     reminders.forEach(item => {
       const due = new Date(item.at).getTime();
-      if (!item.notified && Number.isFinite(due) && due <= now) {
+      if (!item.dismissed && !alarmItem && Number.isFinite(due) && due <= now) {
         item.notified = true;
         item.notifiedAt = new Date().toISOString();
         changed = true;
@@ -427,6 +484,7 @@
   }
 
   function addKeyboardHandling() {
+    document.addEventListener('pointerdown', () => { if (alarmItem && alarmContext && alarmContext.state === 'suspended') alarmContext.resume().catch(()=>{}); }, {passive:true});
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && modal && modal.classList.contains('is-open')) closeTools();
     });
@@ -455,6 +513,10 @@
     });
     window.addEventListener('lqe:open-productivity-tools', () => openTools('home'));
   }
+
+  const productivityStyle = document.createElement('style');
+  productivityStyle.textContent = "\n/* Hierarquia das ferramentas, anotações e alarmes */\n.lqe-tools-header{display:grid!important;grid-template-columns:minmax(0,1fr) 44px!important;align-items:start!important;gap:16px!important}\n.lqe-tools-close{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border:1px solid #ded5eb!important;border-radius:12px!important;background:#f5f0fb!important;color:#5425a8!important;cursor:pointer!important;z-index:2!important}\n.lqe-tools-close:hover,.lqe-tools-close:focus-visible{background:#e9def8!important;outline:2px solid #7c57b4!important;outline-offset:2px!important}\n.lqe-tools-close svg{width:21px!important;height:21px!important;stroke:currentColor!important;stroke-width:2!important;fill:none!important}\n.lqe-tools-home{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}\n.lqe-tool-card{display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;align-items:center!important;gap:13px!important;min-height:94px!important}\n.lqe-note-widget{position:fixed;right:22px;bottom:22px;z-index:10030;width:min(320px,calc(100vw - 28px));border:1px solid #d8c9ee;border-radius:16px;background:#fff;box-shadow:0 12px 36px #30204b2e;overflow:hidden;color:#3e2b5c}\n.lqe-note-widget header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#f4effb}\n.lqe-note-widget header strong{font-size:13px;color:#5425a8}\n.lqe-note-widget header div{display:flex;gap:6px}\n.lqe-note-widget button{display:grid;place-items:center;width:30px;height:30px;border:1px solid #d9cbe9;border-radius:8px;background:white;color:#5425a8;font-size:19px;cursor:pointer}\n.lqe-note-widget textarea{display:block;width:100%;min-height:100px;max-height:240px;resize:vertical;border:0;padding:13px;box-sizing:border-box;font:inherit;color:#342b40;outline:none}\n.lqe-note-widget small{display:block;padding:0 13px 10px;color:#81718e;font-size:10px}\n#lqe-reminder-alarm{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:18px;background:#201532a8;backdrop-filter:blur(4px)}\n#lqe-reminder-alarm section{width:min(420px,100%);padding:30px;box-sizing:border-box;border-radius:22px;background:#fff;text-align:center;box-shadow:0 24px 80px #160d2e55}\n#lqe-reminder-alarm .lqe-alarm-icon{font-size:35px;color:#7045a5}\n#lqe-reminder-alarm small{color:#77539f;font-size:10px;font-weight:800;letter-spacing:.13em}\n#lqe-reminder-alarm h2{margin:8px 0;color:#35166f;font-size:25px}\n#lqe-reminder-alarm p{margin:10px 0;font-size:17px;overflow-wrap:anywhere}\n#lqe-reminder-alarm span{display:block;color:#766b80;font-size:12px}\n#lqe-dismiss-alarm{width:100%;min-height:46px;margin-top:22px;border:0;border-radius:12px;background:#5425a8;color:white;font-weight:750;cursor:pointer}\n@media(max-width:600px){.lqe-tools-home{grid-template-columns:minmax(0,1fr)!important}.lqe-tools-header{padding:15px!important}.lqe-tools-main{padding:15px!important}.lqe-note-widget{right:14px;bottom:14px}.lqe-tool-card{min-height:74px!important}}\n";
+  document.head.appendChild(productivityStyle);
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
   else init();
