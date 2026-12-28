@@ -327,8 +327,6 @@
     }
 
     if (secondary) {
-      const birthdays = root.querySelector('.lqe-clinic-birthdays');
-      if (birthdays && birthdays.parentElement !== secondary) secondary.appendChild(birthdays);
       const finance = Array.from(root.querySelectorAll('.panel')).find(panel => /resumo financeiro/i.test(heading(panel)));
       if (finance && finance.parentElement !== secondary) secondary.appendChild(finance);
       const children = Array.from(secondary.children);
@@ -336,7 +334,6 @@
         const rank = node => {
           const label = heading(node)+' '+textOf(node).slice(0,120);
           if (/ações frequentes|atalhos|ações rápidas/i.test(label)) return 0;
-          if (node.classList.contains('lqe-clinic-birthdays') || /aniversariantes/i.test(label)) return 1;
           if (/resumo financeiro/i.test(label)) return 2;
           return 3;
         };
