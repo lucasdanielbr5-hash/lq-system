@@ -661,6 +661,8 @@
     });
   }
 
+  window.addEventListener('lqe:open-product-tour', () => { startTour(true); });
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, { once: true });
   else install();
 })();
