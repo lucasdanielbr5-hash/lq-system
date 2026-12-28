@@ -9884,6 +9884,58 @@ try {
 }
 </style>
 
+
+<style id="lqe-finance-attendances-compact-height">
+/* Financeiro > Atendimentos: versão mais compacta, reduzindo a altura dos cartões. */
+.workspace.finance-mode .finance-sessions-panel{padding:13px 16px!important}
+.workspace.finance-mode .finance-sessions-panel-head{margin-bottom:5px!important;gap:7px 12px!important}
+.workspace.finance-mode .finance-sessions-list{gap:6px!important;padding-top:7px!important}
+.workspace.finance-mode .finance-session-card{
+  gap:10px!important;padding:8px 11px!important;border-radius:9px!important
+}
+.workspace.finance-mode .finance-session-identity{gap:9px!important}
+.workspace.finance-mode .finance-session-avatar{
+  flex-basis:42px!important;width:42px!important;height:42px!important;
+  min-width:42px!important;max-width:42px!important;border-radius:10px!important;font-size:12px!important
+}
+.workspace.finance-mode .finance-session-main{gap:3px!important}
+.workspace.finance-mode .finance-session-name-row{gap:4px 6px!important}
+.workspace.finance-mode .finance-session-name-row>strong{font-size:11px!important;line-height:1.25!important}
+.workspace.finance-mode .finance-session-main>span{font-size:9px!important;line-height:1.3!important}
+.workspace.finance-mode .finance-session-meta{gap:4px 8px!important;margin-top:0!important}
+.workspace.finance-mode .finance-session-meta span{font-size:8px!important;line-height:1.25!important}
+.workspace.finance-mode .finance-session-meta svg{width:10px!important;height:10px!important}
+.workspace.finance-mode .finance-session-details{margin-top:1px!important;font-size:8px!important}
+.workspace.finance-mode .finance-session-details>div{gap:4px!important;margin-top:4px!important;padding:7px 8px!important}
+.workspace.finance-mode .finance-session-details p{font-size:8px!important;line-height:1.35!important}
+.workspace.finance-mode .finance-session-value{
+  gap:4px!important;padding:7px 9px!important;border-radius:8px!important
+}
+.workspace.finance-mode .finance-session-value>strong{font-size:12px!important;line-height:1.2!important}
+.workspace.finance-mode .finance-session-value>span .status-badge{font-size:7px!important;padding:2px 5px!important}
+.workspace.finance-mode .finance-session-register{min-height:26px!important;padding:5px 8px!important;font-size:8px!important}
+.workspace.finance-mode .finance-session-small-action{font-size:8px!important}
+.workspace.finance-mode .finance-session-payment-actions{gap:4px!important}
+@media(max-width:900px){
+  .workspace.finance-mode .finance-sessions-panel{padding:11px!important}
+  .workspace.finance-mode .finance-session-card{gap:7px!important;padding:8px!important}
+  .workspace.finance-mode .finance-session-identity{gap:8px!important}
+  .workspace.finance-mode .finance-session-avatar{
+    flex-basis:40px!important;width:40px!important;height:40px!important;
+    min-width:40px!important;max-width:40px!important
+  }
+  .workspace.finance-mode .finance-session-value{padding:7px!important}
+}
+@media(max-width:480px){
+  .workspace.finance-mode .finance-sessions-panel{padding:10px!important}
+  .workspace.finance-mode .finance-session-card{padding:7px!important}
+  .workspace.finance-mode .finance-session-avatar{
+    flex-basis:36px!important;width:36px!important;height:36px!important;
+    min-width:36px!important;max-width:36px!important
+  }
+}
+</style>
+
 </body>
 </html>
 
