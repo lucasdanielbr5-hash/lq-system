@@ -256,6 +256,49 @@
     return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
   }
 
+  function enhanceEmptyStates(container) {
+    if (!container) return;
+    container.querySelectorAll('.empty-state').forEach(empty => {
+      if (!empty.querySelector('.empty-icon,.lqe-empty-art')) {
+        const art = document.createElement('span');
+        art.className = 'empty-icon lqe-empty-art';
+        art.setAttribute('aria-hidden', 'true');
+        art.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h5.5A2.5 2.5 0 0 1 20 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><path d="M12 11v6m-3-3h6"/></svg>';
+        empty.prepend(art);
+      }
+      if (!empty.querySelector('h3')) {
+        const heading = document.createElement('h3');
+        heading.className = 'lqe-empty-heading';
+        heading.textContent = 'Vamos começar por aqui';
+        empty.appendChild(heading);
+      }
+      if (!empty.querySelector('p')) {
+        const message = document.createElement('p');
+        message.className = 'lqe-empty-message';
+        message.textContent = 'Ainda não há registros nesta área. O primeiro cadastro aparecerá aqui para facilitar seu acompanhamento.';
+        empty.appendChild(message);
+      }
+      if (empty.querySelector('button,a,[role="button"]')) return;
+      const currentText = String(empty.textContent || '').toLocaleLowerCase('pt-BR');
+      if (/nenhum resultado|sem resultados|não encontramos|nao encontramos|não localizado|nao localizado|busca|filtro/.test(currentText)) return;
+      const action = Array.from(container.querySelectorAll('button.button-primary,.button-primary,button[data-action]'))
+        .find(button => {
+          if (empty.contains(button) || !isVisible(button) || button.disabled) return false;
+          const label = String(button.innerText || button.textContent || '').replace(/\s+/g, ' ').trim();
+          return /^(\+\s*)?(novo|nova|adicionar|cadastrar|criar|agendar|registrar|incluir|começar|iniciar)\b/i.test(label);
+        });
+      if (!action) return;
+      const label = String(action.innerText || action.textContent || '').replace(/\s+/g, ' ').trim();
+      const shortcut = document.createElement('button');
+      shortcut.type = 'button';
+      shortcut.className = 'button button-primary lqe-empty-cta';
+      shortcut.textContent = label.length > 44 ? 'Começar agora' : label;
+      shortcut.setAttribute('aria-label', label || 'Começar primeiro cadastro');
+      shortcut.addEventListener('click', () => action.click());
+      empty.appendChild(shortcut);
+    });
+  }
+
   async function ensureMenuReady(page) {
     const sidebar = document.getElementById('sidebar');
     const button = sidebar && sidebar.querySelector('.nav-item[data-page="' + page + '"]');
@@ -544,6 +587,12 @@
           autoStartOnceReady();
         }
       }).observe(workspace, { attributes: true, attributeFilter: ['class'] });
+    }
+    const pageContent = document.getElementById('page-content');
+    if (pageContent) {
+      enhanceEmptyStates(pageContent);
+      new MutationObserver(() => enhanceEmptyStates(pageContent))
+        .observe(pageContent, { childList: true, subtree: true });
     }
     window.addEventListener('lqe-news-db-ready', () => {
       addRestartButton();
