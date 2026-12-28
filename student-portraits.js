@@ -246,6 +246,42 @@
     "  @media(max-width:760px){#workspace #page-content .lqe-spreadsheet-table tbody td{padding-top:3px!important;padding-bottom:3px!important}#workspace #page-content .lqe-spreadsheet-table .student-table-avatar{width:32px!important;height:32px!important;min-width:32px!important;flex-basis:32px!important}}"
   ].join('');
   document.head.appendChild(css);
+  const listAvatarCss = document.createElement('style');
+  listAvatarCss.id = 'lqe-readonly-list-avatar-layout';
+  listAvatarCss.textContent = `
+    #workspace #page-content .lqe-readonly-student-ident{
+      display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
+      gap:8px!important;min-width:0!important;max-width:100%!important;min-height:34px!important;
+      padding:0!important;margin:0!important;vertical-align:middle!important;overflow:visible!important;
+      border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+      text-align:left!important;white-space:normal!important
+    }
+    #workspace #page-content .lqe-readonly-student-ident .student-table-avatar,
+    #workspace #page-content .lqe-readonly-student-ident .avatar-student{
+      display:inline-flex!important;position:relative!important;flex:0 0 34px!important;
+      width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
+      overflow:hidden!important;border:0!important;border-radius:50%!important;background:#f1f4f2!important;
+      box-shadow:0 0 0 1px #e5ebe6!important;cursor:default!important
+    }
+    #workspace #page-content .lqe-readonly-student-ident .student-table-avatar>img,
+    #workspace #page-content .lqe-readonly-student-ident .avatar-student>img{
+      display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+      object-fit:cover!important;object-position:center!important;border-radius:50%!important
+    }
+    #workspace #page-content .lqe-readonly-student-ident .student-avatar-edit{display:none!important}
+    #workspace #page-content .lqe-list-student-name{display:inline-flex!important;align-items:center!important;min-width:0!important;max-width:100%!important}
+    #workspace #page-content .lqe-agenda-view-centered{display:flex!important;align-items:center!important;justify-content:center!important;margin-left:auto!important;margin-right:auto!important;text-align:center!important;width:max-content!important;max-width:100%!important;gap:0!important}
+    #workspace #page-content .lqe-agenda-view-centered::before,
+    #workspace #page-content .lqe-agenda-view-centered::after{content:none!important;display:none!important}
+    #workspace #page-content .lqe-agenda-view-centered>*{text-align:center!important}
+    @media(max-width:650px){
+      #workspace #page-content .lqe-readonly-student-ident{gap:7px!important;min-height:30px!important}
+      #workspace #page-content .lqe-readonly-student-ident .student-table-avatar,
+      #workspace #page-content .lqe-readonly-student-ident .avatar-student{
+        flex-basis:30px!important;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important
+      }
+    }`;
+  document.head.appendChild(listAvatarCss);
 
   function rowName(row) {
     const strong = row.querySelector('.student-ident strong,td:first-child strong,td:first-child b');
@@ -414,6 +450,137 @@
     avatar.title = 'Foto de '+name;
   }
 
+  function findStudentRecordByLabel(value) {
+    const key = normalize(value);
+    if (!key) return null;
+    const matches = records.students.filter(item => normalize(item.name) === key);
+    return matches.length === 1 ? matches[0] : null;
+  }
+
+  function readOnlyAvatar(ident,record) {
+    if (!ident || !record) return;
+    let avatar = ident.querySelector('.student-table-avatar,.avatar-student');
+    if (!avatar) {
+      avatar = document.createElement('span');
+      avatar.className = 'student-table-avatar';
+      ident.insertBefore(avatar,ident.firstChild);
+    }
+    avatar.querySelectorAll('.student-avatar-edit').forEach(edit => edit.remove());
+    let img = avatar.querySelector('img[data-lqe-avatar-image]');
+    if (!img) {
+      img = document.createElement('img');
+      img.dataset.lqeAvatarImage = 'true';
+      img.alt = '';
+      avatar.appendChild(img);
+    }
+    img.src = window.lqeStudentAvatarSource(record);
+    avatar.dataset.lqeAvatarKey = record.avatar_key || avatarVariant(record).id;
+    avatar.title = 'Foto de ' + record.name;
+    ident.classList.add('lqe-readonly-student-ident');
+  }
+
+  function wrapReadOnlyStudentName(container,nameNode,record) {
+    if (!container || !nameNode || !record) return;
+    const existing = nameNode.closest('.student-ident');
+    if (existing) {
+      readOnlyAvatar(existing,record);
+      return;
+    }
+    const ident = document.createElement('span');
+    ident.className = 'student-ident lqe-readonly-student-ident';
+    const nameWrap = document.createElement('span');
+    nameWrap.className = 'lqe-list-student-name';
+    container.insertBefore(ident,nameNode);
+    ident.appendChild(nameWrap);
+    nameWrap.appendChild(nameNode);
+    readOnlyAvatar(ident,record);
+  }
+
+  function decorateStudentRow(row) {
+    const cells = Array.from(row.cells || []);
+    if (!cells.length) return;
+    for (const record of records.students) {
+      const key = normalize(record.name);
+      if (!key) continue;
+      const cell = cells.find(candidate => {
+        const exactElements = Array.from(candidate.querySelectorAll('.student-ident strong,strong,b,a,[data-student-name]'));
+        return exactElements.some(el => normalize(el.textContent) === key) || normalize(candidate.textContent) === key;
+      });
+      if (!cell) continue;
+      const existing = cell.querySelector('.student-ident');
+      if (existing) {
+        readOnlyAvatar(existing,record);
+        return;
+      }
+      let nameNode = Array.from(cell.querySelectorAll('strong,b,a,[data-student-name]')).find(el => normalize(el.textContent) === key);
+      if (nameNode?.tagName !== 'A') {
+        const link = nameNode?.closest('a');
+        if (link && normalize(link.textContent) === key) nameNode = link;
+      }
+      if (!nameNode && normalize(cell.textContent) === key) {
+        const ident = document.createElement('span');
+        ident.className = 'student-ident lqe-readonly-student-ident';
+        const nameWrap = document.createElement('span');
+        nameWrap.className = 'lqe-list-student-name';
+        Array.from(cell.childNodes).forEach(node => nameWrap.appendChild(node));
+        ident.appendChild(nameWrap);
+        cell.appendChild(ident);
+        readOnlyAvatar(ident,record);
+        return;
+      }
+      if (nameNode) wrapReadOnlyStudentName(cell,nameNode,record);
+      return;
+    }
+  }
+
+  function decorateExistingStudentNames(host) {
+    host.querySelectorAll('.student-ident').forEach(ident => {
+      if (ident.closest('.student-table,.waitlist-table,.lqe-spreadsheet-table')) return;
+      const label = ident.querySelector('strong,b')?.textContent || '';
+      const record = findStudentRecordByLabel(label);
+      if (record) readOnlyAvatar(ident,record);
+    });
+    host.querySelectorAll('li').forEach(item => {
+      if (item.querySelector('.student-ident,.student-table-avatar')) return;
+      const nameNode = Array.from(item.querySelectorAll('strong,b,a,[data-student-name]')).find(el => {
+        return !!findStudentRecordByLabel(el.textContent);
+      });
+      if (!nameNode) return;
+      const record = findStudentRecordByLabel(nameNode.textContent);
+      let target = nameNode;
+      const link = nameNode.closest('a');
+      if (link && normalize(link.textContent) === normalize(record.name)) target = link;
+      wrapReadOnlyStudentName(item,target,record);
+    });
+  }
+
+  function centerAgendaButtons(host) {
+    host.querySelectorAll('button,a,[role="button"]').forEach(button => {
+      const raw = normalize(button.textContent).replace(/[←→➜➝›»]/g,' ');
+      const label = raw.trim().split(/\\s+/).filter(Boolean).join(' ');
+      if (!label.includes('ver agenda')) return;
+      button.classList.add('lqe-agenda-view-centered');
+      const walker = document.createTreeWalker(button,NodeFilter.SHOW_TEXT);
+      const textNodes = [];
+      while (walker.nextNode()) textNodes.push(walker.currentNode);
+      textNodes.forEach(node => {
+        node.textContent = node.textContent.replace(/[←→➜➝›»]/g,' ');
+      });
+      button.querySelectorAll('[class*="arrow"],[class*="chevron"],[data-lucide*="arrow"],[data-lucide*="chevron"]').forEach(icon => icon.remove());
+      button.style.setProperty('display','flex','important');
+      button.style.setProperty('align-items','center','important');
+      button.style.setProperty('justify-content','center','important');
+      button.style.setProperty('text-align','center','important');
+      button.style.setProperty('margin-left','auto','important');
+      button.style.setProperty('margin-right','auto','important');
+      button.style.setProperty('width','max-content','important');
+      button.style.setProperty('max-width','100%','important');
+      button.querySelectorAll('span').forEach(span => {
+        span.style.setProperty('text-align','center','important');
+      });
+    });
+  }
+
   function openPicker(type,row,avatar,name) {
     if (picker) picker.remove();
     const record = findRecord(type,row);
@@ -465,26 +632,15 @@
       scheduled = false;
       const host = root();
       if (!host) return;
+      centerAgendaButtons(host);
       const students = activePage('students');
       const waitlist = activePage('waitlist');
       if (!students && !waitlist) {
-        // Em qualquer tela do sistema, exibe a foto quando uma linha de lista
-        // corresponder com segurança a um aluno cadastrado.
+        // Nas demais telas, acrescenta somente avatares de leitura nas listas
+        // em que o nome corresponde exatamente a um cadastro de aluno.
         await loadRecords('students');
-        host.querySelectorAll('table tbody tr').forEach(row => {
-          if (findRecord('students',row)) makeAvatar(row,'students');
-        });
-        host.querySelectorAll('button,a,[role="button"]').forEach(button => {
-          const label = normalize(button.textContent).replace(/\\s+/g,' ');
-          if (label !== 'ver agenda') return;
-          button.querySelectorAll('svg,[class*="arrow"],[class*="chevron"]').forEach(icon => icon.remove());
-          button.style.setProperty('display','flex','important');
-          button.style.setProperty('align-items','center','important');
-          button.style.setProperty('justify-content','center','important');
-          button.style.setProperty('text-align','center','important');
-          button.style.setProperty('margin-left','auto','important');
-          button.style.setProperty('margin-right','auto','important');
-        });
+        decorateExistingStudentNames(host);
+        host.querySelectorAll('table tbody tr').forEach(decorateStudentRow);
         return;
       }
       host.classList.toggle('lqe-waitlist-readable',waitlist);
