@@ -282,6 +282,29 @@
       }
     }`;
   document.head.appendChild(listAvatarCss);
+  const avatarFallbackCss = document.createElement('style');
+  avatarFallbackCss.id = 'lqe-avatar-photo-or-initial';
+  avatarFallbackCss.textContent = `
+    #workspace #page-content .student-table-avatar.lqe-avatar-has-initial,
+    #workspace #page-content .avatar-student.lqe-avatar-has-initial,
+    #workspace #page-content .finance-session-avatar.lqe-avatar-has-initial{
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      overflow:hidden!important;color:#477255!important;background:#edf4ee!important;
+      font-size:14px!important;font-weight:750!important;line-height:1!important
+    }
+    #workspace #page-content .student-table-avatar.lqe-avatar-has-photo,
+    #workspace #page-content .avatar-student.lqe-avatar-has-photo,
+    #workspace #page-content .finance-session-avatar.lqe-avatar-has-photo{overflow:hidden!important}
+    #workspace #page-content .finance-session-avatar>img{
+      display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;
+      object-position:center!important;border-radius:inherit!important
+    }
+    #workspace #page-content .student-table-avatar.lqe-avatar-has-photo>img,
+    #workspace #page-content .avatar-student.lqe-avatar-has-photo>img{
+      display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+      object-fit:cover!important;object-position:center!important;border-radius:inherit!important
+    }`;
+  document.head.appendChild(avatarFallbackCss);
 
   function rowName(row) {
     const strong = row.querySelector('.student-ident strong,td:first-child strong,td:first-child b');
@@ -412,26 +435,11 @@
       ident.prepend(avatar);
     }
     const name = rowName(row);
-    const record = findRecord(type,row);
-    const savedPhoto = record?.photo_url && /^https?:\/\//i.test(record.photo_url) ? record.photo_url : '';
-    const variant = avatarVariant(record);
-    let img = avatar.querySelector('img[data-lqe-avatar-image]');
-    if (!img) {
-      img = avatar.querySelector('img:not([data-lqe-avatar-image])');
-      if (img) img.dataset.lqeAvatarImage = 'true';
-    }
-    if (!img) {
-      img = document.createElement('img');
-      img.dataset.lqeAvatarImage = 'true';
-      img.alt = '';
-      avatar.appendChild(img);
-    }
-    const existingSrc = img.getAttribute('src') || '';
-    const nextSrc = savedPhoto || (existingSrc && !existingSrc.startsWith('data:image/svg+xml') ? existingSrc : variant.src);
-    if (img.getAttribute('src') !== nextSrc) img.src = nextSrc;
-    avatar.dataset.lqeAvatarKey = record?.avatar_key || variant.id;
-    if (!avatar.querySelector('.student-avatar-edit')) {
-      const edit = document.createElement('span');
+    const record = findRecord(type,row) || (type === 'waitlist' ? findStudentRecordByLabel(name) : null);
+    const savedPhoto = record?.photo_url && /^https?:\\/\\//i.test(record.photo_url) ? record.photo_url : '';
+    let edit = avatar.querySelector('.student-avatar-edit');
+    if (!edit) {
+      edit = document.createElement('span');
       edit.className = 'student-avatar-edit';
       edit.setAttribute('role','button');
       edit.setAttribute('tabindex','0');
@@ -445,9 +453,22 @@
       };
       edit.addEventListener('click',open);
       edit.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){open(event);}});
-      avatar.appendChild(edit);
     }
-    avatar.title = 'Foto de '+name;
+    avatar.replaceChildren();
+    avatar.classList.toggle('lqe-avatar-has-photo',!!savedPhoto);
+    avatar.classList.toggle('lqe-avatar-has-initial',!savedPhoto);
+    if (savedPhoto) {
+      const img = document.createElement('img');
+      img.dataset.lqeAvatarImage = 'true';
+      img.alt = '';
+      img.src = savedPhoto;
+      avatar.appendChild(img);
+    } else {
+      avatar.appendChild(document.createTextNode((String(name || '?').trim().charAt(0) || '?').toLocaleUpperCase('pt-BR')));
+    }
+    avatar.appendChild(edit);
+    avatar.dataset.lqeAvatarKey = record?.avatar_key || 'initial';
+    avatar.title = savedPhoto ? 'Foto de '+name : 'Avatar de '+name;
   }
 
   function findStudentRecordByLabel(value) {
@@ -465,17 +486,21 @@
       avatar.className = 'student-table-avatar';
       ident.insertBefore(avatar,ident.firstChild);
     }
-    avatar.querySelectorAll('.student-avatar-edit').forEach(edit => edit.remove());
-    let img = avatar.querySelector('img[data-lqe-avatar-image]');
-    if (!img) {
-      img = document.createElement('img');
+    const photo = String(record.photo_url || '').trim();
+    avatar.replaceChildren();
+    avatar.classList.toggle('lqe-avatar-has-photo',/^https?:\\/\\//i.test(photo));
+    avatar.classList.toggle('lqe-avatar-has-initial',!/^https?:\\/\\//i.test(photo));
+    if (/^https?:\\/\\//i.test(photo)) {
+      const img = document.createElement('img');
       img.dataset.lqeAvatarImage = 'true';
       img.alt = '';
+      img.src = photo;
       avatar.appendChild(img);
+    } else {
+      avatar.appendChild(document.createTextNode((String(record.name || '?').trim().charAt(0) || '?').toLocaleUpperCase('pt-BR')));
     }
-    img.src = window.lqeStudentAvatarSource(record);
-    avatar.dataset.lqeAvatarKey = record.avatar_key || avatarVariant(record).id;
-    avatar.title = 'Foto de ' + record.name;
+    avatar.dataset.lqeAvatarKey = record.avatar_key || 'initial';
+    avatar.title = /^https?:\\/\\//i.test(photo) ? 'Foto de ' + record.name : 'Avatar de ' + record.name;
     ident.classList.add('lqe-readonly-student-ident');
   }
 
@@ -574,27 +599,48 @@
   function centerAgendaButtons(host) {
     host.querySelectorAll('button,a,[role="button"]').forEach(button => {
       const raw = normalize(button.textContent).replace(/[←→➜➝›»]/g,' ');
-      const label = raw.trim().split(/\s+/).filter(Boolean).join(' ');
+      const label = raw.trim().split(/\\s+/).filter(Boolean).join(' ');
       if (!label.includes('ver agenda')) return;
-      button.classList.add('lqe-agenda-view-centered');
+      button.classList.add('lqe-agenda-view-right');
       const walker = document.createTreeWalker(button,NodeFilter.SHOW_TEXT);
       const textNodes = [];
       while (walker.nextNode()) textNodes.push(walker.currentNode);
-      textNodes.forEach(node => {
-        node.textContent = node.textContent.replace(/[←→➜➝›»]/g,' ');
-      });
-      button.querySelectorAll('svg,[class*="arrow"],[class*="chevron"],[data-lucide*="arrow"],[data-lucide*="chevron"]').forEach(icon => icon.remove());
+      textNodes.forEach(node => { node.textContent = node.textContent.replace(/[←→➜➝›»]/g,' '); });
+      button.querySelectorAll('[class*="arrow"],[class*="chevron"],[data-lucide*="arrow"],[data-lucide*="chevron"]').forEach(icon => icon.remove());
       button.style.setProperty('display','flex','important');
       button.style.setProperty('align-items','center','important');
       button.style.setProperty('justify-content','center','important');
       button.style.setProperty('text-align','center','important');
       button.style.setProperty('margin-left','auto','important');
-      button.style.setProperty('margin-right','auto','important');
+      button.style.setProperty('margin-right','0','important');
+      button.style.setProperty('align-self','flex-end','important');
+      button.style.setProperty('justify-self','end','important');
+      button.style.setProperty('float','right','important');
       button.style.setProperty('width','max-content','important');
       button.style.setProperty('max-width','100%','important');
-      button.querySelectorAll('span').forEach(span => {
-        span.style.setProperty('text-align','center','important');
-      });
+    });
+  }
+
+  function decorateFinanceStudentAvatars(host) {
+    host.querySelectorAll('.finance-session-card').forEach(card => {
+      const name = card.querySelector('.finance-session-name-row>strong,.finance-session-main>strong')?.textContent || '';
+      const record = findStudentRecordByLabel(name);
+      const avatar = card.querySelector('.finance-session-avatar');
+      if (!record || !avatar) return;
+      const photo = String(record.photo_url || '').trim();
+      avatar.replaceChildren();
+      avatar.classList.toggle('lqe-avatar-has-photo',/^https?:\\/\\//i.test(photo));
+      avatar.classList.toggle('lqe-avatar-has-initial',!/^https?:\\/\\//i.test(photo));
+      if (/^https?:\\/\\//i.test(photo)) {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.src = photo;
+        img.loading = 'lazy';
+        avatar.appendChild(img);
+      } else {
+        avatar.textContent = (String(record.name || '?').trim().charAt(0) || '?').toLocaleUpperCase('pt-BR');
+      }
+      avatar.title = /^https?:\\/\\//i.test(photo) ? 'Foto de ' + record.name : 'Avatar de ' + record.name;
     });
   }
 
@@ -658,6 +704,7 @@
         await loadRecords('students');
         decorateExistingStudentNames(host);
         host.querySelectorAll('table tbody tr').forEach(decorateStudentRow);
+        decorateFinanceStudentAvatars(host);
         return;
       }
       host.classList.toggle('lqe-waitlist-readable',waitlist);
