@@ -1,0 +1,494 @@
+/* Legado que Ensina — onboarding guiado interativo */
+(() => {
+  'use strict';
+
+  const VERSION = 'v1';
+  const STORAGE_PREFIX = 'lqe:product-tour:' + VERSION + ':';
+  const DESKTOP_BREAKPOINT = 991;
+  const sleep = ms => new Promise(resolve => window.setTimeout(resolve, ms));
+  const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const steps = [
+    {
+      page: 'dashboard',
+      title: 'Visão clínica',
+      description: 'Aqui fica o panorama do seu espaço: próximos atendimentos, indicadores e informações importantes para organizar sua rotina.',
+      selectors: ['.dashboard-welcome', '.dashboard-layout', '.page-heading', '#page-content h1'],
+      fallback: 'dashboard'
+    },
+    {
+      page: 'students',
+      title: 'Alunos e prontuários',
+      description: 'Cadastre seus alunos e mantenha reunidos os dados, histórico, registros e evolução de cada acompanhamento.',
+      selectors: ['.page-heading', '.student-page-heading', '.student-table', '.empty-state', '#page-content h1'],
+      fallback: 'students'
+    },
+    {
+      page: 'waitlist',
+      title: 'Fila de espera',
+      description: 'Organize contatos interessados, acompanhe quem aguarda uma vaga e mantenha as informações de cada família acessíveis.',
+      selectors: ['.page-heading', '.waitlist-intro', '.waitlist-table', '.empty-state', '#page-content h1'],
+      fallback: 'waitlist'
+    },
+    {
+      page: 'agenda',
+      title: 'Agenda e atendimentos',
+      description: 'Planeje os horários, acompanhe os compromissos e registre os atendimentos realizados com seus alunos.',
+      selectors: ['.agenda-toolbar-refined', '.page-heading', '.agenda-layout-refined', '.empty-state', '#page-content h1'],
+      fallback: 'agenda'
+    },
+    {
+      page: 'evaluations',
+      title: 'Avaliações e intervenções',
+      description: 'Acesse os recursos para estruturar avaliações, acompanhar resultados e planejar intervenções pedagógicas.',
+      selectors: ['.page-heading', '.evaluation-model-promo', '.evaluation-model-grid', '.empty-state', '#page-content h1'],
+      fallback: 'evaluations'
+    },
+    {
+      page: 'finance',
+      title: 'Financeiro',
+      description: 'Acompanhe receitas, despesas, pagamentos e relatórios em uma área própria para a gestão financeira do seu trabalho.',
+      selectors: ['.finance-page-heading', '.finance-reference-heading', '.finance-experience h1', '.finance-experience h2', '.finance-experience'],
+      fallback: 'finance'
+    },
+    {
+      page: 'documents',
+      title: 'Modelos e documentos',
+      description: 'Encontre modelos para preparar documentos profissionais e manter os registros do acompanhamento organizados.',
+      selectors: ['.page-heading', '.document-template-grid', '.document-template-card', '.empty-state', '#page-content h1'],
+      fallback: 'documents'
+    },
+    {
+      page: 'profile',
+      title: 'Seu perfil e configurações',
+      description: 'Revise seus dados profissionais e configurações da conta. Você pode voltar a este guia pelo botão de ajuda no cabeçalho.',
+      selectors: ['.profile-identity', '.profile-page-grid', '.page-heading', '#page-content h1'],
+      fallback: 'profile'
+    }
+  ];
+
+  let root = null;
+  let card = null;
+  let ring = null;
+  let panes = [];
+  let currentIndex = 0;
+  let currentTarget = null;
+  let running = false;
+  let startPromise = null;
+  let resizeFrame = 0;
+  let storageKey = '';
+  let autoCheckStarted = false;
+
+  const assistantArt = '<svg viewBox="0 0 48 48" role="img" aria-label="Assistente virtual" xmlns="http://www.w3.org/2000/svg"><path d="M24 4a3 3 0 0 1 3 3v3h-6V7a3 3 0 0 1 3-3Z" fill="#8b70b7"/><path d="M14 12h20a7 7 0 0 1 7 7v13a7 7 0 0 1-7 7H14a7 7 0 0 1-7-7V19a7 7 0 0 1 7-7Z" fill="#eee8f6" stroke="#62458a" stroke-width="2"/><path d="M17 23a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm14 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" fill="#62458a"/><path d="M18 33q6 5 12 0" fill="none" stroke="#62458a" stroke-width="2" stroke-linecap="round"/><path d="M3 23h4m34 0h4" stroke="#8b70b7" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="7" r="1.5" fill="#fff"/></svg>';
+
+  function safeStorageGet(key) {
+    try { return window.localStorage.getItem(key) || ''; } catch (_) { return ''; }
+  }
+
+  function safeStorageSet(key, value) {
+    try { window.localStorage.setItem(key, value); } catch (_) {}
+  }
+
+  async function currentUserKey() {
+    const client = window.lqeNewsDb;
+    if (client && client.auth) {
+      try {
+        if (typeof client.auth.getSession === 'function') {
+          const result = await client.auth.getSession();
+          const id = result && result.data && result.data.session && result.data.session.user && result.data.session.user.id;
+          if (id) return String(id);
+        }
+      } catch (_) {}
+      try {
+        if (typeof client.auth.getUser === 'function') {
+          const result = await client.auth.getUser();
+          const id = result && result.data && result.data.user && result.data.user.id;
+          if (id) return String(id);
+        }
+      } catch (_) {}
+    }
+    const email = document.querySelector('[data-user-email]')?.getAttribute('data-user-email') ||
+      document.querySelector('.profile-email')?.textContent || '';
+    const normalized = String(email).trim().toLowerCase();
+    return normalized ? 'email:' + normalized : '';
+  }
+
+  function isWorkspaceReady() {
+    const workspace = document.getElementById('workspace');
+    const page = document.getElementById('page-content');
+    return !!(workspace && page && !workspace.classList.contains('is-hidden') &&
+      workspace.getBoundingClientRect().width > 0 && page.childElementCount > 0);
+  }
+
+  function makeButton(label, className, action, ariaLabel) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.textContent = label;
+    button.dataset.tourAction = action;
+    if (ariaLabel) button.setAttribute('aria-label', ariaLabel);
+    return button;
+  }
+
+  function addRestartButton() {
+    const actions = document.querySelector('.topbar-actions');
+    if (!actions || document.getElementById('lqe-tour-restart')) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'lqe-tour-restart';
+    button.className = 'lqe-tour-restart';
+    button.setAttribute('aria-label', 'Refazer tutorial guiado');
+    button.setAttribute('title', 'Refazer tutorial');
+    button.innerHTML = '<span aria-hidden="true">?</span><span class="lqe-tour-restart-label">Ajuda</span>';
+    button.addEventListener('click', () => startTour(true));
+    const profileButton = document.getElementById('topbar-profile');
+    actions.insertBefore(button, profileButton || null);
+  }
+
+  function createTourUI() {
+    if (root) return;
+    root = document.createElement('div');
+    root.id = 'lqe-product-tour';
+    root.className = 'lqe-product-tour';
+    root.setAttribute('aria-hidden', 'true');
+
+    ['top', 'right', 'bottom', 'left'].forEach(side => {
+      const pane = document.createElement('div');
+      pane.className = 'lqe-tour-pane lqe-tour-pane-' + side;
+      pane.setAttribute('aria-hidden', 'true');
+      root.appendChild(pane);
+      panes.push(pane);
+    });
+
+    ring = document.createElement('div');
+    ring.className = 'lqe-tour-spotlight';
+    ring.setAttribute('aria-hidden', 'true');
+    root.appendChild(ring);
+
+    card = document.createElement('section');
+    card.className = 'lqe-tour-card';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    card.setAttribute('aria-labelledby', 'lqe-tour-title');
+    card.setAttribute('aria-describedby', 'lqe-tour-description');
+    card.innerHTML =
+      '<div class="lqe-tour-card-top">' +
+        '<div class="lqe-tour-assistant">' + assistantArt + '</div>' +
+        '<div class="lqe-tour-heading"><span class="lqe-tour-eyebrow">GUIA DO SISTEMA</span><span class="lqe-tour-counter" id="lqe-tour-counter"></span></div>' +
+        '<button type="button" class="lqe-tour-close" data-tour-action="skip" aria-label="Pular tutorial" title="Pular tutorial">×</button>' +
+      '</div>' +
+      '<div class="lqe-tour-progress" aria-hidden="true"><span id="lqe-tour-progress-bar"></span></div>' +
+      '<h2 id="lqe-tour-title"></h2>' +
+      '<p id="lqe-tour-description"></p>' +
+      '<div class="lqe-tour-footer">' +
+        '<button type="button" class="lqe-tour-skip" data-tour-action="skip">Pular tutorial</button>' +
+        '<div class="lqe-tour-navigation">' +
+          '<button type="button" class="lqe-tour-back" data-tour-action="back" aria-label="Voltar etapa">← Voltar</button>' +
+          '<button type="button" class="lqe-tour-next" data-tour-action="next">Próximo <span aria-hidden="true">→</span></button>' +
+        '</div>' +
+      '</div>';
+    root.appendChild(card);
+    document.body.appendChild(root);
+
+    root.addEventListener('click', event => {
+      const button = event.target.closest('[data-tour-action]');
+      if (!button) return;
+      const action = button.dataset.tourAction;
+      if (action === 'skip') finishTour('skipped');
+      if (action === 'back') showStep(currentIndex - 1);
+      if (action === 'next') {
+        if (currentIndex >= steps.length - 1) finishTour('completed');
+        else showStep(currentIndex + 1);
+      }
+    });
+
+    document.addEventListener('keydown', handleKeyboard, true);
+    window.addEventListener('resize', handleResize, { passive: true });
+    window.addEventListener('scroll', handleResize, { passive: true });
+  }
+
+  function handleKeyboard(event) {
+    if (!running) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      finishTour('skipped');
+      return;
+    }
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      if (currentIndex < steps.length - 1) showStep(currentIndex + 1);
+      else finishTour('completed');
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      if (currentIndex > 0) showStep(currentIndex - 1);
+    } else if (event.key === 'Tab' && card) {
+      const focusables = Array.from(card.querySelectorAll('button:not(:disabled),[href],input:not(:disabled),[tabindex]:not([tabindex="-1"])'))
+        .filter(el => el.getClientRects().length);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
+  function handleResize() {
+    if (!running || !currentTarget) return;
+    if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
+    resizeFrame = window.requestAnimationFrame(() => {
+      resizeFrame = 0;
+      positionTour(currentTarget);
+    });
+  }
+
+  function isVisible(element) {
+    if (!element || !element.isConnected) return false;
+    const style = window.getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+  }
+
+  async function ensureMenuReady(page) {
+    const sidebar = document.getElementById('sidebar');
+    const button = sidebar && sidebar.querySelector('.nav-item[data-page="' + page + '"]');
+    if (!button) return null;
+
+    if (window.innerWidth <= DESKTOP_BREAKPOINT && sidebar && !sidebar.classList.contains('is-open')) {
+      const menuToggle = document.getElementById('mobile-menu');
+      if (menuToggle) {
+        menuToggle.click();
+        await sleep(reducedMotion() ? 60 : 240);
+      }
+    }
+
+    const dropdown = button.closest('details');
+    if (dropdown) dropdown.open = true;
+    return button;
+  }
+
+  async function waitFor(predicate, timeout) {
+    const limit = Date.now() + (timeout || 2600);
+    while (Date.now() < limit) {
+      try { if (predicate()) return true; } catch (_) {}
+      await sleep(80);
+    }
+    return false;
+  }
+
+  function findTarget(step, navButton) {
+    const page = document.getElementById('page-content');
+    const selectors = step.selectors || [];
+    for (const selector of selectors) {
+      const elements = page ? page.querySelectorAll(selector) : [];
+      for (const element of elements) {
+        if (isVisible(element)) return element;
+      }
+    }
+    if (page && isVisible(page)) return page;
+    if (navButton && isVisible(navButton)) return navButton;
+    return document.getElementById('page-title');
+  }
+
+  async function navigateToStep(step) {
+    const navButton = await ensureMenuReady(step.page);
+    if (!navButton) return { target: document.getElementById('page-content'), navButton: null };
+
+    const active = document.querySelector('#sidebar .nav-item.is-active[data-page]');
+    if (!active || active.dataset.page !== step.page) {
+      navButton.click();
+      await waitFor(() => {
+        const selected = document.querySelector('#sidebar .nav-item.is-active[data-page]');
+        return selected && selected.dataset.page === step.page;
+      }, 2800);
+    }
+    const content = document.getElementById('page-content');
+    if (content) {
+      await waitFor(() => !!content.firstElementChild, 2200);
+      await sleep(reducedMotion() ? 40 : 260);
+    }
+    let target = findTarget(step, navButton);
+    if (!isVisible(target) && navButton) target = navButton;
+    return { target, navButton };
+  }
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(value, Math.max(min, max)));
+  }
+
+  function setPane(pane, left, top, width, height) {
+    pane.style.left = Math.round(left) + 'px';
+    pane.style.top = Math.round(top) + 'px';
+    pane.style.width = Math.max(0, Math.round(width)) + 'px';
+    pane.style.height = Math.max(0, Math.round(height)) + 'px';
+  }
+
+  function positionTour(target) {
+    if (!running || !target || !root) return;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const rect = target.getBoundingClientRect();
+    const pad = 9;
+    const left = clamp(rect.left - pad, 0, viewportWidth);
+    const top = clamp(rect.top - pad, 0, viewportHeight);
+    const right = clamp(rect.right + pad, 0, viewportWidth);
+    const bottom = clamp(rect.bottom + pad, 0, viewportHeight);
+
+    setPane(panes[0], 0, 0, viewportWidth, top);
+    setPane(panes[1], right, top, viewportWidth - right, Math.max(0, bottom - top));
+    setPane(panes[2], 0, bottom, viewportWidth, viewportHeight - bottom);
+    setPane(panes[3], 0, top, left, Math.max(0, bottom - top));
+
+    ring.style.left = left + 'px';
+    ring.style.top = top + 'px';
+    ring.style.width = Math.max(0, right - left) + 'px';
+    ring.style.height = Math.max(0, bottom - top) + 'px';
+
+    card.style.visibility = 'hidden';
+    card.style.left = '12px';
+    card.style.top = '12px';
+    const cardWidth = card.offsetWidth || Math.min(360, viewportWidth - 24);
+    const cardHeight = card.offsetHeight || 300;
+    const gap = 16;
+    const candidates = [
+      { side: 'right', x: rect.right + gap, y: rect.top - 4, available: viewportWidth - rect.right - gap },
+      { side: 'left', x: rect.left - cardWidth - gap, y: rect.top - 4, available: rect.left - gap },
+      { side: 'bottom', x: rect.left, y: rect.bottom + gap, available: viewportHeight - rect.bottom - gap },
+      { side: 'top', x: rect.left, y: rect.top - cardHeight - gap, available: rect.top - gap }
+    ];
+    const fit = candidates.filter(item => {
+      if (item.side === 'right' || item.side === 'left') return item.available >= cardWidth && viewportHeight >= cardHeight + 24;
+      return item.available >= cardHeight && viewportWidth >= cardWidth + 24;
+    });
+    let chosen;
+    if (fit.length) {
+      chosen = fit.sort((a, b) => {
+        const preferred = ['right', 'bottom', 'left', 'top'];
+        return preferred.indexOf(a.side) - preferred.indexOf(b.side);
+      })[0];
+    } else {
+      const bottomRoom = viewportHeight - rect.bottom - gap;
+      const topRoom = rect.top - gap;
+      chosen = bottomRoom >= topRoom
+        ? { side: 'bottom', x: rect.left, y: rect.bottom + gap }
+        : { side: 'top', x: rect.left, y: rect.top - cardHeight - gap };
+    }
+    const x = clamp(chosen.x, 12, viewportWidth - cardWidth - 12);
+    const y = clamp(chosen.y, 12, viewportHeight - cardHeight - 12);
+    card.dataset.placement = chosen.side;
+    card.style.left = Math.round(x) + 'px';
+    card.style.top = Math.round(y) + 'px';
+    card.style.visibility = 'visible';
+  }
+
+  async function showStep(index) {
+    if (!running || index < 0 || index >= steps.length) return;
+    currentIndex = index;
+    const step = steps[index];
+    const { target } = await navigateToStep(step);
+    if (!running) return;
+    currentTarget = target || document.getElementById('page-content') || document.body;
+
+    currentTarget.scrollIntoView({
+      behavior: reducedMotion() ? 'auto' : 'smooth',
+      block: 'center',
+      inline: 'nearest'
+    });
+    await sleep(reducedMotion() ? 50 : 420);
+    if (!running) return;
+
+    const title = card.querySelector('#lqe-tour-title');
+    const description = card.querySelector('#lqe-tour-description');
+    const counter = card.querySelector('#lqe-tour-counter');
+    const progress = card.querySelector('#lqe-tour-progress-bar');
+    title.textContent = step.title;
+    description.textContent = step.description;
+    counter.textContent = 'Passo ' + (index + 1) + ' de ' + steps.length;
+    progress.style.width = ((index + 1) / steps.length * 100) + '%';
+
+    const back = card.querySelector('[data-tour-action="back"]');
+    const next = card.querySelector('[data-tour-action="next"]');
+    back.disabled = index === 0;
+    next.innerHTML = index === steps.length - 1
+      ? 'Concluir <span aria-hidden="true">✓</span>'
+      : 'Próximo <span aria-hidden="true">→</span>';
+
+    positionTour(currentTarget);
+    const focusTarget = next;
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
+  }
+
+  async function startTour(manual) {
+    if (startPromise) return startPromise;
+    startPromise = (async () => {
+      const userId = await currentUserKey();
+      if (!userId && !manual) return;
+      storageKey = STORAGE_PREFIX + (userId || 'current-user');
+      createTourUI();
+      currentIndex = 0;
+      running = true;
+      root.setAttribute('aria-hidden', 'false');
+      root.classList.add('is-active');
+      await showStep(0);
+    })();
+    try { await startPromise; } finally { startPromise = null; }
+  }
+
+  function finishTour(status) {
+    if (!running) return;
+    running = false;
+    if (storageKey) safeStorageSet(storageKey, status);
+    root.classList.remove('is-active');
+    root.setAttribute('aria-hidden', 'true');
+    currentTarget = null;
+    const restart = document.getElementById('lqe-tour-restart');
+    if (restart) restart.focus({ preventScroll: true });
+  }
+
+  async function autoStartOnceReady() {
+    if (autoCheckStarted) return;
+    autoCheckStarted = true;
+    let attempts = 0;
+    const timer = window.setInterval(async () => {
+      attempts += 1;
+      if (!isWorkspaceReady()) {
+        if (attempts >= 50) window.clearInterval(timer);
+        return;
+      }
+      addRestartButton();
+      const userId = await currentUserKey();
+      if (!userId) {
+        if (attempts >= 50) window.clearInterval(timer);
+        return;
+      }
+      storageKey = STORAGE_PREFIX + userId;
+      window.clearInterval(timer);
+      if (!safeStorageGet(storageKey)) {
+        await sleep(650);
+        if (isWorkspaceReady()) startTour(false);
+      }
+    }, 450);
+  }
+
+  function install() {
+    addRestartButton();
+    autoStartOnceReady();
+    const workspace = document.getElementById('workspace');
+    if (workspace) {
+      new MutationObserver(() => {
+        if (!workspace.classList.contains('is-hidden')) addRestartButton();
+      }).observe(workspace, { attributes: true, attributeFilter: ['class'] });
+    }
+    window.addEventListener('lqe-news-db-ready', () => {
+      addRestartButton();
+      autoStartOnceReady();
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, { once: true });
+  else install();
+})();
