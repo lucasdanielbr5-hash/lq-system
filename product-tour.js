@@ -344,24 +344,37 @@
 
   async function navigateToStep(step) {
     const navButton = await ensureMenuReady(step.page);
-    if (!navButton) return { target: document.getElementById('page-content'), navButton: null };
+    if (!navButton) return { target: document.getElementById('page-title') || document.getElementById('page-content'), navButton: null };
 
     const active = document.querySelector('#sidebar .nav-item.is-active[data-page]');
+    let renderedNewPage = true;
     if (!active || active.dataset.page !== step.page) {
+      const content = document.getElementById('page-content');
+      const oldFirstChild = content && content.firstElementChild;
+      const oldTitle = document.getElementById('page-title')?.textContent?.trim() || '';
       navButton.click();
+
       await waitFor(() => {
         const selected = document.querySelector('#sidebar .nav-item.is-active[data-page]');
         return selected && selected.dataset.page === step.page;
       }, 2800);
+
+      renderedNewPage = await waitFor(() => {
+        const title = document.getElementById('page-title')?.textContent?.trim() || '';
+        const firstChild = content && content.firstElementChild;
+        return (title && title !== oldTitle) || (firstChild && firstChild !== oldFirstChild);
+      }, 3600);
+
+      if (!renderedNewPage) await sleep(reducedMotion() ? 80 : 520);
+    } else {
+      const content = document.getElementById('page-content');
+      if (content) await waitFor(() => !!content.firstElementChild, 1600);
     }
-    const content = document.getElementById('page-content');
-    if (content) {
-      await waitFor(() => !!content.firstElementChild, 2200);
-      await sleep(reducedMotion() ? 40 : 260);
-    }
-    let target = findTarget(step, navButton);
+
+    const pageTitle = document.getElementById('page-title');
+    let target = renderedNewPage ? findTarget(step, navButton) : pageTitle;
     if (!isVisible(target) && navButton) target = navButton;
-    return { target, navButton };
+    return { target: target || pageTitle || document.getElementById('page-content'), navButton };
   }
 
   function clamp(value, min, max) {
