@@ -443,7 +443,11 @@
       removeDuplicateAppointmentInitials(root);
       refineRecommendedCards(root);
       profileAvatarFallback(root);
-      if (activePage() === 'admin') setupAdminTabs(root);
+      if (activePage() === 'admin') {
+        setupAdminTabs(root);
+        const newsPanel = root.querySelector('.lqe-admin-news-panel');
+        if (newsPanel) loadAdminNews(newsPanel);
+      }
       if (activePage() === 'dashboard') {
         enhanceNotificationNotice(root);
         arrangeDashboard(root);
