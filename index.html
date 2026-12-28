@@ -10290,6 +10290,32 @@ try {
   }
 }
 </style>
+\n
+<style id="lqe-finance-attendances-missing-value-action-position">
+/* Quando o valor não foi informado, manter Registrar valor abaixo do texto principal. */
+.workspace.finance-mode .finance-session-value.is-missing>.finance-session-register,
+.workspace.finance-mode .finance-session-value>.finance-session-register{
+  grid-area:edit!important;
+  align-self:start!important;
+  justify-self:start!important;
+  display:inline-flex!important;
+  width:max-content!important;
+  min-width:0!important;
+  margin:2px 0 0!important;
+}
+.workspace.finance-mode .finance-session-value.is-missing>strong{
+  align-self:end!important;
+  justify-self:start!important;
+  margin:0!important;
+  line-height:1.25!important;
+}
+@media(max-width:620px){
+  .workspace.finance-mode .finance-session-value>.finance-session-register{
+    grid-area:edit!important;
+    margin-top:2px!important;
+  }
+}
+</style>
 \n</body>
 </html>
 
