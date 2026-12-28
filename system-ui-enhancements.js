@@ -350,8 +350,6 @@
       });
     }
 
-    const news = root.querySelector('.clinic-news-section');
-    if (news && news !== root.lastElementChild) root.appendChild(news);
   }
 
   function enhanceNotificationNotice(root) {
