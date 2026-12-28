@@ -276,3 +276,327 @@ body *:not(svg):not(svg *) {
     outline-offset: 2px;
   }
 }
+
+
+/* CRO e acabamento: CTAs nítidos, ações secundárias discretas e feedback imediato. */
+#workspace #page-content :is(.button-primary,.dashboard-main-action,.lqe-document-fill-standard) {
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--ds-brand) 18%, transparent) !important;
+  transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease !important;
+}
+#workspace #page-content :is(.button-primary,.dashboard-main-action,.lqe-document-fill-standard):hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--ds-brand) 24%, transparent) !important;
+}
+#workspace #page-content :is(.button-primary,.dashboard-main-action,.lqe-document-fill-standard):active:not(:disabled) {
+  transform: translateY(0) scale(.985);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ds-brand) 16%, transparent) !important;
+}
+#workspace #page-content :is(.button-secondary,.button-quiet) {
+  box-shadow: none !important;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease !important;
+}
+#workspace #page-content :is(.button-secondary,.button-quiet):hover:not(:disabled) {
+  border-color: var(--ds-border-strong) !important;
+  background: var(--ds-surface-soft) !important;
+}
+
+/* Cartões com elevação suave, sem saltos que prejudiquem tabelas ou grids densos. */
+#workspace #page-content :is(.panel,.metric-card,.finance-metric,.detail-card,.evaluation-model-card,.intervention-card,.recommended-card,.quick-link) {
+  transition: border-color .18s ease, box-shadow .18s ease !important;
+}
+#workspace #page-content :is(.panel,.metric-card,.finance-metric,.detail-card,.evaluation-model-card,.intervention-card,.recommended-card,.quick-link):hover {
+  border-color: var(--ds-border-strong) !important;
+}
+
+/* Estados vazios: área acolhedora, leitura central e ação de primeiro passo. */
+#workspace #page-content .empty-state {
+  display: flex !important;
+  min-height: 190px;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 9px !important;
+  padding: clamp(22px, 3vw, 34px) !important;
+  border: 1px dashed var(--ds-border-strong) !important;
+  border-radius: var(--ds-card-radius) !important;
+  background: linear-gradient(145deg, var(--ds-surface), var(--ds-surface-soft)) !important;
+  text-align: center !important;
+}
+#workspace #page-content .empty-state .empty-icon,
+#workspace #page-content .empty-inline .empty-icon {
+  display: grid !important;
+  width: 48px !important;
+  height: 48px !important;
+  place-items: center !important;
+  border: 1px solid var(--ds-border-color) !important;
+  border-radius: 16px !important;
+  background: var(--ds-brand-soft) !important;
+  color: var(--ds-brand) !important;
+}
+#workspace #page-content .empty-state .empty-icon svg,
+#workspace #page-content .empty-inline .empty-icon svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+#workspace #page-content .empty-state h3 {
+  margin: 2px 0 0 !important;
+  color: var(--ds-title) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+#workspace #page-content .empty-state p {
+  max-width: 440px;
+  margin: 0 !important;
+  color: var(--ds-muted) !important;
+  font-size: 11px !important;
+  line-height: 1.65 !important;
+}
+#workspace #page-content .empty-state :is(.button,.button-primary) {
+  margin-top: 7px !important;
+}
+#workspace #page-content .empty-inline {
+  border-color: var(--ds-border-color) !important;
+  border-radius: var(--ds-panel-radius) !important;
+  background: var(--ds-surface-soft) !important;
+  color: var(--ds-muted) !important;
+}
+
+/* Mesma hierarquia em diálogos, formulários e elementos criados dinamicamente. */
+#modal-root :is(h1,h2,h3,h4) {
+  color: var(--ds-title) !important;
+  font-family: var(--ds-font-family) !important;
+}
+#modal-root :is(p,li,dd,dt,label,.modal-subtitle,.muted) {
+  color: var(--ds-body);
+  font-family: var(--ds-font-family) !important;
+}
+#modal-root :is(button,.button) {
+  font-family: var(--ds-font-family) !important;
+}
+
+/* Botão discreto que permite abrir novamente o tutorial a qualquer momento. */
+.lqe-tour-restart {
+  display: inline-flex;
+  min-width: 35px;
+  min-height: 35px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--ds-border-color);
+  border-radius: var(--ds-control-radius);
+  background: var(--ds-surface);
+  color: var(--ds-text-secondary);
+  font: 600 11px/1 var(--ds-font-family);
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+.lqe-tour-restart:hover {
+  border-color: var(--ds-brand);
+  background: var(--ds-brand-soft);
+  color: var(--ds-brand);
+  transform: translateY(-1px);
+}
+.lqe-tour-restart>span:first-child {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+.lqe-tour-restart:focus-visible {
+  outline: 3px solid var(--ds-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Tutorial guiado: máscara de quatro lados preserva uma janela real sobre o elemento-alvo. */
+.lqe-product-tour {
+  position: fixed;
+  z-index: 2147483000;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+  font-family: var(--ds-font-family);
+}
+.lqe-product-tour.is-active { display: block; }
+.lqe-tour-pane {
+  position: fixed;
+  z-index: 0;
+  background: var(--ds-overlay, rgb(41 36 58 / 58%));
+  pointer-events: auto;
+  transition: left .24s ease, top .24s ease, width .24s ease, height .24s ease;
+}
+.lqe-tour-spotlight {
+  position: fixed;
+  z-index: 1;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px var(--ds-brand), 0 0 24px color-mix(in srgb, var(--ds-brand) 48%, transparent);
+  pointer-events: none;
+  transition: left .24s ease, top .24s ease, width .24s ease, height .24s ease;
+}
+.lqe-tour-card {
+  position: fixed;
+  z-index: 2;
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(74vh, 560px);
+  overflow-y: auto;
+  padding: 18px;
+  border: 1px solid var(--ds-border-color);
+  border-radius: 18px;
+  background: var(--ds-surface);
+  box-shadow: 0 20px 64px rgb(18 14 29 / 28%);
+  color: var(--ds-text);
+  opacity: 1;
+  pointer-events: auto;
+  transition: left .24s ease, top .24s ease, opacity .16s ease;
+}
+.lqe-tour-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.lqe-tour-assistant {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--ds-border-color);
+  border-radius: 13px;
+  background: var(--ds-brand-soft);
+}
+.lqe-tour-assistant svg { width: 39px; height: 39px; }
+.lqe-tour-heading {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 3px;
+}
+.lqe-tour-eyebrow {
+  color: var(--ds-brand);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+.lqe-tour-counter {
+  color: var(--ds-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+.lqe-tour-close {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border: 1px solid var(--ds-border-color);
+  border-radius: 9px;
+  background: var(--ds-surface);
+  color: var(--ds-muted);
+  font: 400 20px/1 var(--ds-font-family);
+  cursor: pointer;
+}
+.lqe-tour-close:hover { background: var(--ds-surface-soft); color: var(--ds-title); }
+.lqe-tour-progress {
+  height: 4px;
+  overflow: hidden;
+  margin: 0 0 14px;
+  border-radius: 999px;
+  background: var(--ds-brand-soft);
+}
+.lqe-tour-progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ds-brand);
+  transition: width .24s ease;
+}
+.lqe-tour-card h2 {
+  margin: 0 0 7px;
+  color: var(--ds-title);
+  font: 700 17px/1.35 var(--ds-font-family);
+  letter-spacing: -.02em;
+}
+.lqe-tour-card p {
+  margin: 0;
+  color: var(--ds-body);
+  font: 400 11px/1.75 var(--ds-font-family);
+}
+.lqe-tour-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 13px;
+  border-top: 1px solid var(--ds-border-color);
+}
+.lqe-tour-navigation {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.lqe-tour-skip,
+.lqe-tour-back,
+.lqe-tour-next {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: var(--ds-control-radius);
+  font: 600 10px/1.2 var(--ds-font-family);
+  cursor: pointer;
+  transition: transform .16s ease, background .16s ease, border-color .16s ease, color .16s ease;
+}
+.lqe-tour-skip {
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ds-muted);
+}
+.lqe-tour-skip:hover { color: var(--ds-title); text-decoration: underline; }
+.lqe-tour-back {
+  border: 1px solid var(--ds-border-color);
+  background: var(--ds-surface);
+  color: var(--ds-text-secondary);
+}
+.lqe-tour-back:hover:not(:disabled) { background: var(--ds-surface-soft); }
+.lqe-tour-next {
+  border: 1px solid var(--ds-brand);
+  background: var(--ds-brand);
+  color: #fff;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--ds-brand) 20%, transparent);
+}
+.lqe-tour-next:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--ds-brand-hover);
+  border-color: var(--ds-brand-hover);
+}
+.lqe-tour-back:disabled,
+.lqe-tour-next:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 600px) {
+  .lqe-tour-restart-label { display: none; }
+  .lqe-tour-card {
+    width: calc(100vw - 24px);
+    padding: 15px;
+    border-radius: 16px;
+  }
+  .lqe-tour-card h2 { font-size: 16px; }
+  .lqe-tour-footer { align-items: flex-start; flex-wrap: wrap; }
+  .lqe-tour-skip { order: 2; }
+  .lqe-tour-navigation { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lqe-tour-pane,.lqe-tour-spotlight,.lqe-tour-card,.lqe-tour-progress span {
+    transition: none !important;
+  }
+}
