@@ -1,0 +1,116 @@
+/* Legado que Ensina — Design System
+   Camada global compartilhada. Regras específicas de páginas continuam nos módulos legados. */
+
+:root {
+  /* Identidade e superfícies */
+  --ds-brand: var(--green-800);
+  --ds-brand-strong: var(--green-950);
+  --ds-brand-hover: var(--green-700);
+  --ds-brand-soft: var(--green-100);
+  --ds-surface: var(--surface);
+  --ds-surface-soft: var(--surface-soft);
+  --ds-background: var(--canvas);
+  --ds-text: var(--ink);
+  --ds-text-secondary: var(--ink-soft);
+  --ds-muted: var(--muted);
+  --ds-border-color: var(--line);
+  --ds-border-strong: var(--line-strong);
+
+  /* Estados semânticos */
+  --ds-success: var(--teal-700, var(--green-800));
+  --ds-success-soft: var(--teal-100, var(--green-100));
+  --ds-warning: var(--sand-700);
+  --ds-warning-soft: var(--sand-100);
+  --ds-danger: var(--rose-700);
+  --ds-danger-soft: var(--rose-100);
+  --ds-info: var(--blue-700);
+  --ds-info-soft: var(--blue-100);
+
+  /* Tipografia — Poppins é a família única da aplicação */
+  --font-body: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-body);
+  --font-heading: var(--font-body);
+  --ds-font-family: var(--font-body);
+  --ds-font-xs: 10px;
+  --ds-font-sm: 12px;
+  --ds-font-md: 13px;
+  --ds-font-lg: 16px;
+  --ds-font-xl: 20px;
+  --ds-font-2xl: 26px;
+  --ds-font-3xl: 32px;
+
+  /* Geometria e espaçamento */
+  --ds-control-radius: 8px;
+  --ds-status-radius: 6px;
+  --ds-panel-radius: 12px;
+  --ds-card-radius: 16px;
+  --ds-modal-radius: 20px;
+  --ds-pill-radius: 999px;
+  --ds-input-height: 36px;
+  --ds-button-height: 34px;
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 20px;
+  --ds-space-6: 24px;
+  --ds-space-7: 32px;
+
+  /* Elevação e foco */
+  --ds-card-shadow: 0 1px 3px rgb(45 34 65 / 5%);
+  --ds-panel-shadow: 0 4px 14px rgb(45 34 65 / 5%);
+  --ds-modal-shadow: 0 18px 48px rgb(35 27 51 / 16%);
+  --ds-focus-ring: color-mix(in srgb, var(--ds-brand) 32%, transparent);
+
+  /* Compatibilidade com os componentes já padronizados */
+  --standard-card-radius: var(--ds-card-radius);
+  --standard-card-border: var(--ds-border-color);
+  --standard-card-shadow: var(--ds-card-shadow);
+  --standard-card-padding: 17px;
+}
+
+/* Mantém a tipografia realmente uniforme, inclusive em componentes injetados por JS. */
+body,
+body *:not(svg):not(svg *) {
+  font-family: var(--ds-font-family) !important;
+}
+
+/* Controles nativos acompanham a cor principal da interface. */
+:where(input[type="checkbox"], input[type="radio"], progress) {
+  accent-color: var(--ds-brand);
+}
+
+/* Foco consistente para navegação por teclado, sem mudar a geometria dos controles. */
+:where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 3px solid var(--ds-focus-ring, rgb(98 69 138 / 32%));
+  outline-offset: 2px;
+}
+
+/* Evita realces e transições desnecessários em dispositivos de toque. */
+:where(button, a, input, select, textarea) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* O sistema respeita a preferência de acessibilidade para movimento reduzido. */
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mantém o indicador de foco perceptível em modos de alto contraste. */
+@media (forced-colors: active) {
+  :where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
