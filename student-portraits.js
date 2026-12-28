@@ -435,7 +435,9 @@
       ident.prepend(avatar);
     }
     const name = rowName(row);
-    const record = findRecord(type,row) || (type === 'waitlist' ? findStudentRecordByLabel(name) : null);
+    const record = type === 'waitlist'
+      ? (findStudentRecordByLabel(name) || findRecord(type,row))
+      : findRecord(type,row);
     const savedPhoto = record?.photo_url && /^https?:/i.test(record.photo_url) ? record.photo_url : '';
     let edit = avatar.querySelector('.student-avatar-edit');
     if (!edit) {
@@ -710,6 +712,7 @@
       host.classList.toggle('lqe-waitlist-readable',waitlist);
       const type = waitlist ? 'waitlist' : 'students';
       await loadRecords(type);
+      if (waitlist) await loadRecords('students');
       if (!waitlist) await loadAttendance();
       const selector = waitlist ? '.waitlist-table,table.data-table' : '.student-table,table.data-table';
       host.querySelectorAll(selector).forEach(table => {
