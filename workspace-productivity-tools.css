@@ -30,7 +30,7 @@
 .lqe-tool-view-intro{margin:0 0 18px;color:#81798b;font-size:11px;line-height:1.6}
 .lqe-tool-field{display:grid;gap:6px;min-width:0}
 .lqe-tool-field label{color:#5e536c;font-size:10px;font-weight:750}
-.lqe-tool-field input,.lqe-tool-field textarea{box-sizing:border-box;width:100%;min-width:0;min-height:42px;padding:10px 12px;border:1px solid #e4dfeb;border-radius:10px;background:#fff;color:#342b40;font:500 12px/1.5 inherit;outline:0}
+.lqe-tool-field input,.lqe-tool-field textarea{box-sizing:border-box;width:100%;min-width:0;min-height:42px;padding:10px 12px;border:1px solid #e4dfeb;border-radius:10px;background:#fff;color:#342b40;font-family:inherit;font-size:12px;font-weight:500;line-height:1.5;outline:0}
 .lqe-tool-field textarea{min-height:230px;resize:vertical;line-height:1.65}
 .lqe-tool-field input:focus,.lqe-tool-field textarea:focus{border-color:#9d83c2;box-shadow:0 0 0 3px rgba(112,79,154,.11)}
 .lqe-tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
