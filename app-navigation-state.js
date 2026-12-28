@@ -11,24 +11,40 @@
 
     const pageButton = event.target.closest('.nav-item[data-page]');
     if (pageButton?.dataset.page) write(PAGE_KEY,pageButton.dataset.page);
+
+    window.setTimeout(() => {
+      const activePage = document.querySelector('#sidebar .nav-item.is-active[data-page]');
+      if (activePage?.dataset.page) write(PAGE_KEY,activePage.dataset.page);
+      const activeView = document.querySelector('#page-content .finance-nav-item.is-active[data-view],#page-content .finance-nav-item.active[data-view],#page-content [data-action="finance-open-view"].is-active[data-view]');
+      if (activeView?.dataset.view) write(FINANCE_KEY,activeView.dataset.view);
+    },180);
   }, true);
 
   const findPageButton = page => Array.from(document.querySelectorAll('#sidebar .nav-item[data-page],.topnav-menu .nav-item[data-page]'))
     .find(button => button.dataset.page === page);
 
   let attempts = 0;
+  let readySince = 0;
   let pageRestored = false;
   let financeViewRestored = false;
   const timer = window.setInterval(() => {
     attempts += 1;
-    if (attempts > 100) {
+    if (attempts > 160) {
       window.clearInterval(timer);
       return;
     }
 
     const workspace = document.querySelector('#workspace');
     const pageContent = document.querySelector('#page-content');
-    if (!workspace || !pageContent || workspace.offsetWidth === 0 || !pageContent.childElementCount) return;
+    if (!workspace || !pageContent || workspace.offsetWidth === 0 || !pageContent.childElementCount) {
+      readySince = 0;
+      return;
+    }
+    if (!readySince) {
+      readySince = Date.now();
+      return;
+    }
+    if (Date.now() - readySince < 900) return;
 
     const savedPage = read(PAGE_KEY);
     if (!pageRestored) {
