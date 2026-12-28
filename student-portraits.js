@@ -318,7 +318,7 @@
     #sidebar-avatar>.lqe-avatar-inline-art{border-radius:inherit!important}
     .profile-photo-placeholder{overflow:hidden}
     .profile-photo-placeholder>.lqe-avatar-inline-art{width:100%;height:100%;border-radius:inherit}
-    .lqe-birthday-student>.lqe-avatar-inline-art{width:42px;height:42px;border-radius:50%}
+    .lqe-birthday-student>.lqe-avatar-inline-art{width:52px;height:52px;min-width:52px;flex:0 0 52px;border-radius:50%}
     .profile-photo.lqe-avatar-inline-art,.student-profile-photo.lqe-avatar-inline-art{
       display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit
     }`;
@@ -747,7 +747,7 @@
     if (!img.matches('.lqe-birthday-student img,.profile-photo-wrap img,.profile-photo-placeholder img,.profile-photo,.user-avatar-image,.topbar-profile-photo,.student-profile-photo,#sidebar-avatar img')) return;
     img.dataset.lqeFallbackApplied = 'true';
     const birthdayCard = img.closest('.lqe-birthday-student');
-    const name = birthdayCard?.textContent?.trim() || img.alt || 'Usuário';
+    const name = birthdayCard?.querySelector('strong')?.textContent?.trim() || birthdayCard?.dataset?.studentName || img.alt || 'Usuário';
     const record = birthdayCard ? findStudentRecordByLabel(name) : null;
     const svg = illustrationElement(record || {name,gender:''},{name});
     if (!svg) return;
