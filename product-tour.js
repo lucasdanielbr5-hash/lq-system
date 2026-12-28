@@ -77,7 +77,10 @@
   let startPromise = null;
   let resizeFrame = 0;
   let storageKey = '';
-  let autoCheckStarted = false;
+  let autoStartTimer = null;
+  let authAttachTimer = null;
+  let authSubscription = null;
+  let transitioning = false;
 
   const assistantArt = '<svg viewBox="0 0 48 48" role="img" aria-label="Assistente virtual" xmlns="http://www.w3.org/2000/svg"><path d="M24 4a3 3 0 0 1 3 3v3h-6V7a3 3 0 0 1 3-3Z" fill="#8b70b7"/><path d="M14 12h20a7 7 0 0 1 7 7v13a7 7 0 0 1-7 7H14a7 7 0 0 1-7-7V19a7 7 0 0 1 7-7Z" fill="#eee8f6" stroke="#62458a" stroke-width="2"/><path d="M17 23a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm14 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" fill="#62458a"/><path d="M18 33q6 5 12 0" fill="none" stroke="#62458a" stroke-width="2" stroke-linecap="round"/><path d="M3 23h4m34 0h4" stroke="#8b70b7" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="7" r="1.5" fill="#fff"/></svg>';
 
@@ -289,8 +292,10 @@
         if (isVisible(element)) return element;
       }
     }
-    if (page && isVisible(page)) return page;
+    const pageTitle = document.getElementById('page-title');
+    if (pageTitle && isVisible(pageTitle)) return pageTitle;
     if (navButton && isVisible(navButton)) return navButton;
+    if (page && isVisible(page)) return page;
     return document.getElementById('page-title');
   }
 
@@ -386,40 +391,57 @@
   }
 
   async function showStep(index) {
-    if (!running || index < 0 || index >= steps.length) return;
-    currentIndex = index;
-    const step = steps[index];
-    const { target } = await navigateToStep(step);
-    if (!running) return;
-    currentTarget = target || document.getElementById('page-content') || document.body;
+    if (!running || transitioning || index < 0 || index >= steps.length) return;
+    transitioning = true;
+    const backButton = card && card.querySelector('[data-tour-action="back"]');
+    const nextButton = card && card.querySelector('[data-tour-action="next"]');
+    if (backButton) backButton.disabled = true;
+    if (nextButton) nextButton.disabled = true;
+    try {
+      currentIndex = index;
+      const step = steps[index];
+      const { target } = await navigateToStep(step);
+      if (!running) return;
+      currentTarget = target || document.getElementById('page-title') || document.getElementById('page-content') || document.body;
 
-    currentTarget.scrollIntoView({
-      behavior: reducedMotion() ? 'auto' : 'smooth',
-      block: 'center',
-      inline: 'nearest'
-    });
-    await sleep(reducedMotion() ? 50 : 420);
-    if (!running) return;
+      currentTarget.scrollIntoView({
+        behavior: reducedMotion() ? 'auto' : 'smooth',
+        block: 'center',
+        inline: 'nearest'
+      });
+      await sleep(reducedMotion() ? 50 : 420);
+      if (!running) return;
 
-    const title = card.querySelector('#lqe-tour-title');
-    const description = card.querySelector('#lqe-tour-description');
-    const counter = card.querySelector('#lqe-tour-counter');
-    const progress = card.querySelector('#lqe-tour-progress-bar');
-    title.textContent = step.title;
-    description.textContent = step.description;
-    counter.textContent = 'Passo ' + (index + 1) + ' de ' + steps.length;
-    progress.style.width = ((index + 1) / steps.length * 100) + '%';
+      const title = card.querySelector('#lqe-tour-title');
+      const description = card.querySelector('#lqe-tour-description');
+      const counter = card.querySelector('#lqe-tour-counter');
+      const progress = card.querySelector('#lqe-tour-progress-bar');
+      title.textContent = step.title;
+      description.textContent = step.description;
+      counter.textContent = 'Passo ' + (index + 1) + ' de ' + steps.length;
+      progress.style.width = ((index + 1) / steps.length * 100) + '%';
 
-    const back = card.querySelector('[data-tour-action="back"]');
-    const next = card.querySelector('[data-tour-action="next"]');
-    back.disabled = index === 0;
-    next.innerHTML = index === steps.length - 1
-      ? 'Concluir <span aria-hidden="true">✓</span>'
-      : 'Próximo <span aria-hidden="true">→</span>';
+      const back = card.querySelector('[data-tour-action="back"]');
+      const next = card.querySelector('[data-tour-action="next"]');
+      back.disabled = index === 0;
+      next.innerHTML = index === steps.length - 1
+        ? 'Concluir <span aria-hidden="true">✓</span>'
+        : 'Próximo <span aria-hidden="true">→</span>';
 
-    positionTour(currentTarget);
-    const focusTarget = next;
-    if (focusTarget) focusTarget.focus({ preventScroll: true });
+      positionTour(currentTarget);
+      next.focus({ preventScroll: true });
+    } catch (error) {
+      console.warn('[Legado] Não foi possível posicionar a etapa do tutorial.', error);
+      if (running) positionTour(currentTarget || document.getElementById('page-title'));
+    } finally {
+      transitioning = false;
+      if (running && card) {
+        const back = card.querySelector('[data-tour-action="back"]');
+        const next = card.querySelector('[data-tour-action="next"]');
+        if (back) back.disabled = currentIndex === 0;
+        if (next) next.disabled = false;
+      }
+    }
   }
 
   async function startTour(manual) {
@@ -427,7 +449,7 @@
     startPromise = (async () => {
       const userId = await currentUserKey();
       if (!userId && !manual) return;
-      storageKey = STORAGE_PREFIX + (userId || 'current-user');
+      storageKey = userId ? STORAGE_PREFIX + userId : '';
       createTourUI();
       currentIndex = 0;
       running = true;
@@ -450,41 +472,82 @@
   }
 
   async function autoStartOnceReady() {
-    if (autoCheckStarted) return;
-    autoCheckStarted = true;
+    if (autoStartTimer) return;
     let attempts = 0;
-    const timer = window.setInterval(async () => {
+    autoStartTimer = window.setInterval(async () => {
       attempts += 1;
       if (!isWorkspaceReady()) {
-        if (attempts >= 50) window.clearInterval(timer);
+        if (attempts >= 900) {
+          window.clearInterval(autoStartTimer);
+          autoStartTimer = null;
+        }
         return;
       }
       addRestartButton();
       const userId = await currentUserKey();
       if (!userId) {
-        if (attempts >= 50) window.clearInterval(timer);
+        if (attempts >= 900) {
+          window.clearInterval(autoStartTimer);
+          autoStartTimer = null;
+        }
         return;
       }
       storageKey = STORAGE_PREFIX + userId;
-      window.clearInterval(timer);
+      window.clearInterval(autoStartTimer);
+      autoStartTimer = null;
       if (!safeStorageGet(storageKey)) {
         await sleep(650);
         if (isWorkspaceReady()) startTour(false);
       }
-    }, 450);
+    }, 1000);
+  }
+
+  function connectAuthObserver() {
+    if (authSubscription || authAttachTimer) return;
+    let attempts = 0;
+    authAttachTimer = window.setInterval(() => {
+      attempts += 1;
+      const auth = window.lqeNewsDb && window.lqeNewsDb.auth;
+      if (auth && typeof auth.onAuthStateChange === 'function') {
+        try {
+          const result = auth.onAuthStateChange((event, session) => {
+            if (event === 'SIGNED_IN' && session && session.user && session.user.id) {
+              storageKey = STORAGE_PREFIX + session.user.id;
+              addRestartButton();
+              if (!safeStorageGet(storageKey) && isWorkspaceReady()) startTour(false);
+              autoStartOnceReady();
+            }
+            if (event === 'SIGNED_OUT' && running) finishTour('skipped');
+          });
+          authSubscription = result && result.data && result.data.subscription ? result.data.subscription : result;
+        } catch (error) {
+          console.warn('[Legado] Não foi possível observar a sessão do tutorial.', error);
+        }
+        window.clearInterval(authAttachTimer);
+        authAttachTimer = null;
+      } else if (attempts >= 120) {
+        window.clearInterval(authAttachTimer);
+        authAttachTimer = null;
+      }
+    }, 500);
   }
 
   function install() {
     addRestartButton();
     autoStartOnceReady();
+    connectAuthObserver();
     const workspace = document.getElementById('workspace');
     if (workspace) {
       new MutationObserver(() => {
-        if (!workspace.classList.contains('is-hidden')) addRestartButton();
+        if (!workspace.classList.contains('is-hidden')) {
+          addRestartButton();
+          autoStartOnceReady();
+        }
       }).observe(workspace, { attributes: true, attributeFilter: ['class'] });
     }
     window.addEventListener('lqe-news-db-ready', () => {
       addRestartButton();
+      connectAuthObserver();
       autoStartOnceReady();
     });
   }
