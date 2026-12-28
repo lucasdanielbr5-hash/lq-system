@@ -270,10 +270,11 @@
     }
     #workspace #page-content .lqe-readonly-student-ident .student-avatar-edit{display:none!important}
     #workspace #page-content .lqe-list-student-name{display:inline-flex!important;align-items:center!important;min-width:0!important;max-width:100%!important}
-    #workspace #page-content .lqe-agenda-view-centered{display:flex!important;align-items:center!important;justify-content:center!important;margin-left:auto!important;margin-right:auto!important;text-align:center!important;width:max-content!important;max-width:100%!important;gap:0!important}
-    #workspace #page-content .lqe-agenda-view-centered::before,
-    #workspace #page-content .lqe-agenda-view-centered::after{content:none!important;display:none!important}
-    #workspace #page-content .lqe-agenda-view-centered>*{text-align:center!important}
+    #workspace #page-content .lqe-agenda-view-right{display:flex!important;align-items:center!important;justify-content:center!important;margin-left:auto!important;margin-right:0!important;text-align:center!important;width:max-content!important;max-width:100%!important;gap:0!important;align-self:flex-end!important;justify-self:end!important;float:right!important}
+    #workspace #page-content .lqe-agenda-view-right::before,
+    #workspace #page-content .lqe-agenda-view-right::after{content:none!important;display:none!important}
+    #workspace #page-content .lqe-agenda-view-right>*{text-align:center!important}
+    #workspace #page-content .lqe-agenda-view-right{margin-left:auto!important;margin-right:0!important}
     @media(max-width:650px){
       #workspace #page-content .lqe-readonly-student-ident{gap:7px!important;min-height:30px!important}
       #workspace #page-content .lqe-readonly-student-ident .student-table-avatar,
