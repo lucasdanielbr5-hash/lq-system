@@ -10092,6 +10092,77 @@ try {
 }
 </style>
 
+
+<style id="lqe-finance-attendances-value-actions-separated">
+/* Financeiro > Atendimentos: valor separado das ações de pagamento. */
+.workspace.finance-mode .finance-session-value{
+  display:grid!important;
+  grid-template-columns:minmax(125px,.75fr) minmax(145px,1fr)!important;
+  grid-template-rows:auto auto auto!important;
+  grid-template-areas:
+    "amount status"
+    "edit status"
+    "actions actions"!important;
+  align-items:center!important;
+  justify-items:start!important;
+  gap:5px 16px!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  padding:11px 12px!important;box-sizing:border-box!important
+}
+.workspace.finance-mode .finance-session-value>strong{
+  display:flex!important;grid-area:amount!important;
+  flex-direction:column!important;align-items:flex-start!important;gap:4px!important;
+  min-width:0!important;white-space:nowrap!important
+}
+.workspace.finance-mode .finance-session-value>strong::before{
+  content:"VALOR DO ATENDIMENTO";display:block!important;
+  color:#85808d!important;font-size:8px!important;font-weight:750!important;
+  letter-spacing:.06em!important;line-height:1.2!important
+}
+.workspace.finance-mode .finance-session-value>span{
+  display:flex!important;grid-area:status!important;
+  flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+  align-self:stretch!important;gap:5px!important;min-width:0!important;white-space:nowrap!important
+}
+.workspace.finance-mode .finance-session-value>span::before{
+  content:"SITUAÇÃO DO PAGAMENTO";display:block!important;
+  color:#85808d!important;font-size:8px!important;font-weight:750!important;
+  letter-spacing:.06em!important;line-height:1.2!important
+}
+.workspace.finance-mode .finance-session-value>.finance-session-small-action{
+  display:inline-flex!important;grid-area:edit!important;align-self:start!important;
+  justify-self:start!important;width:max-content!important;min-width:0!important;
+  margin:0!important;white-space:nowrap!important
+}
+.workspace.finance-mode .finance-session-value .finance-session-payment-actions{
+  display:flex!important;grid-area:actions!important;
+  flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+  flex-wrap:wrap!important;gap:7px!important;width:100%!important;min-width:0!important;
+  margin-top:5px!important;padding-top:9px!important;
+  border-top:1px solid #e8e6ec!important
+}
+.workspace.finance-mode .finance-session-value .finance-session-payment-actions::before{
+  content:"AÇÕES DO PAGAMENTO";display:block!important;flex:0 0 100%!important;
+  color:#85808d!important;font-size:8px!important;font-weight:750!important;
+  letter-spacing:.06em!important;line-height:1.2!important
+}
+.workspace.finance-mode .finance-session-value .finance-session-payment-actions button,
+.workspace.finance-mode .finance-session-value .finance-session-payment-actions .finance-session-register{
+  display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+  justify-content:center!important;width:auto!important;min-width:max-content!important;
+  margin:0!important;white-space:nowrap!important
+}
+@media(max-width:650px){
+  .workspace.finance-mode .finance-session-value{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    gap:7px 10px!important;padding:9px!important
+  }
+  .workspace.finance-mode .finance-session-value .finance-session-payment-actions{
+    flex-wrap:wrap!important;gap:6px!important
+  }
+}
+</style>
+
 </body>
 </html>
 
