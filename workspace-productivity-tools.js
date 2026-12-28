@@ -43,6 +43,7 @@
   };
   const remindersKey = () => REMINDER_KEY + scope;
   const notesKey = () => NOTES_KEY + scope;
+  const noteHiddenKey = () => NOTES_KEY + scope + ':closed';
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const money = value => new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'}).format(Number(value) || 0);
   const localDate = date => {
@@ -77,6 +78,7 @@
     reminders = safeRead(remindersKey(), []);
     if (!Array.isArray(reminders)) reminders = [];
     noteText = safeRead(notesKey(), '');
+    noteHidden = safeRead(noteHiddenKey(), false) === true;
     if (typeof noteText !== 'string') noteText = '';
     renderNoteWidget();
     return scope;
@@ -350,7 +352,6 @@
   }
 
   function renderNotes() {
-    noteHidden = false;
     noteMinimized = false;
     renderNoteWidget();
     viewShell('Bloco de notas','Anote ideias e lembretes rápidos. O conteúdo é salvo automaticamente neste dispositivo.',
@@ -363,6 +364,7 @@
     field.addEventListener('input', () => {
       noteText = field.value;
       noteHidden = false;
+      safeWrite(noteHiddenKey(), false);
       renderNoteWidget();
       status.textContent = 'Salvando...';
       window.clearTimeout(saveTimer);
@@ -404,7 +406,7 @@
     noteWidget.innerHTML = '<header><strong>Minhas anotações</strong><div><button type="button" data-note-min aria-label="' + (noteMinimized ? 'Expandir' : 'Minimizar') + '">' + (noteMinimized ? '+' : '−') + '</button><button type="button" data-note-close aria-label="Fechar anotação">×</button></div></header>' +
       (noteMinimized ? '' : '<textarea aria-label="Editar anotação" maxlength="20000">' + escapeHTML(noteText) + '</textarea><small>Salvamento automático</small>');
     noteWidget.querySelector('[data-note-min]').onclick = () => { noteMinimized = !noteMinimized; renderNoteWidget(); };
-    noteWidget.querySelector('[data-note-close]').onclick = () => { noteHidden = true; renderNoteWidget(); };
+    noteWidget.querySelector('[data-note-close]').onclick = () => { noteHidden = true; safeWrite(noteHiddenKey(), true); renderNoteWidget(); };
     const field = noteWidget.querySelector('textarea');
     if (field) field.oninput = () => { noteText = field.value; saveNotes(); };
   }
@@ -521,3 +523,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
   else init();
 })();
+const layoutFix=document.createElement('style');layoutFix.textContent=`#workspace .lqe-topbar-utilities{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important;margin:0 8px!important}#workspace .topbar-actions{display:flex!important;align-items:center!important;flex-wrap:nowrap!important}#workspace .lqe-note-widget{top:16px!important;bottom:auto!important;right:16px!important}#modal-root{position:relative;z-index:15000!important}#platform-announcement-host{position:relative;z-index:1!important}#platform-announcement-host .lqe-announcement-close{margin-left:auto;flex:0 0 34px;width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:23px;cursor:pointer}#platform-announcement-host .lqe-announcement-close:hover{background:#0001}@media(max-width:650px){#workspace .lqe-note-widget{top:10px!important;right:10px!important}#workspace .lqe-topbar-utilities{gap:4px!important;margin:0 3px!important}#workspace .lqe-topbar-utilities .lqe-utility-button{width:32px!important;height:32px!important}}`;document.head.appendChild(layoutFix);
