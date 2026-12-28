@@ -190,7 +190,7 @@
     }
   }
 
-  function createTourUI() {  function createTourUI() {
+  function createTourUI() {
     if (root) return;
     root = document.createElement('div');
     root.id = 'lqe-product-tour';

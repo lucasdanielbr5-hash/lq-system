@@ -1179,3 +1179,29 @@ body *:not(svg):not(svg *) {
   #workspace .app-footer,
   #workspace .lqe-footer-safe { align-items:flex-start!important; }
 }
+
+
+/* Acabamento do painel de comunicados na Administração. */
+#workspace .lqe-admin-news-list-heading {
+  display:flex;min-width:0;align-items:center;justify-content:space-between;
+  gap:12px;margin:16px 0 10px;padding-top:14px;border-top:1px solid var(--ds-border-color);
+}
+#workspace .lqe-admin-news-list-heading h3 { margin:0 0 4px;color:var(--ds-title);font-size:14px; }
+#workspace .lqe-admin-news-list-heading p { margin:0;color:var(--ds-muted);font-size:10px; }
+#workspace .lqe-admin-news-list { display:grid;min-width:0;gap:9px; }
+#workspace .lqe-admin-news-item {
+  display:flex;min-width:0;align-items:center;justify-content:space-between;gap:13px;
+  padding:12px 13px;border:1px solid var(--ds-border-color);
+  border-radius:var(--ds-card-radius);background:var(--ds-surface);
+}
+#workspace .lqe-admin-news-copy { display:grid;min-width:0;gap:4px; }
+#workspace .lqe-admin-news-copy strong { color:var(--ds-title);font-size:12px;overflow-wrap:anywhere; }
+#workspace .lqe-admin-news-copy p { margin:0;color:var(--ds-body);font-size:10px; }
+#workspace .lqe-admin-news-copy small { color:var(--ds-muted);font-size:9px; }
+#workspace .lqe-admin-news-actions { display:flex;flex:0 0 auto;flex-wrap:wrap;align-items:center;gap:7px; }
+#workspace .lqe-admin-refresh { border:1px solid var(--ds-border-strong)!important;background:var(--ds-surface)!important;color:var(--ds-text-secondary)!important; }
+@media(max-width:760px) {
+  #workspace .lqe-admin-news-list-heading { align-items:flex-start;flex-direction:column; }
+  #workspace .lqe-admin-news-item { align-items:flex-start;flex-direction:column; }
+  #workspace .lqe-admin-news-actions { width:100%; }
+}
